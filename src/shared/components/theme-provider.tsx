@@ -12,37 +12,32 @@ interface ThemeContextValue {
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
-  theme: "system",
+  theme: "light",
   resolvedTheme: "light",
   setTheme: () => {},
 })
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(() => {
-    if (typeof window === "undefined") return "system"
+    if (typeof window === "undefined") return "light"
     const stored = localStorage.getItem("theme")
-    return stored === "light" || stored === "dark" ? stored : "system"
+    return stored === "light" || stored === "dark" || stored === "system" ? stored : "light"
   })
   const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>("light")
 
   // 테마 변경 시 html 클래스 + resolvedTheme 업데이트
   useEffect(() => {
-    const stored = localStorage.getItem("theme")
-    const effectiveTheme =
-      theme === "system" && (stored === "light" || stored === "dark")
-        ? stored
-        : theme
     const media = window.matchMedia("(prefers-color-scheme: dark)")
     const apply = () => {
       const dark =
-        effectiveTheme === "dark" ||
-        (effectiveTheme === "system" && media.matches)
+        theme === "dark" ||
+        (theme === "system" && media.matches)
       document.documentElement.classList.toggle("dark", dark)
       setResolvedTheme(dark ? "dark" : "light")
     }
 
     apply()
-    if (effectiveTheme !== "system") return
+    if (theme !== "system") return
 
     media.addEventListener("change", apply)
     return () => media.removeEventListener("change", apply)
@@ -50,11 +45,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   const setTheme = (t: Theme) => {
     setThemeState(t)
-    if (t === "system") {
-      localStorage.removeItem("theme")
-    } else {
-      localStorage.setItem("theme", t)
-    }
+    localStorage.setItem("theme", t)
   }
 
   return (
