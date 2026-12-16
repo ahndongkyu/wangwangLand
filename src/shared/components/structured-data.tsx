@@ -29,7 +29,7 @@ export async function OrganizationJsonLd() {
     address: {
       "@type": "PostalAddress",
       streetAddress: SITE.contact.address,
-      addressLocality: "인천 중구",
+      addressLocality: "인천 영종구",
       addressRegion: "인천광역시",
       addressCountry: "KR",
     },

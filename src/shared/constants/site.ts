@@ -24,11 +24,11 @@ export const SITE = {
       { label: "입양 담당", number: "" },
     ],
     email: "",
-    address: "인천 중구 을왕동 206-27 유기견보호소 왕왕랜드",
+    address: "인천 영종구 을왕동 206-27 유기견보호소 왕왕랜드",
     /** 지도 앱·내비게이션에 바로 검색 가능한 지번까지 */
-    addressShort: "인천 중구 을왕동 206-27",
+    addressShort: "인천 영종구 을왕동 206-27",
     addressNote: "",
-    mapQuery: "인천 중구 을왕동 206-27",
+    mapQuery: "인천 영종구 을왕동 206-27",
     kakaoTalk: "",
   },
   sns: {
@@ -45,9 +45,9 @@ export const SITE = {
     /** 효성 CMS 정기후원(출금동의) 신청 링크 */
     cmsUrl: "https://view.hyosungcms.co.kr/simple-agreement/payer-regist",
     parcelRecipient: "호성이네",
-    parcelAddress: "인천 중구 을왕동 206-27 유기견보호소 왕왕랜드",
+    parcelAddress: "인천 영종구 을왕동 206-27 유기견보호소 왕왕랜드",
     /** 택배사 주소 입력용 짧은 주소 (지번까지) */
-    parcelAddressShort: "인천 중구 을왕동 206-27",
+    parcelAddressShort: "인천 영종구 을왕동 206-27",
     parcelAddressNote: "",
   },
   partners: {

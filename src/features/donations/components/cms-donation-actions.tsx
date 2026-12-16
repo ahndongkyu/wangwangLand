@@ -33,7 +33,7 @@ export function CmsDonationActions({ url, qrSvg, compact = false, className }: P
       >
         정기후원 신청하기
         <ExternalLink aria-hidden />
-        <span className="sr-only">(새 창, 효성 CMS)</span>
+        <span className="sr-only">(새 창)</span>
       </a>
       {!compact && qrSvg && <CmsQrDialog url={url} qrSvg={qrSvg} />}
     </div>

@@ -73,8 +73,8 @@ export default async function DonatePage() {
             <p className="mt-1.5 leading-relaxed text-muted-foreground">
               월 <span className="font-semibold text-foreground">
                 {SITE.donation.regularMinimum.toLocaleString()}원
-              </span>부터 자유롭게 정할 수 있어요. 효성 CMS 신청서를 작성하시면
-              매달 지정한 날 자동으로 출금됩니다.
+              </span>부터 매달 자동으로 후원돼요. 작은 금액도 아이들에게
+              큰 힘이 돼요.
             </p>
             <CmsDonationActions url={cmsUrl} qrSvg={cmsQr} className="mt-4" />
           </> : <p className="mt-1.5 leading-relaxed text-muted-foreground">
@@ -98,7 +98,7 @@ export default async function DonatePage() {
           <br />
           기록으로 보관하고, 추후 영수증 발급이 가능해지면 가장 먼저 안내드립니다.
         </p>
-        {cmsUrl && <p className="mt-2 text-xs text-muted-foreground">CMS로 정기후원을 신청하신 분은 따로 등록하지 않으셔도 됩니다.</p>}
+        {cmsUrl && <p className="mt-2 text-xs text-muted-foreground">정기후원을 신청하신 분은 매달 따로 등록하지 않으셔도 됩니다.</p>}
         <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
           <Link href="/donate/register" className={cn(buttonVariants())}>
             후원 등록하기

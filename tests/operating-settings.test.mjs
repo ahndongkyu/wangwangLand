@@ -84,7 +84,7 @@ test("delivery card exposes full address, optional recipient phone and a visible
   }).DeliveryCard
   const html = renderToStaticMarkup(React.createElement(Card, { data: { ...info.OPERATING_DEFAULTS.delivery, phone: "010-1111-2222", note: "택배 전용 주소" } }))
   assert.match(html, /배송 주소 복사/); assert.match(html, /tel:01011112222/)
-  assert.match(html, /data-copy="인천 중구 을왕동 206-27 유기견보호소 왕왕랜드"/)
+  assert.match(html, /data-copy="인천 영종구 을왕동 206-27 유기견보호소 왕왕랜드"/)
   const failed = renderToStaticMarkup(React.createElement(Card, { data: null }))
   assert.doesNotMatch(failed, /206-27|data-copy/); assert.match(failed, /불러오지 못했습니다/)
 })

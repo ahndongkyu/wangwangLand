@@ -24,7 +24,7 @@ export async function HomeSupport() {
         <div className="min-w-0">
           <p className="text-xs font-semibold text-primary">정기후원</p>
           <h3 className="mt-1 text-xl font-bold">매달 {SITE.donation.regularMinimum.toLocaleString()}원부터 함께해 주세요</h3>
-          <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">효성 CMS로 신청하면 매달 지정한 날 자동으로 후원돼요. 금액은 자유롭게 정할 수 있어요.</p>
+          <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">매달 자동으로 후원돼요. 작은 금액도 아이들에게 큰 힘이 돼요.</p>
         </div>
         <CmsDonationActions url={cmsUrl} qrSvg={cmsQr} className="shrink-0" />
       </section>
