@@ -42,6 +42,8 @@ export const SITE = {
     accountNumber: "351-1336-8823-03",
     accountHolder: "왕왕랜드",
     regularMinimum: 10000,
+    /** 효성 CMS 정기후원(출금동의) 신청 링크 */
+    cmsUrl: "https://view.hyosungcms.co.kr/simple-agreement/payer-regist",
     parcelRecipient: "호성이네",
     parcelAddress: "인천 중구 을왕동 206-27 유기견보호소 왕왕랜드",
     /** 택배사 주소 입력용 짧은 주소 (지번까지) */

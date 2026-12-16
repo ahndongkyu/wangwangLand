@@ -29,6 +29,14 @@ test("operating settings accept defaults, trim input and reject unsafe or malfor
   for (const url of ["javascript:alert(1)", "https://pf.kakao.com.evil.test/a", "https://u:p@pf.kakao.com/a", "https://pf.kakao.com:8080/a"]) assert.equal(info.validateOperatingInfo("contact", { ...info.OPERATING_DEFAULTS.contact, kakaoChannel: url }), null)
   assert.equal(info.validateOperatingInfo("contact", { ...info.OPERATING_DEFAULTS.contact, adoptionPhone: "" }), null)
 })
+test("regular donation link is optional, filled for older saves and limited to Hyosung CMS over https", () => {
+  const account = info.OPERATING_DEFAULTS.account
+  const { cmsUrl, ...older } = account
+  assert.equal(info.validateOperatingInfo("account", older).cmsUrl, cmsUrl)
+  assert.equal(info.validateOperatingInfo("account", { ...account, cmsUrl: "" }).cmsUrl, "")
+  assert.equal(info.validateOperatingInfo("account", { ...account, cmsUrl: " https://view.hyosungcms.co.kr/simple-agreement/payer-regist?id=1 " }).cmsUrl, "https://view.hyosungcms.co.kr/simple-agreement/payer-regist?id=1")
+  for (const url of ["http://view.hyosungcms.co.kr/a", "https://view.hyosungcms.co.kr.evil.test/a", "https://evil.test/view.hyosungcms.co.kr", "javascript:alert(1)", "https://u:p@view.hyosungcms.co.kr/a", 1]) assert.equal(info.validateOperatingInfo("account", { ...account, cmsUrl: url }), null)
+})
 test("public reads whitelist groups and never fall back to old addresses on failure", async () => {
   for (const state of ["missing", "saved", "corrupt", "error", "throw"]) {
     const api = load("src/features/settings/api/operating-queries.ts", {

@@ -49,6 +49,11 @@ const base = {
   "@/shared/components/brand-icon": { BrandIcon: () => null },
   "@/shared/components/ui/button": { buttonVariants: () => "inline-flex min-h-11 items-center rounded-lg border border-border px-4" },
 }
+// 닫힌 다이얼로그는 트리거만 렌더링한다.
+const closedDialog = { Root: ({ children }) => React.createElement(React.Fragment, null, children), Trigger: ({ children, render, ...props }) => React.createElement("button", { type: "button", "data-dialog-trigger": "", ...props }, children), Portal: () => null }
+const cmsActions = load("src/features/donations/components/cms-donation-actions.tsx", { ...base, "@base-ui/react/dialog": { Dialog: closedDialog }, "@/shared/components/ui/button": { ...base["@/shared/components/ui/button"], Button: () => null } })
+base["@/features/donations/components/cms-donation-actions"] = cmsActions
+base["@/features/donations/lib/cms-qr"] = { createCmsQrSvg: async url => url ? '<svg data-qr=""></svg>' : null }
 export const profiles = [
   { id: "member-one", nickname: "긴닉네임도끝까지확인가능한회원", role: "member", status: "approved", phone: "010-0000-0000", created_at: "2026-10-07", avatar_url: null, is_banned: false },
   { id: "member-two", nickname: "가입중인회원", role: "member", status: "pending", phone: null, created_at: "2026-10-06", avatar_url: null, is_banned: false },
@@ -89,7 +94,7 @@ export async function renderMyPage({ tab, edit, phone = "010-0000-0000", status 
   return renderToStaticMarkup(await Page({ searchParams: Promise.resolve({ tab, edit }) }))
 }
 const DonationStatusBadge = ({ status }) => React.createElement("span", { className: "rounded-md bg-muted px-2 py-1 text-xs" }, ({ approved: "기록완료", pending: "검토중", rejected: "반려" })[status])
-const donations = { listDonations: async () => ({ donations: [{ id: "cash", donor_name: "후원단체명이길어질경우확인하는예시", type: "cash", amount: 30000, status: "pending", donated_at: "2026-10-07" }, { id: "goods", donor_name: "물품후원자", type: "goods", item_description: "사료와담요등긴물품이름", item_quantity: "3박스", status: "approved", donated_at: "2026-10-06" }], total: 22 }), getDonationStats: async () => ({ approvedCashTotal: 123456789, approvedGoodsCount: 12, approvedCount: 40, pendingCount: 3 }), DonationStatusBadge, listRecentApprovedDonations: async () => [], DonationTicker: () => null }
+const donations = { listDonations: async () => ({ donations: [{ id: "cash", donor_name: "후원단체명이길어질경우확인하는예시", type: "cash", amount: 30000, status: "pending", donated_at: "2026-10-07" }, { id: "goods", donor_name: "물품후원자", type: "goods", item_description: "사료와담요등긴물품이름", item_quantity: "3박스", status: "approved", donated_at: "2026-10-06" }], total: 22 }), getDonationStats: async () => ({ approvedCashTotal: 123456789, approvedGoodsCount: 12, approvedCount: 40, pendingCount: 3 }), DonationStatusBadge, listRecentApprovedDonations: async () => [], DonationTicker: () => null, CmsDonationActions: cmsActions.CmsDonationActions }
 export async function renderMembers(params = {}) {
   const Table = load("src/features/members/components/admin-members-table.tsx", base).AdminMembersTable
   const Page = load("src/app/(admin)/admin/(protected)/members/page.tsx", { ...base, "@/features/members": { listProfiles: async () => ({ profiles, total: 22, pendingCount: 4, approvedCount: 28, rejectedCount: 2 }), AdminMembersTable: Table }, "@/features/auth": { getCurrentAdmin: async () => ({ role: "admin" }) } }).default

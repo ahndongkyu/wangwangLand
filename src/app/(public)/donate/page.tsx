@@ -4,7 +4,8 @@ import { DeliveryCard } from "@/features/settings/components/delivery-card"
 import type { Metadata } from "next"
 import { Heart, Home, Stethoscope, UtensilsCrossed, type LucideIcon } from "lucide-react"
 
-import { listRecentApprovedDonations, DonationTicker } from "@/features/donations"
+import { listRecentApprovedDonations, DonationTicker, CmsDonationActions } from "@/features/donations"
+import { createCmsQrSvg } from "@/features/donations/lib/cms-qr"
 import { BrandIcon } from "@/shared/components/brand-icon"
 import { CopyButton } from "@/shared/components/copy-button"
 import { buttonVariants } from "@/shared/components/ui/button"
@@ -13,7 +14,7 @@ import { cn } from "@/shared/lib/utils"
 
 export const metadata: Metadata = {
   title: "후원 안내",
-  description: `${SITE.name}은 여러분의 후원으로 운영됩니다. 계좌 이체와 후원품으로 참여하실 수 있습니다.`,
+  description: `${SITE.name}은 여러분의 후원으로 운영됩니다. 정기후원 신청, 계좌 이체와 후원품으로 참여하실 수 있습니다.`,
 }
 
 export const revalidate = 60
@@ -22,6 +23,8 @@ export default async function DonatePage() {
   const operating = await getOperatingInfo()
   const d = operating.account.data
   const recentThanks = await listRecentApprovedDonations(8)
+  const cmsUrl = d?.cmsUrl || null
+  const cmsQr = await createCmsQrSvg(cmsUrl)
 
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6 md:py-12">
@@ -39,7 +42,7 @@ export default async function DonatePage() {
       {d ? <section className="mb-6 rounded-xl border border-primary/25 bg-card p-5 sm:p-7">
         <div className="mb-5 flex items-baseline justify-between gap-2">
           <h2 className="text-xl font-semibold text-foreground">계좌 후원</h2>
-          <span className="text-xs text-muted-foreground">일시·정기 후원 공용</span>
+          <span className="text-xs text-muted-foreground">{cmsUrl ? "일시 후원" : "일시·정기 후원 공용"}</span>
         </div>
 
         <div className="space-y-2 text-sm md:text-base">
@@ -66,12 +69,20 @@ export default async function DonatePage() {
             <BrandIcon name="heart" size={20} decorative />
             정기 후원 안내
           </p>
-          <p className="mt-1.5 leading-relaxed text-muted-foreground">
+          {cmsUrl ? <>
+            <p className="mt-1.5 leading-relaxed text-muted-foreground">
+              월 <span className="font-semibold text-foreground">
+                {SITE.donation.regularMinimum.toLocaleString()}원
+              </span>부터 자유롭게 정할 수 있어요. 효성 CMS 신청서를 작성하시면
+              매달 지정한 날 자동으로 출금됩니다.
+            </p>
+            <CmsDonationActions url={cmsUrl} qrSvg={cmsQr} className="mt-4" />
+          </> : <p className="mt-1.5 leading-relaxed text-muted-foreground">
             월 <span className="font-semibold text-foreground">
               {SITE.donation.regularMinimum.toLocaleString()}원
             </span>부터 자유롭게 책정하실 수 있습니다. 위 {d.bankName} 계좌로
             자동이체를 등록해 주세요.
-          </p>
+          </p>}
         </div>
       </section> : <p className="mb-6 text-sm">계좌 정보를 불러오지 못했습니다. 잠시 후 다시 확인해 주세요.</p>}
 
@@ -87,6 +98,7 @@ export default async function DonatePage() {
           <br />
           기록으로 보관하고, 추후 영수증 발급이 가능해지면 가장 먼저 안내드립니다.
         </p>
+        {cmsUrl && <p className="mt-2 text-xs text-muted-foreground">CMS로 정기후원을 신청하신 분은 따로 등록하지 않으셔도 됩니다.</p>}
         <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
           <Link href="/donate/register" className={cn(buttonVariants())}>
             후원 등록하기
@@ -115,7 +127,7 @@ export default async function DonatePage() {
       <section className="mb-8 rounded-xl border border-border bg-card p-5"><h2 className="text-lg font-semibold">후원금 사용 내역</h2><p className="mt-2 text-sm text-muted-foreground">공개된 지출 내역에서 보호소 운영에 사용된 내용을 확인할 수 있습니다.</p><Link href="/expenses" className="mt-3 inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">지출 내역 보기</Link></section>
 
       <p className="text-center text-xs text-muted-foreground">
-        * 카드·간편 결제 연동은 추후 지원 예정입니다.
+        * 카드·간편 결제는 추후 지원 예정입니다.
       </p>
 
       {/* 최근 후원 현황 티커 */}
