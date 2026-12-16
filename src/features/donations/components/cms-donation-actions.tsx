@@ -69,7 +69,7 @@ export function CmsQrDialog({ url, qrSvg, triggerClassName }: { url: string; qrS
             >
               <X className="size-5" aria-hidden />
             </Dialog.Close>
-            <p className="text-xs font-medium text-primary">효성 CMS 정기후원</p>
+            <p className="text-xs font-medium text-primary">왕왕랜드 정기후원</p>
             <Dialog.Title className="mt-1 text-lg font-bold">휴대폰으로 스캔해 주세요</Dialog.Title>
             <Dialog.Description className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
               카메라로 QR을 비추면 정기후원 신청 화면이 열려요.

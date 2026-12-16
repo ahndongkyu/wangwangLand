@@ -35,6 +35,8 @@ test("regular donation link is optional, filled for older saves and limited to H
   assert.equal(info.validateOperatingInfo("account", older).cmsUrl, cmsUrl)
   assert.equal(info.validateOperatingInfo("account", { ...account, cmsUrl: "" }).cmsUrl, "")
   assert.equal(info.validateOperatingInfo("account", { ...account, cmsUrl: " https://view.hyosungcms.co.kr/simple-agreement/payer-regist?id=1 " }).cmsUrl, "https://view.hyosungcms.co.kr/simple-agreement/payer-regist?id=1")
+  for (const url of ["https://www.xn--2q1bv58amcq4w.kr/wangwangland", "https://xn--2q1bv58amcq4w.kr/wangwangland", "https://www.자동이체.kr/wangwangland"]) assert.equal(info.validateOperatingInfo("account", { ...account, cmsUrl: url }).cmsUrl, url)
+  for (const url of ["http://www.xn--2q1bv58amcq4w.kr/wangwangland", "https://www.xn--2q1bv58amcq4w.kr.evil.test/a"]) assert.equal(info.validateOperatingInfo("account", { ...account, cmsUrl: url }), null)
   for (const url of ["http://view.hyosungcms.co.kr/a", "https://view.hyosungcms.co.kr.evil.test/a", "https://evil.test/view.hyosungcms.co.kr", "javascript:alert(1)", "https://u:p@view.hyosungcms.co.kr/a", 1]) assert.equal(info.validateOperatingInfo("account", { ...account, cmsUrl: url }), null)
 })
 test("public reads whitelist groups and never fall back to old addresses on failure", async () => {

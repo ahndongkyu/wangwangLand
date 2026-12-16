@@ -10,6 +10,8 @@ export type OperatingGroup = keyof OperatingInfo
 export type OperatingSnapshot = { [K in OperatingGroup]: { data: OperatingInfo[K] | null; revision: string | null; error: string | null } }
 /** 외부 링크로 검증하는 항목 */
 export const URL_KEYS = ["kakaoChannel", "naverCafe", "instagram", "cmsUrl"]
+// 효성 CMS 신청서 주소와 효성 CMS 단축 주소(자동이체.kr)
+const CMS_HOSTS = ["view.hyosungcms.co.kr", "xn--2q1bv58amcq4w.kr", "www.xn--2q1bv58amcq4w.kr"]
 /** 기존 저장값에 없을 때 기본값으로 채우는 선택 항목 */
 const LATER_ADDED: Record<string, string> = { cmsUrl: SITE.donation.cmsUrl }
 export const OPERATING_KEYS = { delivery: "site_delivery_settings", contact: "site_contact_settings", account: "site_account_settings" } as const
@@ -36,7 +38,7 @@ export function validateOperatingInfo<K extends OperatingGroup>(group: K, raw: u
     if (!result[key]) continue
     try {
       const url = new URL(result[key])
-      const hosts = key === "kakaoChannel" ? ["pf.kakao.com"] : key === "naverCafe" ? ["cafe.naver.com"] : key === "cmsUrl" ? ["view.hyosungcms.co.kr"] : ["instagram.com", "www.instagram.com"]
+      const hosts = key === "kakaoChannel" ? ["pf.kakao.com"] : key === "naverCafe" ? ["cafe.naver.com"] : key === "cmsUrl" ? CMS_HOSTS : ["instagram.com", "www.instagram.com"]
       const protocols = key === "cmsUrl" ? ["https:"] : ["https:", "http:"]
       if (!protocols.includes(url.protocol) || !hosts.includes(url.hostname) || url.username || url.password || url.port) return null
     } catch { return null }
