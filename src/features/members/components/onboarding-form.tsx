@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState } from "react"
 
-import { updateNickname } from "../api/actions"
+import { updateNickname, type OnboardingState } from "../api/actions"
 import {
   AgreementModal,
   PrivacyContent,
@@ -11,12 +11,17 @@ import {
 import {
   MOBILE_PHONE_HINT,
   MOBILE_PHONE_PATTERN_RAW,
-  NICKNAME_HINT,
-  NICKNAME_PATTERN_RAW,
 } from "@/shared/lib/validation"
 import { PhoneInput } from "@/shared/components/phone-input"
 
-const initialState = { error: null as string | null }
+const initialState: OnboardingState = { error: null }
+
+// 입력하는 즉시 보여줄 닉네임 안내. 한글 조합 중(ㄱ, ㅏ)에는 오류로 보지 않는다.
+function nicknameProblem(value: string): string | null {
+  if (/[^가-힣ㄱ-ㅎㅏ-ㅣA-Za-z0-9_]/.test(value)) return "띄어쓰기·특수문자·이모지는 쓸 수 없어요. (한글·영문·숫자·_ 2~20자)"
+  if (value.length === 1) return "2자 이상 입력해 주세요."
+  return null
+}
 
 interface Props {
   defaultNickname?: string
@@ -32,6 +37,8 @@ export function OnboardingForm({
   const [state, action, pending] = useActionState(updateNickname, initialState)
   const inputRef = useRef<HTMLInputElement>(null)
 
+  // 제출 후 오류가 나도 입력한 닉네임이 지워지지 않도록 직접 관리한다.
+  const [nickname, setNickname] = useState(defaultNickname ?? "")
   const [age, setAge] = useState(false)
   const [terms, setTerms] = useState(false)
   const [privacy, setPrivacy] = useState(false)
@@ -51,6 +58,13 @@ export function OnboardingForm({
   }
 
   const requiredOk = age && terms && privacy
+  // 서버 오류(중복 등)는 그 닉네임 그대로일 때만 보여준다. 고치기 시작하면 사라진다.
+  const nicknameError =
+    nicknameProblem(nickname) ??
+    (state.field === "nickname" && state.nickname === nickname.trim() ? state.error : null)
+  const nicknameHint = defaultNickname
+    ? "카카오 이름으로 채워 두었어요. 원하는 닉네임으로 바꿔도 돼요."
+    : "한글·영문·숫자·_ 로 2~20자 입력해 주세요."
 
   return (
     <form action={action} className="space-y-5">
@@ -64,17 +78,22 @@ export function OnboardingForm({
           id="nickname"
           name="nickname"
           type="text"
-          defaultValue={defaultNickname}
+          value={nickname}
+          onChange={(e) => setNickname(e.target.value)}
           minLength={2}
           maxLength={20}
-          pattern={NICKNAME_PATTERN_RAW}
-          title={NICKNAME_HINT}
           required
-          className="mt-1.5 w-full rounded-lg border border-border bg-background px-4 py-2.5 text-base text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+          aria-invalid={!!nicknameError}
+          aria-describedby="nickname-help"
+          className="mt-1.5 w-full rounded-lg border border-border bg-background px-4 py-2.5 text-base text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20"
           placeholder="예: 강아지러버"
         />
-        <p className="mt-1 text-[11px] text-muted-foreground/80">
-          {NICKNAME_HINT}
+        <p
+          id="nickname-help"
+          role={nicknameError ? "alert" : undefined}
+          className={nicknameError ? "mt-1 text-[11px] font-semibold text-destructive" : "mt-1 text-[11px] text-muted-foreground/80"}
+        >
+          {nicknameError ?? nicknameHint}
         </p>
       </div>
 
@@ -93,7 +112,7 @@ export function OnboardingForm({
           className="mt-1.5 w-full rounded-lg border border-border bg-background px-4 py-2.5 text-base text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus-visible:ring-0 focus-visible:ring-offset-0"
         />
         <p className="mt-1 text-[11px] text-muted-foreground/80">
-          예: 010-1234-5678 · 운영진만 확인합니다.
+          봉사·입양 상담 연락에만 쓰여요. 운영진만 볼 수 있어요.
         </p>
       </div>
 
@@ -147,20 +166,20 @@ export function OnboardingForm({
         <input type="hidden" name="privacy_version" value={privacyVersion} />
       </fieldset>
 
-      {state.error && (
+      {state.error && state.field !== "nickname" && (
         <p className="text-sm text-destructive" role="alert">{state.error}</p>
       )}
 
       <button
         type="submit"
-        disabled={pending || !requiredOk}
+        disabled={pending || !requiredOk || !!nicknameError || nickname.trim().length < 2}
         className="w-full rounded-xl bg-primary py-3 text-base font-bold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {pending ? "저장 중..." : "가입 완료"}
       </button>
       {!requiredOk && (
         <p className="text-center text-xs text-muted-foreground">
-          필수 동의 항목에 모두 체크해야 가입할 수 있습니다.
+          필수 항목 3개에 동의하면 가입할 수 있어요.
         </p>
       )}
 

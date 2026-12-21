@@ -21,6 +21,8 @@ import {
   type HomeFavoriteKey,
 } from "@/shared/constants/home-navigation"
 
+const DUPLICATE_NICKNAME = "이미 사용 중인 닉네임이에요. 다른 닉네임을 입력해 주세요."
+
 /** 카카오 OAuth URL 반환 — Supabase를 거치지 않고 카카오 직접 연동 */
 export async function getKakaoLoginUrl(returnTo?: string): Promise<string | null> {
   const cookieStore = await cookies()
@@ -76,10 +78,13 @@ export async function signOut() {
 }
 
 /** 온보딩: 닉네임 + 약관/개인정보 동의 (필수) + 마케팅 수신(선택) */
+/** field·nickname: 닉네임 칸 바로 아래에 보여줄 오류와, 그 오류가 난 닉네임 */
+export type OnboardingState = { error: string | null; field?: "nickname"; nickname?: string }
+
 export async function updateNickname(
-  _prev: { error: string | null },
+  _prev: OnboardingState,
   formData: FormData
-): Promise<{ error: string | null }> {
+): Promise<OnboardingState> {
   const nickname = (formData.get("nickname") as string | null)?.trim() ?? ""
   const phone = (formData.get("phone") as string | null)?.trim() ?? ""
   const ageOk = formData.get("age_agree") === "on"
@@ -90,7 +95,7 @@ export async function updateNickname(
   const privacyVersion = (formData.get("privacy_version") as string | null) ?? null
 
   const nicknameCheck = validateNickname(nickname)
-  if (!nicknameCheck.valid) return { error: nicknameCheck.error! }
+  if (!nicknameCheck.valid) return { error: nicknameCheck.error!, field: "nickname", nickname }
   const phoneCheck = validateKoreanMobilePhone(phone)
   if (!phoneCheck.valid) return { error: phoneCheck.error! }
   const phoneFormatted = formatKoreanPhone(phone)
@@ -110,7 +115,7 @@ export async function updateNickname(
     .neq("id", user.id)
     .maybeSingle()
 
-  if (dup) return { error: "이미 사용 중인 닉네임입니다." }
+  if (dup) return { error: DUPLICATE_NICKNAME, field: "nickname", nickname }
 
   const { data: existing } = await supabase.from("profiles").select("status,is_banned").eq("id", user.id).maybeSingle()
   if (!existing || existing.is_banned !== false || existing.status === "rejected") return { error: "가입 정보를 변경할 수 없습니다." }
@@ -135,6 +140,8 @@ export async function updateNickname(
     .select("id")
     .maybeSingle()
 
+  // 동시에 같은 닉네임으로 가입한 경우 (닉네임 유니크 제약)
+  if (error?.code === "23505") return { error: DUPLICATE_NICKNAME, field: "nickname", nickname }
   if (error || !savedProfile) return { error: "저장에 실패했습니다." }
 
   redirect("/")

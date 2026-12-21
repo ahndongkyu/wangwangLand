@@ -48,7 +48,7 @@ export default async function LoginPage({
         <KakaoLoginButton returnTo={returnTo} />
 
         <p className="mt-6 text-center text-xs text-muted-foreground">
-          카카오 로그인 후 닉네임·연락처와 필수 동의를 등록하시면 이용 가능합니다.
+          카카오 로그인 후 닉네임과 연락처만 입력하면 가입이 끝나요.
         </p>
       </div>
     </div>

@@ -1,4 +1,5 @@
 import { createClient } from "@/shared/lib/supabase/server"
+import { signupProviderOf } from "@/shared/lib/signup-provider"
 import { requireAdmin, getActiveMember } from "@/shared/lib/auth"
 import { recordPrivacyAccess } from "@/shared/lib/privacy-audit"
 import { recentMonthWindows } from "@/shared/lib/month-windows"
@@ -145,9 +146,7 @@ async function getSignupProvider(userId: string | null | undefined): Promise<str
   const admin = createAdminClient()
   const { data, error } = await admin.auth.admin.getUserById(userId)
   if (error || !data?.user) return null
-  // app_metadata.provider 가 OAuth provider (kakao, google, ...). 없으면 email.
-  const provider = (data.user.app_metadata?.provider as string | undefined) ?? "email"
-  return provider
+  return signupProviderOf(data.user)
 }
 
 export async function getAdoptionApplication(

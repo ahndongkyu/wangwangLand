@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { createAdminClient } from "@/shared/lib/supabase/admin"
+import { INCOMPLETE_SIGNUP_DAYS } from "@/features/members/lib/incomplete-signup"
 
 /**
  * 가입 미완료 회원 자동 정리
@@ -12,7 +13,7 @@ import { createAdminClient } from "@/shared/lib/supabase/admin"
  *       외부에서 호출 시도 시 401 반환
  */
 
-const CUTOFF_DAYS = 4
+const CUTOFF_DAYS = INCOMPLETE_SIGNUP_DAYS
 
 export async function GET(request: Request) {
   // 1. 보안 확인

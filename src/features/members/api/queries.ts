@@ -1,4 +1,5 @@
 import { normalizeMemberRole, type MemberRole } from "@/shared/lib/member-role"
+import { signupProviderOf } from "@/shared/lib/signup-provider"
 import { unstable_cache } from "next/cache"
 import { recentMonthWindows } from "@/shared/lib/month-windows"
 
@@ -124,8 +125,7 @@ export async function getProfileDetail(id: string): Promise<ProfileDetail | null
     const admin = createAdminClient()
     const { data } = await admin.auth.admin.getUserById(id)
     email = data?.user?.email ?? null
-    signup_provider =
-      (data?.user?.app_metadata?.provider as string | undefined) ?? null
+    signup_provider = data?.user ? signupProviderOf(data.user) : null
   } catch (e) {
     console.warn("[getProfileDetail] failed to fetch auth user:", e)
   }

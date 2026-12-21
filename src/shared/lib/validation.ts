@@ -139,6 +139,15 @@ export function validateOrgOrPersonName(name: string): FieldValidation {
 }
 
 /** 닉네임: 2~20자, 한글·영문·숫자·_. */
+/**
+ * 카카오 이름 등 외부 이름을 닉네임 규칙에 맞게 정리한다.
+ * 띄어쓰기·이모지·특수문자를 빼고 20자로 자른다. 2자 미만이면 빈 문자열.
+ */
+export function sanitizeNickname(raw: string): string {
+  const cleaned = raw.replace(/[^가-힣A-Za-z0-9_]/g, "").slice(0, 20)
+  return cleaned.length >= 2 ? cleaned : ""
+}
+
 export function validateNickname(name: string): FieldValidation {
   const trimmed = name.trim()
   if (trimmed.length < 2) {

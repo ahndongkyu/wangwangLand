@@ -3,6 +3,8 @@ import { cookies } from "next/headers"
 import { LOGIN_RETURN_COOKIE, loginReturnPath } from "@/features/members/lib/login-return"
 import { createServerClient } from "@supabase/ssr"
 import { createAdminClient } from "@/shared/lib/supabase/admin"
+import { sanitizeNickname } from "@/shared/lib/validation"
+import { KAKAO_EMAIL_DOMAIN } from "@/shared/lib/signup-provider"
 import type { ResponseCookie } from "next/dist/compiled/@edge-runtime/cookies"
 
 const KAKAO_TOKEN_URL = "https://kauth.kakao.com/oauth/token"
@@ -84,12 +86,13 @@ export async function GET(request: Request) {
 
     const kakaoUser = await userRes.json()
     const kakaoId = String(kakaoUser.id)
-    const kakaoNickname: string = kakaoUser.kakao_account?.profile?.nickname ?? ""
+    // 닉네임 규칙(한글·영문·숫자·_)에 맞게 정리해 두어야 가입 폼에서 바로 제출할 수 있다.
+    const kakaoNickname = sanitizeNickname(kakaoUser.kakao_account?.profile?.nickname ?? "")
     const kakaoAvatar: string | null = kakaoUser.kakao_account?.profile?.profile_image_url ?? null
 
     // 3. Supabase 사용자 upsert
     const admin = createAdminClient()
-    const fakeEmail = `kakao_${kakaoId}@kakao.wangwangland.internal`
+    const fakeEmail = `kakao_${kakaoId}${KAKAO_EMAIL_DOMAIN}`
 
     let userId: string
     let isNewUser = false
