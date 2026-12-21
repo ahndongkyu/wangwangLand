@@ -1,6 +1,6 @@
 /**
- * 한국 법정공휴일 — @hyunbinseo/holidays-kr 라이브러리 사용.
- * 라이브러리에 없는 연도(2027~)는 새 버전이 배포되면 import 추가.
+ * 한국 법정공휴일 — @hyunbinseo/holidays-kr 라이브러리 사용 (정적 데이터는 "/all").
+ * 다음 연도(2028~)는 라이브러리 새 버전이 배포되면 업데이트 후 import 추가.
  */
 
 import {
@@ -13,12 +13,13 @@ import {
   y2024,
   y2025,
   y2026,
-} from "@hyunbinseo/holidays-kr"
+  y2027,
+} from "@hyunbinseo/holidays-kr/all"
 
 type YearMap = Record<string, readonly string[]>
 
 const ALL_YEARS: YearMap[] = [
-  y2018, y2019, y2020, y2021, y2022, y2023, y2024, y2025, y2026,
+  y2018, y2019, y2020, y2021, y2022, y2023, y2024, y2025, y2026, y2027,
 ]
 
 const HOLIDAY_MAP = new Map<string, string>(
