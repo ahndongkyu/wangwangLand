@@ -9,6 +9,7 @@ import {
   type EventWithSignupCount,
 } from "@/features/events"
 import { createClient } from "@/shared/lib/supabase/server"
+import { loginHref } from "@/features/members/lib/login-return"
 
 export const metadata: Metadata = {
   title: "내 일정",
@@ -22,7 +23,7 @@ export default async function MyCalendarListPage() {
     data: { session },
   } = await supabase.auth.getSession()
 
-  if (!session?.user) redirect("/login")
+  if (!session?.user) redirect(loginHref("/calendar/list"))
 
   const myEvents = await listMyUpcomingEvents()
   const events: EventWithSignupCount[] = myEvents.map((event) => ({

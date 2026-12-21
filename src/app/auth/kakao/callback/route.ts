@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server"
 import { cookies } from "next/headers"
-import { LOGIN_RETURN_COOKIE, loginReturnPath } from "@/features/members/lib/login-return"
+import { KAKAO_STATE_COOKIE, LOGIN_RETURN_COOKIE, loginReturnPath } from "@/features/members/lib/login-return"
 import { createServerClient } from "@supabase/ssr"
 import { createAdminClient } from "@/shared/lib/supabase/admin"
 import { sanitizeNickname } from "@/shared/lib/validation"
+import { TERMS_VERSION, PRIVACY_VERSION } from "@/features/legal/versions"
 import { KAKAO_EMAIL_DOMAIN } from "@/shared/lib/signup-provider"
 import type { ResponseCookie } from "next/dist/compiled/@edge-runtime/cookies"
 
@@ -49,8 +50,14 @@ export async function GET(request: Request) {
   const code = url.searchParams.get("code")
   const origin = url.origin
 
-  if (!code) {
-    return NextResponse.redirect(new URL("/login?error=1", origin))
+  // 우리 로그인 버튼에서 시작한 요청인지 확인한다 (다른 사이트가 남의 계정으로 로그인시키는 것 방지).
+  const cookieStore = await cookies()
+  const expectedState = cookieStore.get(KAKAO_STATE_COOKIE)?.value
+  const state = url.searchParams.get("state")
+  if (!code || !state || !expectedState || state !== expectedState) {
+    const failed = NextResponse.redirect(new URL("/login?error=1", origin))
+    failed.cookies.delete(KAKAO_STATE_COOKIE)
+    return failed
   }
 
   try {
@@ -185,19 +192,17 @@ export async function GET(request: Request) {
       .eq("id", userId)
       .maybeSingle()
 
-    // 현재 약관/개인정보 처리방침 버전 (terms/page.tsx, privacy/page.tsx 와 동기화)
-    const CURRENT_TERMS_VERSION = "2026-04-27"
-    const CURRENT_PRIVACY_VERSION = "2026-04-27"
 
     function needsAgreement() {
       if (!profile) return false
-      if (!profile.terms_agreed_at || profile.terms_version !== CURRENT_TERMS_VERSION) return true
-      if (!profile.privacy_agreed_at || profile.privacy_version !== CURRENT_PRIVACY_VERSION) return true
+      if (!profile.terms_agreed_at || profile.terms_version !== TERMS_VERSION) return true
+      if (!profile.privacy_agreed_at || profile.privacy_version !== PRIVACY_VERSION) return true
       return false
     }
 
     // 리다이렉트 목적지 결정
-    let redirectPath = loginReturnPath((await cookies()).get(LOGIN_RETURN_COOKIE)?.value)
+    const returnPath = loginReturnPath(cookieStore.get(LOGIN_RETURN_COOKIE)?.value)
+    let redirectPath = returnPath
     if (profile?.is_banned) {
       redirectPath = "/login?error=banned"
     } else if (isNewUser) {
@@ -215,10 +220,22 @@ export async function GET(request: Request) {
 
     // 7. 쿠키를 redirect 응답에 직접 붙여서 반환
     const response = NextResponse.redirect(new URL(redirectPath, origin))
-    response.cookies.delete(LOGIN_RETURN_COOKIE)
-    cookiesToSet.forEach(({ name, value, options }) => {
-      response.cookies.set({ name, value, ...options })
-    })
+    response.cookies.delete(KAKAO_STATE_COOKIE)
+    if (isNewUser && !profile?.is_banned && returnPath !== "/") {
+      // 신규 가입자는 가입 정보 입력을 마친 뒤 원래 화면으로 돌아가도록 하루 동안 보관한다.
+      response.cookies.set(LOGIN_RETURN_COOKIE, returnPath, {
+        httpOnly: true, secure: process.env.NODE_ENV === "production",
+        sameSite: "lax", path: "/", maxAge: 60 * 60 * 24,
+      })
+    } else {
+      response.cookies.delete(LOGIN_RETURN_COOKIE)
+    }
+    // 이용이 제한된 회원에게는 로그인 정보를 남기지 않는다.
+    if (!profile?.is_banned) {
+      cookiesToSet.forEach(({ name, value, options }) => {
+        response.cookies.set({ name, value, ...options })
+      })
+    }
 
     return response
   } catch (err) {

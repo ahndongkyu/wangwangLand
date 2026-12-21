@@ -1,5 +1,4 @@
 import Link from "next/link"
-import { redirect } from "next/navigation"
 
 import {
   listMyDonations,
@@ -9,6 +8,7 @@ import {
 import { getCurrentProfile } from "@/features/members"
 import { buttonVariants } from "@/shared/components/ui/button"
 import { cn } from "@/shared/lib/utils"
+import { requireMemberPage } from "@/features/members/lib/member-gate"
 
 export const dynamic = "force-dynamic"
 
@@ -30,7 +30,7 @@ function formatAmount(donation: { type: string; amount: number | null; item_desc
 
 export default async function MyDonationsPage() {
   const profile = await getCurrentProfile()
-  if (!profile) redirect("/login?redirect=/my/donations")
+  requireMemberPage(profile, "/my/donations")
 
   const donations = await listMyDonations()
   const approvedCash = donations

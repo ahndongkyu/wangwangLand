@@ -23,6 +23,7 @@ import { createAdminClient } from "@/shared/lib/supabase/admin"
 import type { ApplicationStatus } from "@/shared/types/database"
 
 import { MyPageTabs, type MyPostItem } from "./_components/mypage-tabs"
+import { requireMemberPage } from "@/features/members/lib/member-gate"
 
 export const metadata: Metadata = { title: "마이페이지" }
 export const dynamic = "force-dynamic"
@@ -30,9 +31,7 @@ export const dynamic = "force-dynamic"
 
 export default async function MyPage({ searchParams }: { searchParams: Promise<{ tab?: string; edit?: string }> }) {
   const profile = await getCurrentProfile()
-  if (!profile) redirect("/login")
-  if (profile.status === "pending") redirect("/pending")
-  if (profile.status === "rejected") redirect("/rejected")
+  requireMemberPage(profile, "/my")
 
   const query = await searchParams
   const settings = query.tab === "settings"

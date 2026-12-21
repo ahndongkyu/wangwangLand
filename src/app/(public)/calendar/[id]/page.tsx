@@ -12,6 +12,7 @@ import {
 import { formatKoreanDayLabel } from "@/features/events/lib/date"
 import { createClient } from "@/shared/lib/supabase/server"
 import { cn } from "@/shared/lib/utils"
+import { loginHref } from "@/features/members/lib/login-return"
 
 export const dynamic = "force-dynamic"
 
@@ -25,7 +26,7 @@ export default async function EventDetailPage({
   // 로그인하지 않은 사용자는 일정 페이지 접근 불가.
   const supabase = await createClient()
   const { data: { session } } = await supabase.auth.getSession()
-  if (!session?.user) redirect("/login")
+  if (!session?.user) redirect(loginHref(`/calendar/${id}`))
 
   const event = await getEventWithMySignup(id)
   if (!event) notFound()

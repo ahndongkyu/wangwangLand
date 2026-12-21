@@ -1,5 +1,6 @@
 "use client"
 
+import { LoginLink } from "@/shared/components/login-link"
 import Link from "next/link"
 import { useOperatingContact } from "@/features/settings/components/operating-provider"
 import type { RecentNoticeMeta } from "@/features/notices/types"
@@ -51,7 +52,7 @@ export function Header({ profile, mobileSidebar, pendingCounts, userNotification
         <div className="hidden lg:block"><ThemeToggle /></div>
         {notification}
         <div className="hidden min-w-0 lg:block">{account}</div>
-        {!profile && <Link href="/login" className="flex min-h-11 items-center text-xs font-medium lg:hidden">로그인</Link>}
+        {!profile && <LoginLink className="flex min-h-11 items-center text-xs font-medium lg:hidden">로그인</LoginLink>}
         <div className="lg:hidden">
           <MobileHeaderMenu title="왕왕랜드 메뉴">
             <div className="flex items-center justify-between gap-2 rounded-2xl border border-border bg-card p-3">{account}<ThemeToggle /></div>

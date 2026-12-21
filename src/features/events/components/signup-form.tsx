@@ -1,5 +1,6 @@
 "use client"
 
+import { LoginLink } from "@/shared/components/login-link"
 import { useState, useTransition } from "react"
 
 import { cancelSignup, createSignup } from "../api/mutations"
@@ -47,12 +48,11 @@ export function SignupForm({
 
   if (!isLoggedIn) {
     return (
-      <a
-        href="/login"
+      <LoginLink
         className="inline-flex w-full items-center justify-center rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
       >
         로그인하고 신청하기
-      </a>
+      </LoginLink>
     )
   }
 

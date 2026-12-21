@@ -5,6 +5,7 @@ import Link from "next/link"
 import { StoryForm, getAdoptionStory } from "@/features/stories"
 import { listDogs } from "@/features/dogs"
 import { getCurrentProfile } from "@/features/members"
+import { requireMemberPage } from "@/features/members/lib/member-gate"
 
 export const metadata: Metadata = { title: "입양 후기 수정" }
 export const dynamic = "force-dynamic"
@@ -22,7 +23,7 @@ export default async function StoriesEditPage({
   ])
 
   if (!story) notFound()
-  if (!profile) redirect("/login")
+  requireMemberPage(profile, `/stories/${id}/edit`)
   if (profile.status !== "approved" || profile.is_banned) redirect("/")
 
   const isAuthor = story.created_by === profile.id

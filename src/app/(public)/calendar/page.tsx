@@ -14,6 +14,7 @@ import { monthRange, yearMonthKst, todayKst } from "@/features/events/lib/date"
 import { createClient } from "@/shared/lib/supabase/server"
 import { getCalendarApplicationLinks } from "@/features/events/api/calendar-links"
 import { validDate } from "@/features/applications/lib/admin-list"
+import { loginHref } from "@/features/members/lib/login-return"
 
 export const metadata: Metadata = {
   title: "일정",
@@ -53,7 +54,7 @@ export default async function CalendarPage({
     data: { session },
   } = await supabase.auth.getSession()
 
-  if (!session?.user) redirect("/login")
+  if (!session?.user) redirect(loginHref("/calendar"))
 
   const { data: profile } = await supabase
     .from("profiles")

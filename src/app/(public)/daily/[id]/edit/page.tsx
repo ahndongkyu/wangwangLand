@@ -4,6 +4,7 @@ import Link from "next/link"
 
 import { DailyForm, getDailyPost } from "@/features/daily"
 import { getCurrentProfile } from "@/features/members"
+import { requireMemberPage } from "@/features/members/lib/member-gate"
 
 export const metadata: Metadata = { title: "일상 수정" }
 export const dynamic = "force-dynamic"
@@ -17,7 +18,7 @@ export default async function DailyEditPage({
   const [post, profile] = await Promise.all([getDailyPost(id), getCurrentProfile()])
 
   if (!post) notFound()
-  if (!profile) redirect("/login")
+  requireMemberPage(profile, `/daily/${id}/edit`)
   if (profile.status !== "approved" || profile.is_banned) redirect("/")
 
   const isAuthor = post.created_by === profile.id

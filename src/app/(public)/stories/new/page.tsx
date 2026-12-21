@@ -5,6 +5,7 @@ import Link from "next/link"
 import { StoryForm } from "@/features/stories"
 import { listDogs } from "@/features/dogs"
 import { getCurrentProfile } from "@/features/members"
+import { requireMemberPage } from "@/features/members/lib/member-gate"
 
 export const metadata: Metadata = { title: "입양 후기 작성" }
 export const dynamic = "force-dynamic"
@@ -15,7 +16,7 @@ export default async function StoriesNewPage() {
     listDogs({ sort: "name", limit: 500 }),
   ])
 
-  if (!profile) redirect("/login")
+  requireMemberPage(profile, "/stories/new")
   if (profile.status !== "approved" || profile.is_banned) redirect("/")
 
   const dogOptions = dogs.map((d) => ({ id: d.id, name: d.name, status: d.status }))

@@ -7,7 +7,7 @@ import { put } from "@vercel/blob"
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { cookies } from "next/headers"
-import { LOGIN_RETURN_COOKIE, loginReturnPath } from "../lib/login-return"
+import { KAKAO_STATE_COOKIE, LOGIN_RETURN_COOKIE, loginReturnPath } from "../lib/login-return"
 import { createClient } from "@/shared/lib/supabase/server"
 import { createServiceClient } from "@/shared/lib/supabase/service"
 import {
@@ -30,11 +30,17 @@ export async function getKakaoLoginUrl(returnTo?: string): Promise<string | null
     httpOnly: true, secure: process.env.NODE_ENV === "production",
     sameSite: "lax", path: "/", maxAge: 600,
   })
+  const state = crypto.randomUUID()
+  cookieStore.set(KAKAO_STATE_COOKIE, state, {
+    httpOnly: true, secure: process.env.NODE_ENV === "production",
+    sameSite: "lax", path: "/", maxAge: 600,
+  })
   const params = new URLSearchParams({
     client_id: process.env.NEXT_PUBLIC_KAKAO_REST_API_KEY!,
     redirect_uri: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/kakao/callback`,
     response_type: "code",
     scope: "profile_nickname profile_image",
+    state,
   })
   return `https://kauth.kakao.com/oauth/authorize?${params.toString()}`
 }
@@ -91,8 +97,6 @@ export async function updateNickname(
   const termsOk = formData.get("terms_agree") === "on"
   const privacyOk = formData.get("privacy_agree") === "on"
   const marketingOk = formData.get("marketing_agree") === "on"
-  const termsVersion = (formData.get("terms_version") as string | null) ?? null
-  const privacyVersion = (formData.get("privacy_version") as string | null) ?? null
 
   const nicknameCheck = validateNickname(nickname)
   if (!nicknameCheck.valid) return { error: nicknameCheck.error!, field: "nickname", nickname }
@@ -128,9 +132,10 @@ export async function updateNickname(
       phone: phoneFormatted,
       status: "approved",
       terms_agreed_at: now,
-      terms_version: termsVersion,
+      // 동의한 약관 버전은 폼 값이 아니라 서버 기준값으로 기록한다.
+      terms_version: TERMS_VERSION,
       privacy_agreed_at: now,
-      privacy_version: privacyVersion,
+      privacy_version: PRIVACY_VERSION,
       marketing_agreed_at: marketingOk ? now : null,
       updated_at: now,
     })
@@ -144,7 +149,11 @@ export async function updateNickname(
   if (error?.code === "23505") return { error: DUPLICATE_NICKNAME, field: "nickname", nickname }
   if (error || !savedProfile) return { error: "저장에 실패했습니다." }
 
-  redirect("/")
+  // 가입 전에 보던 화면이 있으면 그리로 돌아간다 (카카오 로그인 때 보관한 값).
+  const cookieStore = await cookies()
+  const returnPath = loginReturnPath(cookieStore.get(LOGIN_RETURN_COOKIE)?.value)
+  cookieStore.delete(LOGIN_RETURN_COOKIE)
+  redirect(returnPath)
 }
 
 /** 프로필 업데이트 — 닉네임 + 아바타 + 핸드폰번호 */

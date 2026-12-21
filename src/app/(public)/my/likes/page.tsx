@@ -6,6 +6,7 @@ import { DogCard } from "@/features/dogs/components/dog-card"
 import { CatCard } from "@/features/cats/components/cat-card"
 import { createClient } from "@/shared/lib/supabase/server"
 import type { Dog, Cat } from "@/shared/types/database"
+import { loginHref } from "@/features/members/lib/login-return"
 
 export const metadata: Metadata = { title: "찜한 아이들" }
 export const dynamic = "force-dynamic"
@@ -15,7 +16,7 @@ export default async function MyLikesPage() {
   const {
     data: { session },
   } = await supabase.auth.getSession()
-  if (!session) redirect("/login")
+  if (!session) redirect(loginHref("/my/likes"))
 
   const userId = session.user.id
 

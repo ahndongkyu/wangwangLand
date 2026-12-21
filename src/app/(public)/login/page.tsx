@@ -17,6 +17,7 @@ export default async function LoginPage({
   const profile = await getCurrentProfile()
   if (profile?.status === "approved") redirect(returnTo)
   if (profile?.status === "pending") redirect("/pending")
+  if (profile?.status === "rejected") redirect("/rejected")
 
 
   return (

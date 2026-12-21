@@ -4,6 +4,7 @@ import Link from "next/link"
 import { DailyForm } from "@/features/daily"
 import { getCurrentProfile } from "@/features/members"
 import { communityType } from "@/features/daily/lib/community-category"
+import { requireMemberPage } from "@/features/members/lib/member-gate"
 
 export const metadata: Metadata = { title: "왕왕랜드 이야기 작성" }
 export const dynamic = "force-dynamic"
@@ -12,7 +13,7 @@ export default async function DailyNewPage({ searchParams }: {
   searchParams: Promise<{ application?: string; category?: string }>
 }) {
   const profile = await getCurrentProfile()
-  if (!profile) redirect("/login")
+  requireMemberPage(profile, "/daily/new")
   if (profile.status !== "approved" || profile.is_banned) redirect("/")
   const params = await searchParams
   const category = params.application ? "후기" : communityType(params.category)

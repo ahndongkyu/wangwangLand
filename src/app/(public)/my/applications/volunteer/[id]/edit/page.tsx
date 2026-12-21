@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { notFound, redirect } from "next/navigation"
+import { notFound } from "next/navigation"
+import { requireMemberPage } from "@/features/members/lib/member-gate"
 
 import {
   getMyEditableVolunteerApplication,
@@ -18,9 +19,8 @@ export default async function VolunteerApplicationEditPage({
   params: Promise<{ id: string }>
 }) {
   const profile = await getCurrentProfile()
-  if (!profile) redirect("/login")
-
   const { id } = await params
+  requireMemberPage(profile, `/my/applications/volunteer/${id}/edit`)
   const application = await getMyEditableVolunteerApplication(id, profile.id)
   if (!application) notFound()
 

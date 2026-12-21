@@ -1,5 +1,4 @@
 import type { Metadata } from "next"
-import { redirect } from "next/navigation"
 import { Download, FileText } from "lucide-react"
 
 import { getDog } from "@/features/dogs"
@@ -8,6 +7,7 @@ import { AdoptionForm } from "@/features/applications"
 import { getCurrentProfile } from "@/features/members"
 import { TERMS_VERSION } from "@/features/legal"
 import { SITE } from "@/shared/constants/site"
+import { requireMemberPage } from "@/features/members/lib/member-gate"
 
 export const metadata: Metadata = {
   title: "입양 신청",
@@ -21,7 +21,7 @@ export default async function AdoptPage({
 }) {
   const { dogId, catId } = await searchParams
   const profile = await getCurrentProfile()
-  if (!profile) redirect("/login")
+  requireMemberPage(profile, `/adopt${dogId ? `?dogId=${dogId}` : catId ? `?catId=${catId}` : ""}`)
   const selected = dogId && !catId ? await getDog(dogId) : catId && !dogId ? await getCat(catId) : null
   const available = selected && ["보호중", "임시보호중"].includes(selected.status)
   const initialAnimal = available ? {

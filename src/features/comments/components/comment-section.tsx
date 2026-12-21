@@ -1,4 +1,5 @@
 import { MessageSquare } from "lucide-react"
+import { LoginLink } from "@/shared/components/login-link"
 import { createClient } from "@/shared/lib/supabase/server"
 import { listComments, type PostType, type CommentAuthor } from "../api/queries"
 import { CommentItem } from "./comment-item"
@@ -76,7 +77,7 @@ export async function CommentSection({ postType, postId }: Props) {
         />
       ) : !session ? (
         <p className="rounded-lg border border-dashed border-border p-4 text-center text-sm text-muted-foreground">
-          <a href="/login" className="text-primary underline underline-offset-2">로그인</a>하면 댓글을 작성할 수 있어요.
+          <LoginLink className="text-primary underline underline-offset-2">로그인</LoginLink>하면 댓글을 작성할 수 있어요.
         </p>
       ) : (
         <p className="rounded-lg border border-dashed border-border p-4 text-center text-sm text-muted-foreground">
