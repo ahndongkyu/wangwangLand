@@ -65,9 +65,9 @@ test("dashboard pending links filter reception and review only", async () => {
   const result = await queries.getAdminApplicationList(filters.parseApplicationFilters({ status: "승인 대기" }))
   assert.deepEqual(Array.from(result.rows, row => row.status), ["접수", "검토중"])
 })
-test("dashboard layout keeps shortcuts first, count-only pending, all stats visible, and desktop/mobile alternatives", async () => {
+test("dashboard prioritizes pending applications and visits before shortcuts and shows all stats", async () => {
   const { html } = await renderDashboard()
-  const labels = ["자주 하는 작업", "처리할 신청", "오늘 방문 예정", "월간 일정", "전체 통계"]
+  const labels = ["처리할 신청", "오늘 방문 예정", "자주 하는 작업", "월간 일정", "전체 통계"]
   assert.deepEqual(labels.map(label => html.indexOf(label)).sort((a, b) => a - b), labels.map(label => html.indexOf(label)))
   const pending = html.slice(html.indexOf('<section aria-labelledby="dashboard-pending"'), html.indexOf('<section aria-labelledby="dashboard-today"'))
   assert.equal((pending.match(/dashboard-pending-border/g) ?? []).length, 3)
