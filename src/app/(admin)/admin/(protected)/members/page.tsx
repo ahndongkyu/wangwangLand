@@ -72,7 +72,7 @@ export default async function AdminMembersPage({
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8 md:px-6">
+    <div className="mx-auto w-full max-w-6xl px-gutter py-section md:px-6 md:py-8">
       <header className="mb-6 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold md:text-3xl">회원 관리</h1>
@@ -84,7 +84,7 @@ export default async function AdminMembersPage({
       <section aria-label="전체 회원 현황" className="mb-4 flex flex-wrap gap-2 md:grid md:grid-cols-2 lg:grid-cols-4">
         {[{ label: "전체 회원", value: "", count: pendingCount + approvedCount + rejectedCount }, { label: "가입 완료", value: "approved", count: approvedCount }, { label: "가입 미완료", value: "pending", count: pendingCount }, { label: "거절", value: "rejected", count: rejectedCount }].map(s => <Link key={s.label} href={statusHref(s.value)} aria-current={filterStatus === s.value ? "page" : undefined} className={`flex min-h-11 items-center gap-2 rounded-lg border bg-card px-3 py-2 md:block md:p-4 transition-colors hover:border-primary/40 focus-visible:outline-2 focus-visible:outline-ring ${filterStatus === s.value ? "border-primary/40" : "border-border"}`}><p className="text-xs text-muted-foreground">{s.label}</p><p className="text-sm font-semibold tabular-nums md:mt-2 md:text-2xl">{s.count}<span className="ml-1 text-sm font-normal text-muted-foreground">명</span></p></Link>)}
       </section>
-      <div className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-4">
+      <div className="mb-4 flex flex-wrap items-center gap-3 rounded-panel border border-border bg-card p-gutter">
         <SearchBox placeholder="닉네임 또는 전화번호 검색" className="w-full sm:w-72" />
         <AdminMobileFilter label="상태 · 정렬 필터"><AdminFilterBar
           filters={[

@@ -106,8 +106,8 @@ export default async function AdminMemberDetailPage({
   ).length
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8 md:px-6">
-      <nav className="mb-4 text-sm text-muted-foreground">
+    <div className="mx-auto w-full max-w-6xl px-gutter py-section md:px-6 md:py-8">
+      <nav className="mb-4 hidden text-sm text-muted-foreground md:block">
         <Link href={section ? sectionHref() : returnHref} className="inline-flex min-h-11 items-center hover:text-foreground">
           ← {section ? "회원 상세" : returnHref === "/admin/admins" ? "운영진 관리" : "회원 관리"}
         </Link>
