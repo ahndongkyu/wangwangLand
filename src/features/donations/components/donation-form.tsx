@@ -1,6 +1,6 @@
 "use client"
 
-import { Banknote, ChevronDown, PackageOpen, Sprout } from "lucide-react"
+import { Banknote, PackageOpen, Sprout } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { useSaveFeedback } from "@/shared/lib/use-save-feedback"
@@ -44,7 +44,6 @@ export function DonationForm({ defaultDonor, termsAlreadyAgreed = false }: Props
   const [amount, setAmount] = useState("")
   const [error, setError] = useState<string | null>(null)
   const { save, pending, completed } = useSaveFeedback(setError)
-  const [showOptional, setShowOptional] = useState(false)
   const [privacyAgreed, setPrivacyAgreed] = useState(false)
   const [termsAgreed, setTermsAgreed] = useState(termsAlreadyAgreed)
 
@@ -74,9 +73,8 @@ export function DonationForm({ defaultDonor, termsAlreadyAgreed = false }: Props
   if (completed) return <p role="status">저장되었습니다. 화면을 이동합니다.</p>
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-5">
-      {/* 1. 후원 종류 */}
-      <Card title="1. 후원 종류" required>
+    <form onSubmit={handleSubmit} noValidate className="space-y-gutter">
+      <Card title="후원 종류" required>
         <div className="grid grid-cols-2 gap-2">
           <TypeOption
             active={type === "cash"}
@@ -95,8 +93,7 @@ export function DonationForm({ defaultDonor, termsAlreadyAgreed = false }: Props
         </div>
       </Card>
 
-      {/* 2. 후원 내용 */}
-      <Card title="2. 후원 내용" required>
+      <Card title="후원 내용" required>
         {type === "cash" ? (
           <Field id="amount" label="후원 금액" required>
             <div className="relative">
@@ -119,7 +116,7 @@ export function DonationForm({ defaultDonor, termsAlreadyAgreed = false }: Props
                   key={v}
                   type="button"
                   onClick={() => setQuickAmount(v)}
-                  className="min-h-11 rounded-lg border border-border bg-background py-2 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-primary/5"
+                  className="min-h-touch rounded-lg border border-border bg-background py-2 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-primary/5"
                 >
                   {(v / 10000).toLocaleString()}만원
                 </button>
@@ -147,9 +144,8 @@ export function DonationForm({ defaultDonor, termsAlreadyAgreed = false }: Props
         )}
       </Card>
 
-      {/* 3. 후원자 정보 — 이름 + 핸드폰만 (이메일은 회원이면 자동, 비회원은 미수집) */}
       <Card
-        title="3. 후원자 정보"
+        title="후원자 정보"
         required
         badge={isMember ? "회원 정보 자동 채움" : undefined}
       >
@@ -166,7 +162,7 @@ export function DonationForm({ defaultDonor, termsAlreadyAgreed = false }: Props
               defaultValue={defaultDonor?.name ?? ""}
               placeholder="실명 또는 단체·회사명"
             />
-            <p className="text-[11px] text-muted-foreground/80">
+            <p className="text-sm leading-relaxed text-muted-foreground">
               {ORG_OR_PERSON_HINT}
             </p>
           </Field>
@@ -181,67 +177,36 @@ export function DonationForm({ defaultDonor, termsAlreadyAgreed = false }: Props
               defaultValue={defaultDonor?.phone ?? ""}
               placeholder="010-0000-0000"
             />
-            <p className="text-[11px] text-muted-foreground/80">{PHONE_HINT}</p>
+            <p className="text-sm leading-relaxed text-muted-foreground">{PHONE_HINT}</p>
           </Field>
         </div>
-        <p className="mt-2 text-[11px] text-muted-foreground">
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
           입금/물품 확인 시 운영진이 연락드립니다. 운영진만 확인합니다.
         </p>
       </Card>
 
-      {/* 4. 추가 정보 (접힘) */}
-      <details
-        open={showOptional}
-        onToggle={(e) => setShowOptional((e.target as HTMLDetailsElement).open)}
-        className="rounded-lg border border-border bg-card"
-      >
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-medium text-foreground md:px-5">
-          <span>추가 정보 (선택)</span>
-          <ChevronDown
-            className={cn(
-              "size-4 text-muted-foreground transition-transform",
-              showOptional && "rotate-180"
-            )}
-            aria-hidden
-          />
-        </summary>
-        <div className="space-y-3 border-t border-border px-4 py-4 md:px-5">
+      <Card title="후원 정보 (선택)">
+        <div className="space-y-4">
           <Field id="donated_at" label={type === "cash" ? "입금일" : "발송일"}>
-            <Input
-              id="donated_at"
-              name="donated_at"
-              type="date"
-              defaultValue={today()}
-              className="max-w-[200px]"
-            />
-            <p className="text-[11px] text-muted-foreground">
-              기본값은 오늘. 다른 날짜에 진행했다면 수정해주세요.
+            <Input id="donated_at" name="donated_at" type="date" defaultValue={today()} className="application-date-input w-full" />
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              오늘 날짜로 설정되어 있어요. 다른 날에 후원하셨다면 날짜를 바꿔 주세요.
             </p>
           </Field>
           <Field id="display_name" label="표시명">
-            <Input
-              id="display_name"
-              name="display_name"
-              placeholder="비우면 자동 마스킹 (예: 홍**)"
-            />
+            <Input id="display_name" name="display_name" placeholder="비우면 자동 마스킹 (예: 홍**)" />
           </Field>
-          <Field id="message" label="한 줄 메시지">
-            <Input
-              id="message"
-              name="message"
-              maxLength={200}
-              placeholder="예: 강아지들 화이팅!"
-            />
-          </Field>
-          <label htmlFor="is_anonymous" className="flex cursor-pointer items-center gap-2 text-sm">
+          <label htmlFor="is_anonymous" className="flex min-h-touch cursor-pointer items-center gap-2 text-sm">
             <Checkbox id="is_anonymous" name="is_anonymous" />
             익명으로 표시 (이름 노출 안 함)
           </label>
+          <Field id="message" label="한 줄 메시지">
+            <Input id="message" name="message" maxLength={200} placeholder="예: 강아지들 화이팅!" />
+          </Field>
         </div>
-      </details>
+      </Card>
 
-      {/* 5. 영수증 안내 (톤다운) */}
-      <div className="flex items-start gap-2 rounded-md border border-border bg-secondary/40 p-3 text-[11px] leading-relaxed text-muted-foreground">
+      <div className="flex items-start gap-2 rounded-panel bg-secondary p-gutter text-sm leading-relaxed text-muted-foreground">
         <Sprout className="mt-0.5 size-3.5 shrink-0 text-primary/70" aria-hidden />
         <p>
           현재 본 단체는 기부금영수증 발급 자격을 받기 전 단계입니다. 등록해주신
@@ -250,8 +215,8 @@ export function DonationForm({ defaultDonor, termsAlreadyAgreed = false }: Props
         </p>
       </div>
 
-      {/* 6. 동의 */}
       <ConsentSection
+        compact
         privacy={{
           purpose: "후원 기록 보관 및 추후 기부금영수증 발급 안내",
           items:
@@ -295,14 +260,14 @@ function Card({
   children: React.ReactNode
 }) {
   return (
-    <section className="rounded-xl border border-border bg-card p-4 sm:p-6">
-      <div className="mb-3 flex items-center justify-between gap-2">
+    <section className="rounded-panel border border-border bg-card p-gutter md:p-6">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-base font-semibold text-foreground">
           {title}
           {required && <span className="ml-1 text-destructive">*</span>}
         </h2>
         {badge && (
-          <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">
+          <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
             {badge}
           </span>
         )}

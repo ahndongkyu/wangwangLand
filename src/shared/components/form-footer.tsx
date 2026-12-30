@@ -18,8 +18,7 @@ interface Props {
 
 /**
  * 신청·후원 폼 공통 푸터.
- * - 모바일: 세로 스택 (제출 위, 취소 아래)
- * - 데스크탑: 가로 (취소 좌, 제출 우)
+ * 취소와 제출을 한 줄에 배치하고 제출 버튼에 더 넓은 영역을 배정한다.
  */
 export function FormFooter({
   pending,
@@ -37,7 +36,7 @@ export function FormFooter({
         size="lg"
         onClick={onCancel}
         disabled={pending}
-        className="flex-1"
+        className="min-h-touch flex-1"
       >
         {cancelLabel}
       </Button>
@@ -45,7 +44,7 @@ export function FormFooter({
         type="submit"
         size="lg"
         disabled={pending || disabled}
-        className="flex-[2]"
+        className="min-h-control flex-[2] text-base font-semibold"
       >
         {pending ? pendingLabel : submitLabel}
       </Button>

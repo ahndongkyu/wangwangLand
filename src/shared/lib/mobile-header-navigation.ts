@@ -16,7 +16,7 @@ export function mobileHeaderRoute(pathname: string): MobileHeaderRoute | null {
     const names: Record<string, string> = { notice: "공지사항", daily: "왕왕랜드 이야기", stories: "왕왕랜드 이야기", thanks: "왕왕랜드 이야기", expenses: "지출 내역", dogs: "아이 소개", cats: "아이 소개", calendar: "일정 상세" }
     return { title: names[publicDetail[1]], href: ["stories", "thanks"].includes(publicDetail[1]) ? "/daily" : `/${publicDetail[1]}` }
   }
-  if (path === "/donate/register" || path === "/donate/register/done") return { title: "후원 신청", href: "/donate" }
+  if (path === "/donate/register" || path === "/donate/register/done") return { title: "후원 등록", href: "/donate" }
   return null
 }
 
