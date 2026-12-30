@@ -37,7 +37,7 @@ export function EventHistory({ logId, initialResult = null }: { logId: string; i
           <p className="mt-2 break-words text-sm">{event.description}</p>
           <dl className="mt-3 grid min-w-0 grid-cols-[4.5rem_minmax(0,1fr)] gap-x-2 gap-y-2 text-xs text-muted-foreground [&>dd]:min-w-0 [&>dd]:break-all">
             <dt>화면 경로</dt><dd>{event.page}</dd>
-            <dt>사용자 ID</dt><dd>{event.actor_id ?? (event.actor_role === "anonymous" ? "비로그인" : "확인 불가 또는 탈퇴")}</dd>
+            <dt>사용자 ID</dt><dd className="truncate" title={event.actor_id ?? undefined}>{event.actor_id ?? (event.actor_role === "anonymous" ? "비로그인" : "확인 불가 또는 탈퇴")}</dd>
             <dt>작업 대상</dt><dd>{event.target_type && event.target_id ? `${event.target_type} · ${event.target_id}` : "대상 없음 또는 확인 불가"}</dd>
             <dt>환경</dt><dd>{event.device} · {event.browser} · {event.source === "browser" ? "브라우저 신고(확인 필요)" : "서버 기록"}</dd>
             <dt>발생 위치</dt><dd className="whitespace-pre-wrap">{event.location ?? "수집되지 않음"}</dd>

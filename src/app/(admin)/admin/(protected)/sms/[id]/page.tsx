@@ -28,10 +28,10 @@ export default async function SmsDetailPage({ params, searchParams }: { params: 
   const lookupFailed = Boolean(row.provider_message_id && !code && result.error)
   const status = smsStatusPresentation(row.state, code, lookupFailed)
   const explanation = smsStatusExplanation(row.state, code, lookupFailed, row.error_message)
-  return <div className="mx-auto w-full max-w-3xl px-4 py-5 md:py-8">
+  return <div className="mx-auto w-full max-w-3xl px-gutter py-section md:py-8">
     <AdminBackLink href={back} />
-    <header className="mb-5 flex flex-wrap items-center justify-between gap-3"><h1 className="text-xl font-bold">문자 발송 상세</h1><SmsAutoRefresh /></header>
-    <article className="overflow-hidden rounded-xl border border-border bg-card">
+    <header className="mb-5 flex flex-wrap items-center justify-between gap-3"><h1 className="text-page-title font-bold">문자 발송 상세</h1><SmsAutoRefresh /></header>
+    <article className="overflow-hidden rounded-panel border border-border bg-card">
       <div className="p-4">
         <div className="flex items-center justify-between gap-3">
           <h2 className="min-w-0 break-words font-semibold">{row.recipient_name || "수신자"}</h2>
@@ -42,10 +42,10 @@ export default async function SmsDetailPage({ params, searchParams }: { params: 
           <dt>발송 요청 시각</dt><dd>{formatShortDateTime(row.created_at)}</dd>
           <dt>결과 보고 시각</dt><dd>{report?.dateReported ? formatShortDateTime(report.dateReported) : "—"}</dd>
         </dl>
-        <p className="mt-4 rounded-lg bg-muted/60 p-3 text-sm leading-relaxed" aria-live="polite">{explanation}</p>
+        <p className="mt-4 rounded-panel bg-muted/60 p-gutter text-base leading-relaxed" aria-live="polite">{explanation}</p>
       </div>
         <div className="border-t border-border p-4 sm:px-6">
-          <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">{row.message}</p>
+          <p className="whitespace-pre-wrap text-base leading-relaxed [overflow-wrap:anywhere]">{row.message}</p>
           {row.application_id && ["volunteer", "adoption"].includes(row.application_type) && <Link href={`/admin/applications/${row.application_type}/${row.application_id}`} className="mt-2 inline-flex min-h-11 items-center text-sm text-primary hover:underline">관련 신청 보기</Link>}
         </div>
     </article>

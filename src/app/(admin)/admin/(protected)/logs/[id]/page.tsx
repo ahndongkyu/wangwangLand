@@ -24,9 +24,9 @@ export default async function LogDetailPage({ params, searchParams }: { params: 
   if (!data) notFound()
   const log = data as OperationLog
   const events = await getErrorEvents(id)
-  return <div className="mx-auto w-full max-w-3xl px-4 py-5 md:py-8">
+  return <div className="mx-auto w-full max-w-3xl px-gutter py-section md:py-8">
     <AdminBackLink href={back} />
-    <h1 className="mb-5 text-xl font-bold">오류 상세</h1>
+    <h1 className="mb-5 text-page-title font-bold">오류 상세</h1>
     <article className="min-w-0 overflow-hidden rounded-xl border border-border bg-card">
       <header className="p-4"><h2 className="font-semibold">{operations[log.operation]}</h2><p className="mt-2 text-sm">{errorSummary(log.operation, log.step)}</p><p className="mt-2 text-sm text-muted-foreground">{logStatuses[log.status]} · {log.occurrences}회 발생</p></header>
           <div className="border-t border-border p-4 text-sm sm:p-5">
