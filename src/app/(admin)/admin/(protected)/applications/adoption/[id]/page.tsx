@@ -5,7 +5,8 @@ import { requireAdmin } from "@/shared/lib/auth"
 import { createAdminClient } from "@/shared/lib/supabase/admin"
 import { applicationReturnHref } from "@/features/applications/lib/admin-list"
 import { notFound } from "next/navigation"
-import { MessageSquare, Phone, User } from "lucide-react"
+import { Phone, User } from "lucide-react"
+import { ApplicantMessage } from "@/features/sms/applicant-message"
 
 import {
   getAdoptionApplication,
@@ -90,11 +91,7 @@ export default async function AdoptionApplicationDetailPage({
         <div className="flex flex-wrap gap-2">
           <a href="#application-processing" className="inline-flex min-h-11 items-center rounded-lg border border-border px-3 text-sm xl:hidden">신청 처리로 이동</a>
           <ContactButton href={`tel:${app.phone}`} icon={Phone} label="전화" />
-          <ContactButton
-            href={`sms:${app.phone}`}
-            icon={MessageSquare}
-            label="문자"
-          />
+          <ApplicantMessage applicationType="adoption" applicationId={app.id} name={app.applicant_name} phone={app.phone} />
         </div>
         </header>
       </div>

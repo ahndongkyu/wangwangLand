@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { CircleCheck, MessageSquare, Phone } from "lucide-react"
+import { CircleCheck, Phone } from "lucide-react"
+import { ApplicantMessage } from "@/features/sms/applicant-message"
 import { ApplicationStatusForm, formatVolunteerApplicantName, getVolunteerApplication } from "@/features/applications"
 import { ApplicationScheduleTime } from "@/features/applications/components/application-schedule-time"
 import { applicationDate } from "@/features/applications/lib/admin-list"
@@ -64,7 +65,13 @@ export default async function VolunteerApplicationDetailPage({ params, searchPar
         </>}
       {app.status === "일정변경요청" && <div className="mt-4 rounded-lg bg-primary/10 p-4"><h2 className="mb-4 text-lg font-semibold">일정변경 요청</h2><p className="mb-3 text-sm font-semibold">인원: 현재 {app.party_size}명 → 요청 {app.reschedule_party_size ?? app.party_size}명</p><div className="grid grid-cols-2 gap-3"><div><h3 className="mb-2 text-xs text-muted-foreground">현재 확정 일정 · {events.length}건</h3><ul className="space-y-2 text-sm">{events.map(event => <li key={event.id}><ApplicationScheduleTime date={event.starts_at} timestamp /></li>)}</ul></div><div><h3 className="mb-2 text-xs text-muted-foreground">요청 일정 · {requestedDates.length}건</h3><ul className="space-y-2 text-sm">{requestedDates.map(date => <li key={date}><ApplicationScheduleTime date={date} time={app.reschedule_time} /></li>)}</ul></div></div></div>}
         <div className="mt-3 border-t border-border pt-2">
-          <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-sm tabular-nums">{formatKoreanPhone(app.phone)}</span><div className="flex gap-2"><Contact href={`tel:${app.phone}`} icon={Phone}>전화</Contact><Contact href={`sms:${app.phone}`} icon={MessageSquare}>문자</Contact></div></div>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-sm tabular-nums">{formatKoreanPhone(app.phone)}</span>
+            <div className="flex gap-2">
+              <Contact href={`tel:${app.phone}`} icon={Phone}>전화</Contact>
+              <ApplicantMessage applicationType="volunteer" applicationId={app.id} name={app.applicant_name} phone={app.phone} />
+            </div>
+          </div>
           {app.message && <div className="mt-2 rounded-lg bg-muted/50 p-3"><p className="mb-1 text-xs text-muted-foreground">신청 메모</p><p className="whitespace-pre-wrap text-sm leading-6">{app.message}</p></div>}
         </div>
 

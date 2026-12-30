@@ -35,6 +35,12 @@ const Link = ({ children, ...props }) => React.createElement("a", props, childre
 const Image = props => React.createElement("img", { ...Object.fromEntries(Object.entries(props).filter(([key]) => !["fill", "sizes", "priority"].includes(key))), width: 40, height: 40 })
 const site = load("src/shared/constants/site.ts").SITE
 const base = {
+  "@/features/sms/applicant-message": load("src/features/sms/applicant-message.tsx", {
+    "next/link": { default: Link },
+    "@/shared/lib/validation": load("src/shared/lib/validation.ts"),
+    "./actions": {},
+    "./message": load("src/features/sms/message.ts"),
+  }),
   "@/features/applications/lib/adoption-workflow": load("src/features/applications/lib/adoption-workflow.ts"),
   "next/link": { default: Link }, "next/image": { default: Image },
   "next/navigation": { notFound: () => { throw Error("Not found") }, redirect: href => { throw Error(`Redirect ${href}`) } },

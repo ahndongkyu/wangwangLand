@@ -15,29 +15,28 @@ function makeAuthHeader(apiKey: string, apiSecret: string): string {
   return `HMAC-SHA256 apiKey=${apiKey}, date=${date}, salt=${salt}, signature=${signature}`
 }
 
+type SmsContext = {
+  applicationId: string
+  applicationType: "volunteer" | "adoption"
+  recipientName: string
+  messageType?: "SMS" | "LMS"
+  /** 수동 발송 시 같은 요청으로 두 번 발송되지 않도록 이력의 기본 키로 사용한다. */
+  requestId?: string
+}
+
 /**
  * 솔라피 SMS 발송.
  * SOLAPI_API_KEY / SOLAPI_API_SECRET / SOLAPI_SENDER_NUMBER 환경변수 필요.
  * 요청 이력을 먼저 저장한다. 네트워크 오류는 중복 발송 방지를 위해 자동 재시도하지 않는다.
  */
-export async function sendSms(to: string, text: string, context?: {
-  applicationId: string
-  applicationType: "volunteer" | "adoption"
-  recipientName: string
-  messageType?: "SMS" | "LMS"
-}): Promise<{ ok: boolean; error?: string }> {
+export async function sendSms(to: string, text: string, context?: SmsContext): Promise<{ ok: boolean; error?: string }> {
   const auth = await requireAdmin()
   if (!auth.ok) return { ok: false, error: auth.error }
   return sendRecordedApplicationSms(to, text, auth.userId, context)
 }
 
 /** 서버 내부 전용. 호출자는 저장된 업무 이벤트와 권한을 먼저 검증해야 한다. */
-export async function sendRecordedApplicationSms(to: string, text: string, actorId: string | null, context?: {
-  applicationId: string
-  applicationType: "volunteer" | "adoption"
-  recipientName: string
-  messageType?: "SMS" | "LMS"
-}): Promise<{ ok: boolean; error?: string }> {
+export async function sendRecordedApplicationSms(to: string, text: string, actorId: string | null, context?: SmsContext): Promise<{ ok: boolean; error?: string }> {
   const apiKey = process.env.SOLAPI_API_KEY
   const apiSecret = process.env.SOLAPI_API_SECRET
   const from = process.env.SOLAPI_SENDER_NUMBER
@@ -47,6 +46,7 @@ export async function sendRecordedApplicationSms(to: string, text: string, actor
   const admin = createAdminClient()
   const configured = !!(apiKey && apiSecret && from)
   const { data: log, error: logError } = await admin.from("sms_delivery_logs").insert({
+    ...(context?.requestId ? { id: context.requestId } : {}),
     recipient_phone: toClean, recipient_name: context?.recipientName ?? null,
     message: text, application_id: context?.applicationId ?? null,
     application_type: context?.applicationType ?? null, created_by: actorId,
@@ -54,6 +54,9 @@ export async function sendRecordedApplicationSms(to: string, text: string, actor
     error_message: configured ? null : "문자 발송 환경변수가 설정되지 않았습니다.",
   }).select("id").single()
   if (logError || !log) {
+    if (context?.requestId && logError?.code === "23505") {
+      return { ok: false, error: "이미 처리한 발송 요청입니다. SMS 발송 내역을 확인해 주세요." }
+    }
     await recordOperationError("sms", "requestLog", logError, "notification", logContext)
     return { ok: false, error: "문자 발송 기록을 저장하지 못해 발송하지 않았습니다." }
   }
@@ -92,7 +95,9 @@ export async function sendRecordedApplicationSms(to: string, text: string, actor
     const body = await res.json()
     const failed = body.failedMessageList?.[0]
     if (failed) {
-      await finish("failed", String(failed.statusMessage ?? "문자 접수가 거절되었습니다."), failed.messageId)
+      const code = String(failed.statusCode ?? "")
+      const reason = String(failed.statusMessage ?? "문자 접수가 거절되었습니다.")
+      await finish("failed", /^[123]\d{3}$/.test(code) ? `${code} ${reason}` : reason, failed.messageId)
       return { ok: false, error: "문자 접수가 거절되었습니다." }
     }
     const result = body.messageList?.[0]

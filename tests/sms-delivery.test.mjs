@@ -10,6 +10,7 @@ import { load } from "./helpers/page-review-fixtures.mjs"
 
 function fixture({ authorized = true, configured = true, logFails = false, response, networkError = false } = {}) {
   const calls = []
+  const requestIds = new Set()
   const exports = {}
   const imports = {
     "@/features/operation-logs/server": { recordOperationError: async () => {} },
@@ -20,7 +21,12 @@ function fixture({ authorized = true, configured = true, logFails = false, respo
       return {
         insert(value) { calls.push(["insert", value]); return this },
         select() { return this },
-        single: async () => ({ data: logFails ? null : { id: "log" }, error: logFails ? {} : null }),
+        single: async () => {
+          const id = calls.at(-1)[1].id
+          if (id && requestIds.has(id)) return { data: null, error: { code: "23505" } }
+          if (id) requestIds.add(id)
+          return { data: logFails ? null : { id: id || "log" }, error: logFails ? {} : null }
+        },
         update(value) { calls.push(["update", value]); return this },
         eq: async () => ({ error: null }),
       }
@@ -46,6 +52,53 @@ test("SMS never sends without permission or a persisted request record", async (
     assert.equal((await api.sendSms("010-0000-0000", "본문")).ok, false)
     assert.equal(calls.some(([kind]) => kind === "fetch"), false)
   }
+})
+
+test("manual messages verify staff and current applicant phone, then send a request only once", async () => {
+  const { api, calls } = fixture()
+  const input = {
+    applicationType: "volunteer", applicationId: crypto.randomUUID(), requestId: crypto.randomUUID(),
+    expectedPhone: "010-0000-0000", text: "봉사 일정 안내",
+  }
+  let authorized = false
+  const { sendApplicantSms } = load("src/features/sms/actions.ts", {
+    "@/shared/lib/auth": { requireAdmin: async () => ({ ok: authorized, userId: "staff", error: "권한 없음" }) },
+    "@/shared/lib/supabase/admin": { createAdminClient: () => ({ from(table) {
+      assert.equal(table, "volunteer_applications")
+      return {
+        select() { return this },
+        eq(key, value) { assert.equal(key, "id"); assert.equal(value, input.applicationId); return this },
+        maybeSingle: async () => ({ data: { applicant_name: "신청자", phone: input.expectedPhone } }),
+      }
+    } }) },
+    "@/shared/lib/validation": load("src/shared/lib/validation.ts"),
+    "@/features/operation-logs/diagnostics": { validId: value => typeof value === "string" && value.length === 36 },
+    "./index": api, "./message": load("src/features/sms/message.ts"),
+  })
+  assert.equal((await sendApplicantSms(input)).ok, false)
+  authorized = true
+  for (const patch of [{ expectedPhone: "010-1111-1111" }, { text: "  " }, { text: "가".repeat(1001) }]) {
+    assert.equal((await sendApplicantSms({ ...input, ...patch })).ok, false)
+  }
+  assert.equal(calls.length, 0)
+  const results = await Promise.all([sendApplicantSms(input), sendApplicantSms(input)])
+  assert.equal(results.filter(result => result.ok).length, 1)
+  const requests = calls.filter(([kind]) => kind === "fetch")
+  assert.equal(requests.length, 1)
+  const message = JSON.parse(requests[0][2].body).messages[0]
+  assert.equal(message.to, "01000000000")
+  assert.equal(message.type, "SMS")
+  assert.equal(calls[0][1].created_by, "staff")
+  assert.equal(calls[0][1].application_id, input.applicationId)
+})
+
+test("manual message preview and send type agree at SMS and LMS limits", () => {
+  const { prepareSmsMessage } = load("src/features/sms/message.ts")
+  assert.equal(prepareSmsMessage("가".repeat(45)).type, "SMS")
+  assert.equal(prepareSmsMessage("가".repeat(45) + "!").type, "LMS")
+  assert.equal(prepareSmsMessage("가".repeat(1000)).error, "")
+  assert.ok(prepareSmsMessage("가".repeat(1000) + "!").error)
+  assert.equal(prepareSmsMessage("가\r\n나").bytes, 5)
 })
 
 test("SMS sends once and records provider ID, not delivery success", async () => {

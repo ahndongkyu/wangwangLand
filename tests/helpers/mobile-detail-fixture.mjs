@@ -5,7 +5,7 @@ import { load } from "./page-review-fixtures.mjs"
 export const recordId = "00000000-0000-4000-8000-000000000001"
 export async function renderLogScreen(kind, { detail = false, authorized = true, missing = false, failed = false, params = {} } = {}) {
   let reads = 0
-  const sms = { id: recordId, recipient_name: "긴이름의수신자확인", recipient_phone: "010-0000-1234", state: "failed", message: "문자 본문 예시", error_message: "수신 번호 확인 필요", application_type: "volunteer", application_id: recordId, created_at: "2026-10-27T00:30:00Z" }
+  const sms = { id: recordId, recipient_name: "긴이름의수신자확인", recipient_phone: "010-0000-1234", state: "accepted", provider_message_id: "message", message: "문자 본문 예시", application_type: "volunteer", application_id: recordId, created_at: "2026-10-27T00:30:00Z" }
   const log = { id: recordId, operation: "upload", step: "adoptionDocumentUpload", code: "STORAGE_TIMEOUT", area: "upload", status: "open", occurrences: 2, recurrences: 0, first_seen_at: "2026-10-27T00:30:00Z", last_seen_at: "2026-10-27T00:30:00Z" }
   const row = kind === "sms" ? sms : log
   const db = { from() {
@@ -19,7 +19,7 @@ export async function renderLogScreen(kind, { detail = false, authorized = true,
     "@/shared/lib/auth": { requireAdmin: async () => ({ ok: authorized, error: "권한 없음" }), requireTopAdmin: async () => ({ ok: authorized, error: "권한 없음" }) },
     "@/shared/lib/supabase/admin": { createAdminClient: () => db },
     "@/shared/lib/utils": { formatShortDateTime: () => "26.10.27 09:30" },
-    "@/features/sms": { getSmsDeliveryReports: async () => ({ reports: {} }) },
+    "@/features/sms": { getSmsDeliveryReports: async () => ({ reports: { message: { statusCode: "3032", dateReported: "2026-10-27T00:31:00Z" } } }) },
     "@/features/sms/presentation": load("src/features/sms/presentation.ts"),
     "@/features/sms/auto-refresh": { SmsAutoRefresh: () => React.createElement("span", null, "상태 자동 갱신") },
     "@/features/operation-logs/catalog": load("src/features/operation-logs/catalog.ts"),

@@ -162,12 +162,16 @@ test("regular donation shows a new-tab signup button with QR behind a button, on
 })
 test("adoption detail uses independent columns and early mobile processing", async () => {
   const html = await renderAdoption()
+  assert.match(html, /문자 보내기/)
+  assert.doesNotMatch(html, /href="sms:/)
   assert.match(html, /contents xl:flex/)
   assert.match(html, /id="application-processing" class="order-2/)
   assert.match(html, /<details[^>]*>.*신청 시 동의/s)
 })
 test("volunteer summary distinguishes approved without schedule and shows application data before processing", async () => {
   const pending = await renderVolunteer()
+  assert.match(pending, /문자 보내기/)
+  assert.doesNotMatch(pending, /href="sms:/)
   assert.match(pending, /접수 · 승인 대기/)
   assert.ok(pending.indexOf("010-0000-1201") < pending.indexOf('id="application-processing"'))
   assert.ok(pending.indexOf("신청 일시") > pending.indexOf('id="application-processing"'))

@@ -18,8 +18,11 @@ for (const kind of ["sms", "logs"]) {
 test("SMS explanation and body appear only on the separate detail page", async () => {
   const list = await renderLogScreen("sms")
   const detail = await renderLogScreen("sms", { detail: true, params: { page: "3" } })
-  assert.doesNotMatch(list.html, /수신 번호 확인 필요|문자 본문 예시|<details/)
-  assert.match(detail.html, /수신 번호 확인 필요/)
+  assert.match(list.html, /실패/)
+  assert.doesNotMatch(list.html, /미가입 번호|문자 본문 예시|<details/)
+  assert.match(detail.html, /통신사 미가입 번호입니다.*수신번호를 확인해 주세요/)
+  assert.match(detail.html, /결과 보고 시각/)
+  assert.doesNotMatch(detail.html, /3032/)
   assert.match(detail.html, /문자 본문 예시/)
   assert.match(detail.html, /href="\/admin\/sms\?page=3"/)
   assert.match(detail.html, /관련 신청 보기/)

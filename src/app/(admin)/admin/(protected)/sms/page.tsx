@@ -22,7 +22,7 @@ export default async function SmsHistoryPage({ searchParams }: { searchParams: P
   const logs = data ?? []
   const result = error ? { reports: {}, error: "발송 기록을 불러오지 못했습니다. DB 설정을 확인한 뒤 다시 시도해주세요." }
     : await getSmsDeliveryReports(logs.flatMap(row => row.provider_message_id ? [row.provider_message_id] : []))
-  const reports = result.reports as Record<string, { statusCode?: string; reason?: string }>
+  const reports = result.reports as Record<string, { statusCode?: string }>
   return <div className="mx-auto w-full max-w-6xl px-4 py-8 md:px-6">
     <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
       <div><h1 className="text-2xl font-bold md:text-3xl">SMS 발송 내역</h1>
@@ -41,7 +41,7 @@ export default async function SmsHistoryPage({ searchParams }: { searchParams: P
       {logs.map(row => {
       const report = reports[row.provider_message_id]
       const code = report?.statusCode
-      const status = smsStatusPresentation(row.state, code)
+      const status = smsStatusPresentation(row.state, code, Boolean(row.provider_message_id && !code && result.error))
       return <div key={row.id} className="border-b border-border last:border-b-0">
         <Link href={`/admin/sms/${row.id}?page=${page}`} className="grid min-h-16 cursor-pointer list-none grid-cols-[minmax(0,1fr)_minmax(0,8rem)] items-center gap-x-3 gap-y-1 px-4 py-3 text-sm transition-colors hover:bg-muted/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring group-open:bg-muted/50 [&::-webkit-details-marker]:hidden @min-[640px]:grid-cols-[minmax(0,1fr)_8rem_9rem_8rem_3.5rem] @min-[640px]:gap-y-0">
           <span className="col-start-1 row-start-1 min-w-0 break-words font-medium @min-[640px]:col-auto @min-[640px]:row-auto"><span className="sr-only">수신자 </span>{row.recipient_name || "수신자"}</span>
