@@ -93,9 +93,9 @@ export function NoticeForm({ notice, boardType = "notice", cancelHref = "/admin/
     <form onSubmit={handleSubmit} className="space-y-6">
 
       {/* 상단 저장 버튼 */}
-      <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-3 border-b border-border pb-4">
+      <div className={cn("flex-wrap items-center justify-end gap-4 border-b border-border pb-4", isExpense ? "flex" : "hidden md:flex")}>
         {isExpense && (
-          <div className="flex items-center gap-2.5">
+          <div className="flex min-h-touch items-center gap-2.5">
             <Label htmlFor="home_visible">공개</Label>
             <button
               id="home_visible"
@@ -114,10 +114,10 @@ export function NoticeForm({ notice, boardType = "notice", cancelHref = "/admin/
             <input type="hidden" name="home_visible" value={homeVisible ? "on" : "off"} />
           </div>
         )}
-        <Link href={cancelHref} className="text-sm text-muted-foreground hover:text-foreground">
+        <Link href={cancelHref} className="hidden min-h-touch items-center text-sm text-muted-foreground hover:text-foreground md:inline-flex">
           취소
         </Link>
-        <Button type="submit" disabled={pending || attachmentsUploading || imagesUploading}>
+        <Button type="submit" className="hidden min-h-touch md:inline-flex" disabled={pending || attachmentsUploading || imagesUploading}>
           {imagesUploading ? "이미지 업로드 중…" : attachmentsUploading ? "첨부파일 업로드 중…" : pending ? "저장 중..." : isEdit ? "수정" : "등록"}
         </Button>
       </div>
@@ -202,8 +202,8 @@ export function NoticeForm({ notice, boardType = "notice", cancelHref = "/admin/
       {isExpense && <ExpenseAttachmentUploader defaultValue={notice?.attachments ?? []} onUploadingChange={(value) => { attachmentsUploadingRef.current = value; setAttachmentsUploading(value) }} />}
 
       {/* 옵션 */}
-      {!isExpense && <div className="flex flex-col gap-3 rounded-lg border border-border bg-secondary/30 p-4 sm:flex-row sm:items-center sm:gap-6">
-        <label htmlFor="is_pinned" className="flex cursor-pointer items-center gap-2 text-sm">
+      {!isExpense && <div className="flex flex-col gap-1 rounded-panel border border-border bg-secondary/30 p-gutter sm:flex-row sm:items-center sm:gap-6">
+        <label htmlFor="is_pinned" className="flex min-h-touch cursor-pointer items-center gap-2 text-sm">
           <Checkbox
             id="is_pinned"
             name="is_pinned"
@@ -211,7 +211,7 @@ export function NoticeForm({ notice, boardType = "notice", cancelHref = "/admin/
           />
           상단 고정
         </label>
-        <label htmlFor="publish" className="flex cursor-pointer items-center gap-2 text-sm">
+        <label htmlFor="publish" className="flex min-h-touch cursor-pointer items-center gap-2 text-sm">
           <Checkbox
             id="publish"
             name="publish"
@@ -229,11 +229,11 @@ export function NoticeForm({ notice, boardType = "notice", cancelHref = "/admin/
         </p>
       )}
 
-      <div className="flex items-center justify-end gap-2">
-        <Link href={cancelHref} className="text-sm text-muted-foreground hover:text-foreground">
+      <div className="flex items-center justify-end gap-2 border-t border-border pt-4">
+        <Link href={cancelHref} className="inline-flex min-h-touch flex-1 items-center justify-center rounded-panel border border-border px-3 text-sm hover:bg-muted md:flex-none">
           취소
         </Link>
-        <Button type="submit" disabled={pending || attachmentsUploading || imagesUploading}>
+        <Button type="submit" className="min-h-control flex-[2] rounded-panel text-base font-semibold md:flex-none md:px-6" disabled={pending || attachmentsUploading || imagesUploading}>
           {imagesUploading ? "이미지 업로드 중…" : attachmentsUploading ? "첨부파일 업로드 중…" : pending ? "저장 중..." : isEdit ? "수정" : "등록"}
         </Button>
       </div>

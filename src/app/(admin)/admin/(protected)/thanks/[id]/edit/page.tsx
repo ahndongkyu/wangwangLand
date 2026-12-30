@@ -15,7 +15,7 @@ export default async function EditThanksPage({
   if (!post) notFound()
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-8 md:px-6">
+    <div className="mx-auto w-full max-w-3xl px-gutter py-section md:px-6 md:py-8">
       <nav className="mb-4 flex items-center justify-between gap-2 text-sm text-muted-foreground">
         <Link href="/admin/community?category=%ED%9B%84%EC%9B%90" className="hover:text-foreground">
           ← 후원 이야기 관리

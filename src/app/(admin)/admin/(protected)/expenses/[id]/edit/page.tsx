@@ -11,8 +11,8 @@ export default async function AdminExpenseEditPage({ params }: { params: Promise
   if (!expense) notFound()
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-8 md:px-6">
-      <nav className="mb-4 text-sm text-muted-foreground">
+    <div className="mx-auto w-full max-w-3xl px-gutter py-section md:px-6 md:py-8">
+      <nav className="mb-4 hidden text-sm text-muted-foreground md:block">
         <Link href="/admin/expenses" className="hover:text-foreground">← 지출 내역 목록</Link>
       </nav>
       <header className="mb-6 flex items-center justify-between gap-4">

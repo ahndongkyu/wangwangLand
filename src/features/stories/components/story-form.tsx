@@ -55,11 +55,11 @@ export function StoryForm({ story, dogs, cancelHref = "/admin/stories", returnTo
       {returnTo && <input type="hidden" name="_returnTo" value={returnTo} />}
 
       {/* 상단 저장 버튼 */}
-      <div className="flex items-center justify-end gap-2 border-b border-border pb-4">
-        <Link href={cancelHref} className="text-sm text-muted-foreground hover:text-foreground">
+      <div className="hidden items-center justify-end gap-2 border-b border-border pb-4 md:flex">
+        <Link href={cancelHref} className="inline-flex min-h-touch flex-1 items-center justify-center rounded-panel border border-border px-3 text-sm hover:bg-muted md:flex-none">
           취소
         </Link>
-        <Button type="submit" disabled={pending || imagesUploading}>
+        <Button type="submit" className="min-h-control flex-[2] rounded-panel text-base font-semibold md:flex-none md:px-6" disabled={pending || imagesUploading}>
           {imagesUploading ? "이미지 업로드 중…" : pending ? "저장 중..." : isEdit ? "수정" : "등록"}
         </Button>
       </div>
@@ -115,7 +115,7 @@ export function StoryForm({ story, dogs, cancelHref = "/admin/stories", returnTo
         </p>
       </div>
 
-      <div className="flex items-center gap-2 rounded-md border border-border bg-secondary/30 p-3">
+      <div className="flex items-center gap-2 rounded-panel border border-border bg-secondary/30 p-3">
         <input
           id="published"
           name="published"
@@ -123,7 +123,7 @@ export function StoryForm({ story, dogs, cancelHref = "/admin/stories", returnTo
           defaultChecked={story ? Boolean(story.published_at) : true}
           className="size-4 rounded border-input accent-primary"
         />
-        <Label htmlFor="published" className="text-sm font-normal">
+        <Label htmlFor="published" className="min-h-touch flex-1 cursor-pointer text-sm font-normal">
           바로 공개{" "}
           <span className="text-muted-foreground">
             (체크 해제 시 임시저장)
@@ -137,14 +137,14 @@ export function StoryForm({ story, dogs, cancelHref = "/admin/stories", returnTo
         </p>
       )}
 
-      <div className="flex items-center justify-end gap-2">
+      <div className="flex items-center justify-end gap-2 border-t border-border pt-4">
         <Link
           href={cancelHref}
-          className="text-sm text-muted-foreground hover:text-foreground"
+          className="inline-flex min-h-touch flex-1 items-center justify-center rounded-panel border border-border px-3 text-sm hover:bg-muted md:flex-none"
         >
           취소
         </Link>
-        <Button type="submit" disabled={pending || imagesUploading}>
+        <Button type="submit" className="min-h-control flex-[2] rounded-panel text-base font-semibold md:flex-none md:px-6" disabled={pending || imagesUploading}>
           {imagesUploading ? "이미지 업로드 중…" : pending ? "저장 중..." : isEdit ? "수정" : "등록"}
         </Button>
       </div>

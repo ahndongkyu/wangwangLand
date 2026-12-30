@@ -75,11 +75,11 @@ export function DailyForm({
       {returnTo && <input type="hidden" name="_returnTo" value={returnTo} />}
 
       {/* 상단 저장 버튼 */}
-      <div className="flex items-center justify-end gap-2 border-b border-border pb-4">
-        <Link href={cancelHref} className="text-sm text-muted-foreground hover:text-foreground">
+      <div className="hidden items-center justify-end gap-2 border-b border-border pb-4 md:flex">
+        <Link href={cancelHref} className="inline-flex min-h-touch flex-1 items-center justify-center rounded-panel border border-border px-3 text-sm hover:bg-muted md:flex-none">
           취소
         </Link>
-        <Button type="submit" disabled={pending || imagesUploading}>
+        <Button type="submit" className="min-h-control flex-[2] rounded-panel text-base font-semibold md:flex-none md:px-6" disabled={pending || imagesUploading}>
           {imagesUploading ? "이미지 업로드 중…" : pending ? "저장 중..." : isEdit ? "수정" : "등록"}
         </Button>
       </div>
@@ -146,14 +146,14 @@ export function DailyForm({
         </p>
       )}
 
-      <div className="flex items-center justify-end gap-2">
+      <div className="flex items-center justify-end gap-2 border-t border-border pt-4">
         <Link
           href={cancelHref}
-          className="text-sm text-muted-foreground hover:text-foreground"
+          className="inline-flex min-h-touch flex-1 items-center justify-center rounded-panel border border-border px-3 text-sm hover:bg-muted md:flex-none"
         >
           취소
         </Link>
-        <Button type="submit" disabled={pending || imagesUploading}>
+        <Button type="submit" className="min-h-control flex-[2] rounded-panel text-base font-semibold md:flex-none md:px-6" disabled={pending || imagesUploading}>
           {imagesUploading ? "이미지 업로드 중…" : pending ? "저장 중..." : isEdit ? "수정" : "등록"}
         </Button>
       </div>

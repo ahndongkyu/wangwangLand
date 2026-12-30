@@ -4,8 +4,8 @@ import { DailyForm } from "@/features/daily"
 
 export default function AdminDailyNewPage() {
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-8 md:px-6">
-      <nav className="mb-4 text-sm text-muted-foreground">
+    <div className="mx-auto w-full max-w-3xl px-gutter py-section md:px-6 md:py-8">
+      <nav className="mb-4 hidden text-sm text-muted-foreground md:block">
         <Link href="/admin/community" className="hover:text-foreground">
           ← 왕왕랜드 이야기 관리
         </Link>
