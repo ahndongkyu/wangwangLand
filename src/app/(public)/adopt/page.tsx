@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { Download, FileText } from "lucide-react"
+import { Download } from "lucide-react"
 
 import { getDog } from "@/features/dogs"
 import { getCat } from "@/features/cats"
@@ -43,11 +43,40 @@ export default async function AdoptPage({
         </p>
       </header>
 
-      <section className="mb-section md:mb-7" aria-label="입양 절차">
-        <ol className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground sm:text-sm">
-          <li className="font-semibold text-primary">신청서 작성</li>
-          <li>→ 상담</li><li>→ 보호소 방문</li><li>→ 입양 결정</li><li>→ 소식 공유</li>
-        </ol>
+      <section className="mb-4 md:mb-7" aria-label="입양 절차">
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          신청서를 작성하면 상담과 보호소 방문을 거쳐 입양을 결정해요. 입양 후에도 아이의 소식을 나눠 주세요.
+        </p>
+      </section>
+
+      <section className="mb-section" aria-labelledby="adoption-documents">
+        <h2 id="adoption-documents" className="text-section-title font-semibold">입양·임시보호 서류 안내</h2>
+        <p className="mt-1 mb-3 text-sm leading-relaxed text-muted-foreground">
+          신청 전 유의사항을 읽어 주세요. 방문 상담에 필요한 서류도 내려받을 수 있어요.
+        </p>
+
+        <div className="grid grid-cols-2 gap-2">
+          <DocCard
+            file="/documents/adoption-notice.pdf"
+            title="입양 유의사항"
+            desc="PDF · 1장"
+          />
+          <DocCard
+            file="/documents/foster-notice.pdf"
+            title="임시보호 유의사항"
+            desc="PDF · 1장"
+          />
+          <DocCard
+            file="/documents/adoption-application.pdf"
+            title="입양 신청서"
+            desc="PDF · 2장"
+          />
+          <DocCard
+            file="/documents/foster-application.pdf"
+            title="임시보호 신청서"
+            desc="PDF · 2장"
+          />
+        </div>
       </section>
 
       <AdoptionForm
@@ -56,43 +85,6 @@ export default async function AdoptPage({
         profilePhone={profile.phone ?? ""}
         termsAlreadyAgreed={termsAlreadyAgreed}
       />
-
-      {/* 자료실 — 입양·임시보호 신청서·유의사항 다운로드 */}
-      <details className="mt-6">
-        <summary className="min-h-11 cursor-pointer content-center text-sm font-medium">입양·임시보호 서류 안내</summary>
-        <header className="mb-4">
-          <p className="mt-1 text-xs text-muted-foreground">
-            인쇄용 신청서 양식과 유의사항 안내문입니다. 보호소 방문 상담 시 작성·지참하면 좋습니다.
-          </p>
-        </header>
-
-        <div className="grid gap-3 sm:grid-cols-2">
-          <DocCard
-            file="/documents/adoption-application.pdf"
-            title="입양 신청서"
-            desc="입양 설문지 + 신청자 정보 + 필수 준수사항 (PDF · 2장)"
-            tag="입양"
-          />
-          <DocCard
-            file="/documents/adoption-notice.pdf"
-            title="입양 신청 유의사항"
-            desc="신청 전 필수 확인 사항 11개 (PDF · 1장)"
-            tag="입양"
-          />
-          <DocCard
-            file="/documents/foster-application.pdf"
-            title="임시보호 신청서"
-            desc="임시보호 설문지 + 신청자 정보 + 필수 준수사항 (PDF · 2장)"
-            tag="임시보호"
-          />
-          <DocCard
-            file="/documents/foster-notice.pdf"
-            title="임시보호 신청 유의사항"
-            desc="임시보호 전 필수 확인 사항 11개 (PDF · 1장)"
-            tag="임시보호"
-          />
-        </div>
-      </details>
     </div>
   )
 }
@@ -101,39 +93,22 @@ function DocCard({
   file,
   title,
   desc,
-  tag,
 }: {
   file: string
   title: string
   desc: string
-  tag: string
 }) {
   return (
     <a
       href={file}
       download
-      className="group flex items-start gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40 hover:bg-secondary/30"
+      className="group flex min-h-control items-center justify-between gap-1 rounded-panel border border-border bg-card px-3 py-2.5 transition-colors hover:border-primary/40 hover:bg-secondary/30"
     >
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-        <FileText className="size-5" aria-hidden />
+      <span className="min-w-0">
+        <span className="block text-sm font-semibold leading-5 text-foreground">{title}</span>
+        <span className="mt-1 block text-xs text-muted-foreground">{desc}</span>
       </span>
-      <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-1.5">
-          <span className="rounded-full bg-secondary px-1.5 py-0.5 text-[10px] font-bold text-foreground/70">
-            {tag}
-          </span>
-          <span className="truncate text-sm font-semibold text-foreground">
-            {title}
-          </span>
-        </span>
-        <span className="mt-1 block text-[11px] leading-relaxed text-muted-foreground">
-          {desc}
-        </span>
-      </span>
-      <Download
-        className="size-4 shrink-0 self-center text-muted-foreground transition-colors group-hover:text-primary"
-        aria-hidden
-      />
+      <Download className="size-4 shrink-0 text-muted-foreground group-hover:text-primary" aria-hidden />
     </a>
   )
 }
