@@ -47,22 +47,22 @@ export default async function AdoptionApplicationDetailPage({
   return (
     <div className="mx-auto w-full max-w-6xl px-gutter py-section md:py-8 md:px-6">
       <div className="mb-6">
-        <nav className="mb-4 text-sm text-muted-foreground">
+        <nav className="mb-4 hidden text-sm text-muted-foreground md:block">
           <Link href={returnHref} className="inline-flex min-h-touch items-center hover:text-foreground md:min-h-0">
             ← 신청 목록
           </Link>
         </nav>
 
         {/* 헤더 */}
-        <header className="flex flex-wrap items-start justify-between gap-3">
+        <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold text-foreground md:text-3xl">
+            <h1 className="text-page-title font-bold text-foreground [overflow-wrap:anywhere] md:text-3xl">
               {app.applicant_name}
             </h1>
             <span className="rounded-lg bg-primary/10 px-2 py-1 text-sm text-primary">{adoptionStatusLabel(app.status, app.completed_at)}</span>
           </div>
-          <p className="mt-2 text-sm text-muted-foreground">입양상담 신청 상세 · 상담 승인과 실제 입양 완료는 별도입니다.</p>
+          <p className="mt-2 text-sm text-muted-foreground">상담 승인 후 실제 입양 완료를 별도로 기록해요.</p>
           <p className="mt-2 flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
             <span>
               {new Date(app.submitted_at).toLocaleString("ko-KR", {
@@ -88,8 +88,8 @@ export default async function AdoptionApplicationDetailPage({
         </div>
 
         {/* 빠른 연락 버튼 */}
-        <div className="flex flex-wrap gap-2">
-          <a href="#application-processing" className="inline-flex min-h-11 items-center rounded-lg border border-border px-3 text-sm xl:hidden">신청 처리로 이동</a>
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto [&_button]:justify-center [&_a]:justify-center">
+          <a href="#application-processing" className="col-span-2 inline-flex min-h-control items-center rounded-panel bg-primary px-4 text-base font-semibold text-primary-foreground xl:hidden">신청 처리로 이동</a>
           <ContactButton href={`tel:${app.phone}`} icon={Phone} label="전화" />
           <ApplicantMessage applicationType="adoption" applicationId={app.id} name={app.applicant_name} phone={app.phone} />
         </div>
