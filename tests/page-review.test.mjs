@@ -1,5 +1,6 @@
 import test from "node:test"
 import assert from "node:assert/strict"
+import { renderToStaticMarkup } from "react-dom/server"
 import { load, renderMembers, renderStaff, renderMemberDetail, renderVolunteer, renderApplicationList, renderHome, renderCalendar, renderDonations, renderDonate, renderContact, renderAdoption, renderMyApplications } from "./helpers/page-review-fixtures.mjs"
 
 test("member list returns preserve only validated internal filters", () => {
@@ -64,6 +65,21 @@ test("home volunteer actions use matching buttons without arrow and retain first
   assert.match(banner, /href="\/about"[^>]*>첫 방문 안내<\/a>/)
   assert.doesNotMatch(banner, /↗|일정 먼저 보기/)
   assert.match(html, /id="volunteer-calendar"/)
+})
+test("public calendar selects only the requested category while admin filters retain their toggle behavior", () => {
+  const { CategoryFilter } = load("src/features/events/components/category-filter.tsx", {
+    "next/link": { default: "a" },
+    "../types": load("src/features/events/types.ts"),
+    "@/shared/lib/utils": { cn: (...classes) => classes.filter(Boolean).join(" ") },
+  })
+  const props = { active: [], searchParams: { ym: "2026-10" } }
+  const publicView = renderToStaticMarkup(CategoryFilter({ ...props, basePath: "/calendar", singleSelect: true }))
+  assert.match(publicView, /href="\/calendar\?cat=volunteer&amp;ym=2026-10"/)
+  const selected = renderToStaticMarkup(CategoryFilter({ ...props, basePath: "/calendar", active: ["volunteer"], singleSelect: true }))
+  assert.match(selected, /cat=volunteer&amp;ym=2026-10" aria-current="true"/)
+  assert.match(selected, /href="\/calendar\?cat=event&amp;ym=2026-10"/)
+  const admin = renderToStaticMarkup(CategoryFilter({ ...props, basePath: "/admin/calendar" }))
+  assert.match(admin, /href="\/admin\/calendar\?cat=event%2Cclosed&amp;ym=2026-10"/)
 })
 test("staff calendar selected event is a whole-row detail link without a separate management button", () => {
   const html = renderCalendar()

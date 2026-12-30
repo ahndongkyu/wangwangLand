@@ -21,6 +21,7 @@ export function MonthNav({ yearMonth, basePath, searchParams = {} }: Props) {
   const next = shiftMonth(yearMonth, 1)
   const todayYm = yearMonthKst(todayKst())
   const onToday = yearMonth === todayYm
+  const publicView = basePath === "/" || basePath === "/calendar"
 
   function buildHref(ym: string): string {
     const sp = new URLSearchParams()
@@ -33,7 +34,7 @@ export function MonthNav({ yearMonth, basePath, searchParams = {} }: Props) {
 
   return (
     <>
-      <div className="mb-3 grid grid-cols-[auto_1fr_auto_auto] items-center gap-2 sm:hidden">
+      <div className={cn("mb-3 grid grid-cols-[auto_1fr_auto_auto] items-center gap-2", !publicView && "sm:hidden")}>
         <Link href={buildHref(prev)} className="flex size-touch items-center justify-center rounded-lg border border-border bg-card" aria-label="이전 달">
           <ChevronLeft className="size-5" />
         </Link>
@@ -49,7 +50,7 @@ export function MonthNav({ yearMonth, basePath, searchParams = {} }: Props) {
         </Link>
       </div>
 
-      <div className="mb-4 hidden items-center justify-between gap-2 sm:flex">
+      {!publicView && <div className="mb-4 hidden items-center justify-between gap-2 sm:flex">
       <div className="flex items-center gap-1">
         <Link
           href={buildHref(prev)}
@@ -83,7 +84,7 @@ export function MonthNav({ yearMonth, basePath, searchParams = {} }: Props) {
       </h2>
 
       <div className="w-[120px]" aria-hidden />
-      </div>
+      </div>}
     </>
   )
 }

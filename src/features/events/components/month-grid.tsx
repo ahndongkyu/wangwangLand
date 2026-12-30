@@ -56,18 +56,19 @@ export function MonthGrid({
 }: Props) {
   const router = useRouter()
   const days = monthGridDays(yearMonth)
+  const publicView = returnPath === "/calendar" || returnPath === "/"
   const [selectedKey, setSelectedKey] = useState<string | null>(initialSelectedDate ?? null)
   const selectedPanel = useRef<HTMLDivElement>(null)
   const selectedCell = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const panel = selectedPanel.current
-    if (!panel || !window.matchMedia("(width < 48rem)").matches) return
+    if (!panel || !window.matchMedia(publicView ? "(width < 64rem)" : "(width < 48rem)").matches) return
     const bottomInset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom) || 0
     if (panel.getBoundingClientRect().top + 120 > window.innerHeight - bottomInset) {
       panel.scrollIntoView({ block: "start" })
     }
-  }, [selectedKey])
+  }, [selectedKey, publicView])
 
   const byDate = new Map<string, CalendarEvent[]>()
   for (const ev of events) {
@@ -89,7 +90,10 @@ export function MonthGrid({
   }
 
   function handleCellClick(cellKey: string, hasEvents: boolean, cell: HTMLDivElement) {
-    // 모바일 도트 뷰: 날짜 탭으로 패널 토글
+    if (publicView) {
+      setSelectedKey(cellKey)
+      return
+    }
     if (selectedKey === cellKey) {
       setSelectedKey(null)
     } else {
@@ -102,155 +106,161 @@ export function MonthGrid({
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm sm:rounded-lg sm:shadow-none">
-      {/* 요일 헤더 */}
-      <div className="grid grid-cols-7 border-b border-border bg-secondary/50 text-center text-sm font-semibold text-muted-foreground sm:bg-secondary/40 sm:text-xs">
-        {WEEKDAYS.map((w, i) => (
-          <div
-            key={w}
-            className={cn(
-              "py-2.5 sm:py-2",
-              i === 0 && "text-destructive/80",
-              i === 6 && "text-sky-600/80"
-            )}
-          >
-            {w}
-          </div>
-        ))}
-      </div>
-
-      {/* 날짜 그리드 */}
-      <div className="grid grid-cols-7 grid-rows-6">
-        {days.map((d, i) => {
-          const inMonth = isSameMonth(d, yearMonth)
-          const today = isToday(d)
-          const cellKey = dateKey(d)
-          const dayEvents = byDate.get(cellKey) ?? []
-          const dayNum = new Date(d.getTime() + 9 * 60 * 60 * 1000).getUTCDate()
-          const dow = i % 7
-          const isSelected = selectedKey === cellKey
-          const holidayName = getHolidayName(cellKey)
-          const isHolidayCell = !!holidayName
-
-          return (
+    <div className={publicView ? "grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,30%)]" : "overflow-hidden rounded-panel border border-border bg-card"}>
+      <div className={cn("min-w-0 overflow-hidden bg-card", publicView && "rounded-panel border border-border")}>
+        {/* 요일 헤더 */}
+        <div className="grid grid-cols-7 border-b border-border bg-secondary/50 text-center text-sm font-semibold text-muted-foreground sm:bg-secondary/40 sm:text-xs">
+          {WEEKDAYS.map((w, i) => (
             <div
-              key={d.toISOString()}
-              role="button"
-              aria-label={`${fullDayLabel(cellKey)}, 일정 ${dayEvents.length}건`}
-              aria-pressed={isSelected}
-              tabIndex={0}
-              onClick={e => handleCellClick(cellKey, dayEvents.length > 0, e.currentTarget)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault()
-                  handleCellClick(cellKey, dayEvents.length > 0, e.currentTarget)
-                }
-              }}
+              key={w}
               className={cn(
-                "group border-r border-t border-border outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary",
-                // 데스크톱: 기존 높이 유지
-                "sm:min-h-[110px] sm:p-1.5",
-                // 모바일: 날짜와 일정 표시가 읽히고 터치하기 쉬운 크기
-                "min-h-14 cursor-pointer p-1 sm:p-1.5",
-                (i + 1) % 7 === 0 && "border-r-0",
-                i < 7 && "border-t-0",
-                !inMonth && "bg-muted/30",
-                isSelected && "bg-primary/10 ring-2 ring-inset ring-primary/35",
-                addHrefBase && "sm:hover:bg-secondary/40 sm:focus-visible:bg-secondary/60"
+                "py-2.5 sm:py-2",
+                i === 0 && "text-destructive/80",
+                i === 6 && "text-sky-600/80"
               )}
             >
-              {/* 날짜 숫자 */}
-              <div className="flex items-center justify-between gap-1">
-                <div className="flex min-w-0 items-center gap-1">
-                  <span
-                    className={cn(
-                      "inline-flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold sm:size-5 sm:text-[11px] sm:font-medium",
-                      today && "bg-foreground text-background",
-                      !today && inMonth && (dow === 0 || isHolidayCell) && "text-destructive/80",
-                      !today && inMonth && dow === 6 && !isHolidayCell && "text-sky-600/80",
-                      !today && inMonth && dow !== 0 && dow !== 6 && !isHolidayCell && "text-foreground",
-                      !inMonth && "text-muted-foreground/40"
-                    )}
-                  >
-                    {dayNum}
-                  </span>
-                  {/* 공휴일 라벨 (날짜 바로 옆) */}
-                  {isHolidayCell && inMonth && (
+              {w}
+            </div>
+          ))}
+        </div>
+
+        {/* 날짜 그리드 */}
+        <div className="grid grid-cols-7 grid-rows-6">
+          {days.map((d, i) => {
+            const inMonth = isSameMonth(d, yearMonth)
+            const today = isToday(d)
+            const cellKey = dateKey(d)
+            const dayEvents = byDate.get(cellKey) ?? []
+            const dayNum = new Date(d.getTime() + 9 * 60 * 60 * 1000).getUTCDate()
+            const dow = i % 7
+            const isSelected = selectedKey === cellKey
+            const holidayName = getHolidayName(cellKey)
+            const isHolidayCell = !!holidayName
+
+            return (
+              <div
+                key={d.toISOString()}
+                role="button"
+                aria-label={`${fullDayLabel(cellKey)}, 일정 ${dayEvents.length}건`}
+                aria-pressed={isSelected}
+                tabIndex={0}
+                onClick={e => handleCellClick(cellKey, dayEvents.length > 0, e.currentTarget)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault()
+                    handleCellClick(cellKey, dayEvents.length > 0, e.currentTarget)
+                  }
+                }}
+                className={cn(
+                  "group border-r border-t border-border outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary",
+                  // 데스크톱: 기존 높이 유지
+                  publicView ? "sm:min-h-20 sm:p-1.5" : "sm:min-h-[110px] sm:p-1.5",
+                  // 모바일: 날짜와 일정 표시가 읽히고 터치하기 쉬운 크기
+                  "min-h-14 cursor-pointer p-1 sm:p-1.5",
+                  (i + 1) % 7 === 0 && "border-r-0",
+                  i < 7 && "border-t-0",
+                  !inMonth && "bg-muted/30",
+                  isSelected && "bg-primary/10 ring-2 ring-inset ring-primary/35",
+                  addHrefBase && "sm:hover:bg-secondary/40 sm:focus-visible:bg-secondary/60"
+                )}
+              >
+                {/* 날짜 숫자 */}
+                <div className="flex items-center justify-between gap-1">
+                  <div className="flex min-w-0 items-center gap-1">
                     <span
-                      className="hidden truncate text-[10px] font-semibold text-destructive/80 sm:inline"
-                      title={holidayName ?? undefined}
+                      className={cn(
+                        "inline-flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold sm:size-5 sm:text-[11px] sm:font-medium",
+                        today && "bg-foreground text-background",
+                        !today && inMonth && (dow === 0 || isHolidayCell) && "text-destructive/80",
+                        !today && inMonth && dow === 6 && !isHolidayCell && "text-sky-600/80",
+                        !today && inMonth && dow !== 0 && dow !== 6 && !isHolidayCell && "text-foreground",
+                        !inMonth && "text-muted-foreground/40"
+                      )}
                     >
-                      {holidayName}
+                      {dayNum}
+                    </span>
+                    {/* 공휴일 라벨 (날짜 바로 옆) */}
+                    {isHolidayCell && inMonth && (
+                      <span
+                        className="hidden truncate text-[10px] font-semibold text-destructive/80 sm:inline"
+                        title={holidayName ?? undefined}
+                      >
+                        {holidayName}
+                      </span>
+                    )}
+                  </div>
+                  {!isHolidayCell && addHrefBase && (
+                    <span
+                      aria-hidden
+                      className="hidden text-[11px] text-muted-foreground/0 transition-opacity sm:block sm:group-hover:text-muted-foreground"
+                    >
+                      + 추가
                     </span>
                   )}
                 </div>
-                {!isHolidayCell && addHrefBase && (
-                  <span
-                    aria-hidden
-                    className="hidden text-[11px] text-muted-foreground/0 transition-opacity sm:block sm:group-hover:text-muted-foreground"
-                  >
-                    + 추가
-                  </span>
-                )}
-              </div>
 
-              {/* 모바일: 컬러 도트 */}
-              <div className="mt-1 flex min-h-2 items-center justify-center gap-1 sm:hidden">
-                {dayEvents.slice(0, 2).map((ev) => {
-                  const isCustom = ev.category === "custom"
-                  const color = CATEGORY_COLOR[ev.category]
-                  const customStyle = isCustom ? customColorStyle(ev.custom_color) : null
-                  return (
-                    <span
+                {/* 모바일: 컬러 도트 */}
+                <div className="mt-1 flex min-h-2 items-center justify-center gap-1 sm:hidden">
+                  {dayEvents.slice(0, 2).map((ev) => {
+                    const isCustom = ev.category === "custom"
+                    const color = CATEGORY_COLOR[ev.category]
+                    const customStyle = isCustom ? customColorStyle(ev.custom_color) : null
+                    return (
+                      <span
+                        key={ev.id}
+                        aria-hidden
+                        style={customStyle?.dot}
+                        className={cn(
+                          "size-1.5 shrink-0 rounded-full ring-1 ring-background",
+                          !isCustom && color.dot
+                        )}
+                      />
+                    )
+                  })}
+                  {dayEvents.length > 0 && (
+                    <span className="text-xs font-semibold leading-none text-muted-foreground">
+                      {dayEvents.length}
+                    </span>
+                  )}
+                </div>
+
+                {/* 데스크톱: 텍스트 칩 — readOnly면 셀로 위임, 아니면 상세 페이지 */}
+                <div className="mt-1 hidden space-y-0.5 sm:block">
+                  {dayEvents.slice(0, 3).map((ev) => (
+                    <EventChip
                       key={ev.id}
-                      aria-hidden
-                      style={customStyle?.dot}
-                      className={cn(
-                        "size-1.5 shrink-0 rounded-full ring-1 ring-background",
-                        !isCustom && color.dot
-                      )}
+                      event={ev}
+                      maskNames={maskNames}
+                      readOnly={readOnly}
+                      onClick={(e) => {
+                        if (readOnly) {
+                          // 공개 캘린더 — 셀 클릭으로 위임 (전파 막지 않음)
+                          return
+                        }
+                        e.stopPropagation()
+                        router.push(eventHref(ev, cellKey))
+                      }}
                     />
-                  )
-                })}
-                {dayEvents.length > 0 && (
-                  <span className="text-xs font-semibold leading-none text-muted-foreground">
-                    {dayEvents.length}
-                  </span>
-                )}
+                  ))}
+                  {dayEvents.length > 3 && (
+                    <p className="px-1 text-[10px] text-muted-foreground">
+                      + {dayEvents.length - 3}개 더
+                    </p>
+                  )}
+                </div>
               </div>
+            )
+          })}
+        </div>
 
-              {/* 데스크톱: 텍스트 칩 — readOnly면 셀로 위임, 아니면 상세 페이지 */}
-              <div className="mt-1 hidden space-y-0.5 sm:block">
-                {dayEvents.slice(0, 3).map((ev) => (
-                  <EventChip
-                    key={ev.id}
-                    event={ev}
-                    maskNames={maskNames}
-                    readOnly={readOnly}
-                    onClick={(e) => {
-                      if (readOnly) {
-                        // 공개 캘린더 — 셀 클릭으로 위임 (전파 막지 않음)
-                        return
-                      }
-                      e.stopPropagation()
-                      router.push(eventHref(ev, cellKey))
-                    }}
-                  />
-                ))}
-                {dayEvents.length > 3 && (
-                  <p className="px-1 text-[10px] text-muted-foreground">
-                    + {dayEvents.length - 3}개 더
-                  </p>
-                )}
-              </div>
-            </div>
-          )
-        })}
       </div>
-
-      {/* 선택일 패널 — 모든 화면에서 표시 */}
-      {selectedKey && selectedEvents.length > 0 && (
-        <div ref={selectedPanel} className="border-t border-border">
+      {publicView && !selectedKey && (
+        <p className="rounded-panel border border-border bg-card p-gutter text-sm text-muted-foreground">
+          날짜를 선택하면 그날의 일정이 표시됩니다.
+        </p>
+      )}
+      {selectedKey && (publicView || selectedEvents.length > 0) && (
+        <div ref={selectedPanel} className={publicView ? "min-w-0 overflow-hidden rounded-panel border border-border bg-card" : "border-t border-border"} aria-live="polite">
           <div className="flex items-center justify-between bg-secondary/40 px-gutter py-2">
             <h3 className="text-base font-semibold text-foreground">
               {fullDayLabel(selectedKey)}
@@ -258,24 +268,26 @@ export function MonthGrid({
                 {selectedEvents.length}건
               </span>
             </h3>
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedKey(null)
-                selectedCell.current?.focus()
-              }}
-              className="flex size-touch items-center justify-center rounded-full text-muted-foreground hover:bg-secondary focus-visible:ring-2 focus-visible:ring-primary"
-              aria-label="닫기"
-            >
-              <X className="size-5" />
-            </button>
+            {!publicView && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedKey(null)
+                  selectedCell.current?.focus()
+                }}
+                className="flex size-touch items-center justify-center rounded-full text-muted-foreground hover:bg-secondary focus-visible:ring-2 focus-visible:ring-primary"
+                aria-label="닫기"
+              >
+                <X className="size-5" />
+              </button>
+            )}
           </div>
           {volunteerVisits !== undefined && <VisitSummaryPanel
             summary={volunteerVisits === null ? null : volunteerVisits[selectedKey] ?? { visits: 0, people: 0, unknown: 0 }}
             past={selectedKey < dateKey(new Date())}
           />}
           <ul className="divide-y divide-border">
-            {selectedEvents.length === 0 && <li className="px-4 py-5 text-sm text-muted-foreground">등록된 일정이 없습니다.</li>}
+            {selectedEvents.length === 0 && <li className="p-gutter text-sm text-muted-foreground">등록된 일정이 없습니다.</li>}
             {selectedEvents.map((ev) => {
               const isCustom = ev.category === "custom"
               const color = CATEGORY_COLOR[ev.category]
@@ -384,19 +396,19 @@ function EventChip({
     return (
       <span
         title={`${formatTimeKst(event.starts_at)} ${displayTitle}`}
-        className="flex w-full min-w-0 items-center gap-1 rounded-sm px-0.5 py-0.5 text-left text-[11px]"
+        className="flex w-full min-w-0 flex-col items-start gap-0.5 rounded-sm px-0.5 py-0.5 text-left text-xs"
       >
         <span
           style={customStyle?.soft}
           className={cn(
-            "w-[3.7rem] shrink-0 rounded py-px text-center text-[10px] font-semibold tabular-nums",
+            "shrink-0 rounded px-1 py-px text-center text-xs font-semibold tabular-nums",
             !isCustom && color.soft,
             !isCustom && color.softText
           )}
         >
           {formatTimeKst(event.starts_at)}
         </span>
-        <span className="min-w-0 truncate text-foreground/85">{displayTitle}</span>
+        <span className="min-w-0 max-w-full truncate text-foreground/85">{displayTitle}</span>
       </span>
     )
   }
@@ -436,7 +448,7 @@ function EventChip({
       >
         {formatTimeKst(event.starts_at)}
       </span>
-      <span className="min-w-0 truncate text-foreground/85">{displayTitle}</span>
+      <span className="min-w-0 max-w-full truncate text-foreground/85">{displayTitle}</span>
     </button>
   )
 }

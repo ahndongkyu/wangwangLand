@@ -48,6 +48,9 @@ export default async function CalendarPage({
   const yearMonth =
     params.ym && YM_RE.test(params.ym) ? params.ym : yearMonthKst(todayKst())
   const categories = parseCategories(params.cat)
+  const eventCategories: EventCategory[] = categories.length === 1 && categories[0] === "volunteer"
+    ? ["volunteer", "regular_volunteer"]
+    : categories
 
   const supabase = await createClient()
   const {
@@ -67,26 +70,26 @@ export default async function CalendarPage({
   const events = await listEventsInRange({
     from,
     to,
-    categories: categories.length > 0 ? categories : undefined,
+    categories: eventCategories.length > 0 ? eventCategories : undefined,
     includeInternal: isStaff,
   })
 
   const applicationLinks = await getCalendarApplicationLinks(events, "/calendar", yearMonth)
   return (
-    <div className="mx-auto w-full max-w-5xl px-gutter py-section md:py-16">
+    <div className="mx-auto w-full max-w-5xl px-gutter py-section md:py-8">
       <header className="mb-4 flex items-center justify-between gap-3 sm:mb-6 sm:flex-wrap">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold text-foreground sm:text-3xl md:text-4xl">
+          <h1 className="flex items-center gap-2 text-page-title font-bold text-foreground md:text-3xl">
             <CalendarDays className="size-6 text-primary sm:size-7" aria-hidden />
             일정
           </h1>
           <p className="mt-1 text-sm text-muted-foreground sm:mt-2">
-            월별 봉사·행사 일정을 확인하세요.
+            날짜를 선택해 일정을 확인하세요.
           </p>
         </div>
         <Link
           href="/calendar/list"
-          className="inline-flex min-h-touch shrink-0 items-center gap-2 rounded-lg border border-border bg-card px-3 py-1.5 text-sm font-medium md:min-h-0 md:rounded-md text-muted-foreground transition-colors hover:text-foreground md:gap-1.5 md:text-xs"
+          className="inline-flex min-h-touch shrink-0 items-center gap-2 rounded-panel border border-border bg-card px-3 text-sm font-medium text-foreground hover:bg-secondary"
         >
           <List className="size-3.5" aria-hidden />
           내 일정
@@ -102,13 +105,14 @@ export default async function CalendarPage({
       />
 
       <CategoryFilter
+        singleSelect
         active={categories}
         basePath="/calendar"
         searchParams={{ ym: yearMonth }}
       />
 
       <MonthGrid
-        key={`${yearMonth}-${params.date ?? ""}`}
+        key={`${yearMonth}-${params.date ?? ""}-${categories.join(",")}`}
         yearMonth={yearMonth}
         events={events}
         hrefBase={isStaff ? "/admin/calendar" : "/calendar"}
