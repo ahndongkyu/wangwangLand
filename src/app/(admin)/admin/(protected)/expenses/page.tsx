@@ -42,13 +42,13 @@ export default async function AdminExpensesPage({
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8 md:px-6">
+    <div className="mx-auto w-full max-w-6xl px-gutter py-section md:px-6 md:py-8">
       <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">지출 내역 관리</h1>
           <p className="mt-1 text-sm text-muted-foreground">월별 지출·소비 내역과 첨부파일을 운영진 내부에서 관리합니다. 전체 {total}건</p>
         </div>
-        <Link href="/admin/expenses/new" className={cn(buttonVariants())}>새 지출 내역 작성</Link>
+        <Link href="/admin/expenses/new" className={cn(buttonVariants(), "min-h-control rounded-panel px-4")}>새 지출 내역 작성</Link>
       </header>
 
       <div className="mb-4">

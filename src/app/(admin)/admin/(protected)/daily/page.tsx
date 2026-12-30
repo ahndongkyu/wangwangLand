@@ -47,7 +47,7 @@ export default async function AdminDailyPage({
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8 md:px-6">
+    <div className="mx-auto w-full max-w-6xl px-gutter py-section md:px-6 md:py-8">
       <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">일상 관리</h1>
@@ -58,7 +58,7 @@ export default async function AdminDailyPage({
             </span>
           </div>
         </div>
-        <Link href="/admin/daily/new" className={cn(buttonVariants())}>
+        <Link href="/admin/daily/new" className={cn(buttonVariants(), "min-h-control rounded-panel px-4")}>
           + 새 일상 작성
         </Link>
       </header>

@@ -41,7 +41,7 @@ export default async function AdminStoriesPage({
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8 md:px-6">
+    <div className="mx-auto w-full max-w-6xl px-gutter py-section md:px-6 md:py-8">
       <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">입양 후기 관리</h1>
@@ -57,7 +57,7 @@ export default async function AdminStoriesPage({
             )}
           </div>
         </div>
-        <Link href="/admin/stories/new" className={cn(buttonVariants())}>
+        <Link href="/admin/stories/new" className={cn(buttonVariants(), "min-h-control rounded-panel px-4")}>
           + 새 후기 작성
         </Link>
       </header>

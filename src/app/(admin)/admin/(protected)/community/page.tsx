@@ -16,12 +16,20 @@ export default async function CommunityManagement({ searchParams }: { searchPara
   const requestedPage = Number(params.page ?? 1)
   const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1
   const { posts, total } = await listCommunityPosts({ query: query || undefined, category, limit: 20, offset: (page - 1) * 20, includeDrafts: true })
-  return <div className="mx-auto w-full max-w-6xl px-4 py-8 md:px-6">
-    <header className="mb-6 flex flex-wrap items-center justify-between gap-4"><div><h1 className="text-2xl font-bold">왕왕랜드 이야기 관리</h1><p className="mt-2 text-sm text-muted-foreground">전체 {total}건 · 일상·자유·후기·후원을 관리합니다.</p></div><Link href="/admin/daily/new" className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground">이야기 작성</Link></header>
-    <nav aria-label="이야기 관리 유형" className="mb-4 flex flex-wrap gap-2">{["전체", ...COMMUNITY_TYPES].map(type => <Link key={type} href={type === "전체" ? "/admin/community" : `/admin/community?category=${encodeURIComponent(type)}`} aria-current={(category ?? "전체") === type ? "page" : undefined} className={cn("inline-flex min-h-11 items-center rounded-full border px-4 text-sm", (category ?? "전체") === type ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:bg-accent")}>{type}</Link>)}</nav>
-    <div className="mb-5 flex flex-wrap items-center justify-between gap-4"><SearchBox placeholder="제목으로 검색" className="max-w-sm" /><div className="flex flex-wrap gap-4 text-xs text-primary"><Link className="inline-flex min-h-11 items-center hover:underline" href="/admin/daily">일반 글 일괄 관리</Link><Link className="inline-flex min-h-11 items-center hover:underline" href="/admin/stories">기존 입양 후기 · 임시저장 관리</Link><Link className="inline-flex min-h-11 items-center hover:underline" href="/admin/thanks/new">공식 후원 감사글 작성</Link></div></div>
-    <p className="mb-3 text-xs text-muted-foreground">일반 글은 게시일, 기존 입양 후기와 후원 감사글은 등록일 순입니다. 글을 누르면 수정 화면으로 이동합니다.</p>
+  return <div className="mx-auto w-full max-w-6xl px-gutter py-section md:px-6 md:py-8">
+    <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div><h1 className="text-page-title font-bold">이야기 관리</h1><p className="mt-1 text-sm text-muted-foreground">전체 {total}건</p></div>
+      <Link href="/admin/daily/new" className="inline-flex min-h-control items-center rounded-panel bg-primary px-4 text-sm font-semibold text-primary-foreground">이야기 작성</Link>
+    </header>
+    <nav aria-label="이야기 관리 유형" className="mb-4 grid grid-cols-5 gap-1 sm:flex sm:gap-2">{["전체", ...COMMUNITY_TYPES].map(type => <Link key={type} href={type === "전체" ? "/admin/community" : `/admin/community?category=${encodeURIComponent(type)}`} aria-current={(category ?? "전체") === type ? "page" : undefined} className={cn("inline-flex min-h-touch items-center justify-center rounded-lg border text-sm sm:px-4", (category ?? "전체") === type ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:bg-accent")}>{type}</Link>)}</nav>
+    <SearchBox placeholder="제목으로 검색" className="mb-4 w-full sm:max-w-sm" />
+
     <AdminContentList deleteAction={deleteCommunityPost} rows={posts.map(post => ({ id: `${post.source}:${post.id}`, title: post.title, href: `/admin/${post.source === "story" ? "stories" : post.source === "thanks" ? "thanks" : "daily"}/${post.id}/edit`, category: post.category, author: post.author?.nickname ?? "—", date: post.date, views: post.viewCount, status: post.draft ? "임시저장" : "공개" }))} />
+    <nav className="mt-section flex flex-wrap gap-x-4 border-t border-border pt-3 text-sm text-primary" aria-label="게시글 관리 바로가기">
+      <Link className="inline-flex min-h-touch items-center hover:underline" href="/admin/daily">일반 글 일괄 관리</Link>
+      <Link className="inline-flex min-h-touch items-center hover:underline" href="/admin/stories">입양 후기·임시저장 관리</Link>
+      <Link className="inline-flex min-h-touch items-center hover:underline" href="/admin/thanks/new">후원 감사글 작성</Link>
+    </nav>
     <Pagination currentPage={page} totalPages={Math.max(1, Math.ceil(total / 20))} basePath="/admin/community" searchParams={{ q: query || undefined, category }} />
   </div>
 }
