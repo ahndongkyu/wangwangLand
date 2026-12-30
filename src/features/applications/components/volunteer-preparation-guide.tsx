@@ -1,7 +1,7 @@
 export function VolunteerPreparationGuide({ showApprovalNotice = true }: { showApprovalNotice?: boolean }) {
   return (
-    <div className="rounded-panel bg-muted/60 p-gutter text-base leading-relaxed md:p-5 md:text-sm">
-      <h3 className="mb-2 font-semibold">방문 전, 이렇게 준비해 주세요</h3>
+    <div className="text-sm leading-relaxed md:rounded-panel md:bg-muted/60 md:p-5">
+      <h3 className="mb-2 text-base font-semibold">준비물과 방문 안내</h3>
       <ul className="list-disc space-y-1.5 pl-4">
         <li>오염되어도 괜찮은 옷과 신발, 목장갑을 준비해 주세요. 장화도 좋아요.</li>
         <li>야외 견사 활동으로 먼지나 오물이 묻을 수 있고, 현장 물품 지원이 어려울 수 있습니다.</li>

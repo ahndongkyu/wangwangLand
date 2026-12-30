@@ -61,6 +61,14 @@ export function ConsentSection({
 
       {compact ? (
         <>
+          <div id="privacy-summary" className="space-y-1 border-t border-border pt-4 text-sm leading-relaxed text-muted-foreground">
+            <h3 className="text-base font-semibold text-foreground">개인정보 수집·이용</h3>
+            <p>목적 · {privacy.purpose}</p>
+            <p>항목 · {privacy.items}</p>
+            <p>보유 · {privacy.retention}</p>
+            <p>동의를 거부할 수 있으며, 거부 시 신청이 어렵습니다.</p>
+            <button type="button" onClick={() => setOpenModal("privacy")} className="min-h-touch text-primary underline">개인정보 처리방침 전문</button>
+          </div>
           <label className="flex min-h-11 cursor-pointer items-start gap-2.5 py-3 text-sm">
             <input id="privacy_agreed" name="privacy_agreed" type="checkbox" required checked={privacyAgreed}
               onChange={(e) => onPrivacyChange(e.target.checked)} aria-invalid={Boolean(privacyError)}
@@ -69,14 +77,6 @@ export function ConsentSection({
             <span><span className="mr-1 text-xs font-semibold text-primary">필수</span>개인정보 수집·이용에 동의합니다.</span>
           </label>
           {privacyError && <p id="privacy_agreed-error" role="alert" className="text-xs text-destructive">{privacyError}</p>}
-          <details className="ml-7 text-xs text-muted-foreground">
-            <summary className="min-h-11 cursor-pointer content-center">수집·이용 내용 보기</summary>
-            <div id="privacy-summary" className="space-y-1 leading-relaxed">
-              <p>목적 · {privacy.purpose}</p><p>항목 · {privacy.items}</p><p>보유 · {privacy.retention}</p>
-              <p>동의를 거부할 수 있으며, 거부 시 신청이 어렵습니다.</p>
-              <button type="button" onClick={() => setOpenModal("privacy")} className="min-h-11 text-primary underline">개인정보 처리방침 전문</button>
-            </div>
-          </details>
           {termsAlreadyAgreed ? (
             <div className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
               <input type="hidden" name="terms_agreed" value="on" />

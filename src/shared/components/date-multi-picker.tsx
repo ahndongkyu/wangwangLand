@@ -222,15 +222,15 @@ export function DateMultiPicker({
       </div>
 
       {/* 선택 요약 + hidden inputs */}
-      <div className="border-t border-border px-3 py-2 text-[11px] text-muted-foreground">
+      <div className="border-t border-border px-3 py-2 text-sm leading-relaxed text-muted-foreground md:text-xs">
         {sortedSelected.length === 0 ? (
-          "가능한 날짜를 클릭해서 선택해 주세요."
+          "가능한 날짜를 선택해 주세요."
         ) : (
           <span>
             <span className="font-semibold text-foreground">
               {sortedSelected.length}일
             </span>{" "}
-            선택됨 · {sortedSelected.map((d) => d.slice(5)).join(", ")}
+            선택됨 · {sortedSelected.map((d) => d.slice(5).replace("-", "/")).join(", ")}
           </span>
         )}
       </div>

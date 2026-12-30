@@ -31,9 +31,9 @@ export default async function VolunteerApplicationEditPage({
     : "취소·반려된 신청은 변경할 수 없어요."
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 py-12 md:px-6">
-      <nav className="mb-4 text-sm text-muted-foreground">
-        <Link href="/my/applications" className="hover:text-foreground">
+    <div className="mx-auto w-full max-w-2xl px-gutter py-section md:px-6 md:py-12">
+      <nav className="mb-4 hidden text-sm text-muted-foreground md:block">
+        <Link href="/my/applications" className="inline-flex min-h-touch items-center hover:text-foreground">
           ← 내 신청 내역
         </Link>
       </nav>

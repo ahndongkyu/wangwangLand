@@ -251,7 +251,7 @@ export function VolunteerForm({
   if (success) {
     const datesWithStaff = selectedDates.filter((d) => (staffByDate[d] ?? []).length > 0)
     return (
-      <div className="rounded-lg border border-primary bg-primary/5 p-8 text-center">
+      <div className="rounded-panel border border-primary bg-primary/5 p-gutter text-center md:p-8">
         <p className="mb-3 text-sm font-semibold text-primary">접수 완료 · 승인 대기</p>
         <h2 className="text-xl font-bold text-foreground">
           봉사 신청이 접수되었습니다
@@ -316,7 +316,7 @@ export function VolunteerForm({
           href="/my/applications"
           className="mt-5 inline-flex min-h-control items-center gap-2 rounded-lg md:min-h-0 border border-primary/40 bg-primary/10 px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary/20"
         >
-          신청 내역 확인하기 →
+          신청 내역 확인하기
         </a>
       </div>
     )
@@ -324,14 +324,17 @@ export function VolunteerForm({
 
   return (
     <form ref={formRef} onSubmit={handleSubmit} noValidate aria-busy={pending}
-      className="scroll-mt-24 rounded-panel border border-border bg-card p-gutter md:rounded-2xl md:p-7">
+      className="scroll-mt-topbar [overflow-wrap:anywhere] md:rounded-2xl md:border md:border-border md:bg-card md:p-7">
       <fieldset disabled={pending} className="min-w-0 disabled:opacity-70">
-        <div hidden={showDetails} className="space-y-section md:space-y-5">
+        <div className="mb-4 flex items-center justify-between gap-2 text-sm text-muted-foreground" aria-live="polite">
+          <span>{showDetails ? "신청자 정보와 방문 일정" : "신청 전 안내와 동의"}</span>
+          <span className="shrink-0 tabular-nums">{showDetails ? 2 : 1} / 2</span>
+        </div>
+        <div hidden={showDetails} className="space-y-4">
           <section>
-            <div className="rounded-panel bg-primary/10 p-gutter text-base leading-relaxed md:text-sm">
+            <div className="rounded-panel bg-secondary p-gutter text-sm leading-relaxed">
               <h2 data-step-heading tabIndex={-1} hidden={showDetails} className="text-base font-semibold text-primary">봉사 문의는 카카오톡으로 부탁드려요</h2>
               <p className="mt-2">봉사 안내 문자는 운영진의 개인 번호로 발송돼요. 이 번호로 전화나 문자를 주시면 답변드리기 어려운 점 너른 양해 부탁드립니다.</p>
-              <p className="mt-2">궁금한 점은 왕왕랜드 카카오톡 채널로 보내주시면 감사하겠습니다.</p>
               <a href={contact?.kakaoChannel || "/contact"} target="_blank" rel="noopener noreferrer"
                 className="mt-3 inline-flex min-h-11 items-center rounded-lg bg-[#FEE500] px-4 font-semibold text-[#2B2B2B]">
                 카카오톡 상담
@@ -343,15 +346,16 @@ export function VolunteerForm({
               required invalid={Boolean(fieldErrors.contact_acknowledged)} />
             <FieldError id="contact_acknowledged-error" message={fieldErrors.contact_acknowledged} />
           </section>
-          <section className="border-t border-border pt-section md:pt-7">
-            <h2 className="mb-4 text-lg font-semibold md:mb-5">방문 전에 확인해 주세요</h2>
+          <section className="border-t border-border pt-4">
+            <h2 className="sr-only">방문 전에 확인해 주세요</h2>
             <VolunteerPreparationGuide />
             <CheckRow id="preparation_acknowledged" checked={preparationAcknowledged}
               onChange={(checked) => { setPreparationAcknowledged(checked); clearFieldError("preparation_acknowledged") }}
               label="준비물과 방문 안내를 확인했습니다." required invalid={Boolean(fieldErrors.preparation_acknowledged)} />
             <FieldError id="preparation_acknowledged-error" message={fieldErrors.preparation_acknowledged} />
             <div className="border-t border-border pt-4">
-              <p className="mb-1 text-sm leading-relaxed text-muted-foreground md:text-xs">활동 중 물림·스크래치·알레르기 등의 위험이 있을 수 있습니다.</p>
+              <h3 className="mb-1 text-base font-semibold">안전 수칙</h3>
+              <p className="text-sm leading-relaxed text-muted-foreground">활동 중 물림·스크래치·알레르기 등의 위험이 있을 수 있습니다.</p>
               <CheckRow id="safety_acknowledged" checked={safetyAcknowledged}
                 onChange={(checked) => { setSafetyAcknowledged(checked); clearFieldError("safety_acknowledged") }}
                 label="위험 가능성을 이해하고 안전수칙을 준수하겠습니다." required invalid={Boolean(fieldErrors.safety_acknowledged)} />
@@ -386,11 +390,11 @@ export function VolunteerForm({
         </div>
         <div hidden={!showDetails} className="space-y-section md:space-y-7">
           <section>
-            <div className="mb-5 flex items-baseline justify-between gap-3">
+            <div className="mb-4 flex items-baseline justify-between gap-3">
               <h2 tabIndex={-1} data-step-heading hidden={!showDetails} className="text-lg font-semibold">신청자 정보</h2>
               <span className="text-xs text-muted-foreground">* 필수 입력</span>
             </div>
-            <div className="mb-5 grid grid-cols-2 gap-3" role="radiogroup" aria-label="신청 종류">
+            <div className="mb-4 grid grid-cols-2 gap-2" role="radiogroup" aria-label="신청 종류">
               <TypeOption active={partyType === "individual"} label="개인" desc="혼자 참여해요" onClick={() => handlePartyTypeChange("individual")} />
               <TypeOption active={partyType === "group"} label="단체" desc="2명 이상 함께해요" onClick={() => handlePartyTypeChange("group")} />
             </div>
@@ -530,7 +534,7 @@ export function VolunteerForm({
                   applicationKind="volunteer" partySize={partyType === "group" ? Number(partySize) : 1}
                   invalid={Boolean(fieldErrors.available_dates)} disabledDates={blockedDates}
                   disabledTitle={`정기봉사일 — ${groupBlockThreshold}명 이상 단체는 신청할 수 없어요.`} />
-                <p className="text-xs leading-relaxed text-muted-foreground">가능한 날짜를 여러 개 선택할 수 있어요.<br />운영진이 확인 후 방문 일정을 조율합니다.</p>
+                <p className="text-sm leading-relaxed text-muted-foreground">가능한 날짜를 여러 개 선택할 수 있어요. 운영진이 확인 후 방문 일정을 조율합니다.</p>
                 <FieldError id="available_dates-error" message={fieldErrors.available_dates} />
                 {groupBlocking && blockedDates.length > 0 && (
                   <p className="rounded-lg bg-muted p-3 text-xs leading-relaxed text-foreground">
@@ -543,13 +547,13 @@ export function VolunteerForm({
                   onHourChange={(value) => { setVisitHour(value); clearFieldError("available_time") }}
                   onMinuteChange={(value) => { setVisitMinute(value); clearFieldError("available_time") }}
                   error={fieldErrors.available_time} required />
-                <p className="text-xs leading-relaxed text-muted-foreground">보호소 운영 09:00~18:00 · 점심시간 12:00~13:00. 충분한 활동 시간을 위해 방문 시작은 16:00까지 신청받습니다.</p>
+                <p className="text-sm leading-relaxed text-muted-foreground">보호소 운영 <span className="whitespace-nowrap">09:00~18:00</span> · 점심시간 <span className="whitespace-nowrap">12:00~13:00</span>. 충분한 활동 시간을 위해 방문 시작은 16:00까지 신청받습니다.</p>
               </div>
             </div>
               {/* 선택된 날짜에 출근 예정인 운영진 안내 */}
               {selectedDates.length > 0 && (
-                <details className="mt-4 text-xs">
-                  <summary className="min-h-11 cursor-pointer content-center text-sm text-muted-foreground">선택한 날짜의 운영진 출근 예정</summary>
+                <section className="mt-4 rounded-panel bg-muted/50 p-gutter text-sm">
+                  <h3 className="mb-2 font-semibold">선택한 날짜의 운영진 출근 예정</h3>
                   <ul className="space-y-2">
                     {selectedDates.map((date) => {
                       const list = staffByDate[date] ?? []
@@ -582,14 +586,13 @@ export function VolunteerForm({
                       )
                     })}
                   </ul>
-                </details>
+                </section>
               )}
-            <details className="mt-4">
-              <summary className="min-h-11 cursor-pointer content-center text-sm text-muted-foreground">전달할 내용이 있나요? (선택)</summary>
-              <Field id="message" label="메모">
+            <div className="mt-4">
+              <Field id="message" label="전달할 내용 (선택)">
                 <Textarea id="message" name="message" rows={3} className="text-base" placeholder="궁금한 점이나 요청사항을 적어주세요." />
               </Field>
-            </details>
+            </div>
           </section>
           <div className="border-t border-border pt-5">
             <div className="mb-4 flex flex-wrap justify-between gap-2 text-sm" aria-live="polite">
@@ -657,7 +660,7 @@ function CheckRow({
 }) {
   return (
     <label
-      className={`flex min-h-11 cursor-pointer items-start gap-2 py-3 text-base md:gap-2.5 md:text-sm ${className ?? ""}`}
+      className={`flex min-h-touch cursor-pointer items-start gap-2.5 py-3 text-sm ${className ?? ""}`}
     >
       <input
         id={id}
@@ -670,7 +673,7 @@ function CheckRow({
         aria-describedby={invalid && id ? `${id}-error` : undefined}
         className="mt-0.5 size-[18px] shrink-0 accent-primary"
       />
-      <span className="flex-1 leading-relaxed text-foreground">
+      <span className="min-w-0 flex-1 leading-relaxed text-foreground">
         {required && (
           <span className="mr-1 text-xs font-semibold text-primary">
             필수

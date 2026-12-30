@@ -93,7 +93,7 @@ export function VolunteerTimeField({
       <input type="hidden" name="available_time" value={hasInvalidValue ? "" : value} />
       {hasInvalidValue && <p className="text-xs text-muted-foreground">변경할 방문 시간을 현재 신청 가능한 시간 중에서 다시 선택해 주세요.</p>}
       {selectedDates.length > 0 ? (
-        <p id="available_time-hint" className="text-xs leading-relaxed text-muted-foreground">
+        <p id="available_time-hint" className="text-sm leading-relaxed text-muted-foreground">
           방문 시작 가능시간: {VOLUNTEER_APPLICATION_TIME_LABEL}
           {selectedDates.length > 1 && (
             <span className="mt-0.5 block font-medium text-foreground/80">

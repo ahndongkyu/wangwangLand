@@ -123,7 +123,7 @@ export function VolunteerEditForm({
   if (completed) return <p role="status">저장되었습니다. 신청 내역으로 이동합니다.</p>
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
+    <form onSubmit={handleSubmit} className="space-y-section [overflow-wrap:anywhere]">
       {isReschedule && (
         <div className="rounded-lg border border-blue-200 bg-blue-50/60 px-4 py-3 text-sm text-blue-800 dark:border-blue-800/40 dark:bg-blue-950/30 dark:text-blue-300">
           날짜·시간·인원을 변경할 수 있습니다. 승인 전까지 기존 일정과 인원이 유지됩니다.
@@ -235,11 +235,11 @@ export function VolunteerEditForm({
       <div className="flex items-center justify-end gap-2">
         <Link
           href="/my/applications"
-          className="text-sm text-muted-foreground hover:text-foreground"
+          className="inline-flex min-h-touch items-center justify-center px-4 text-sm text-muted-foreground hover:text-foreground"
         >
           취소
         </Link>
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" className="min-h-control flex-1 md:flex-none" disabled={pending}>
           {pending ? "저장 중..." : isReschedule ? "일정변경 요청" : "변경 저장"}
         </Button>
       </div>
