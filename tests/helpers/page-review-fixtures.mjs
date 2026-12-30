@@ -14,6 +14,7 @@ export function load(path, imports = {}) {
   vm.runInNewContext(code, { exports, Date, URL, URLSearchParams, FormData, process: { env: {} }, require: name => {
     if (operatingFixture(name) && !(name in imports)) return operatingFixture(name)
     if (name === "@/features/operation-logs/server" && !(name in imports)) return { recordOperationError: async () => {} }
+    if (name === "../../sms/message") return load("src/features/sms/message.ts")
     if (name === "../lib/volunteer-sms" || name === "@/features/applications/lib/volunteer-sms") return load("src/features/applications/lib/volunteer-sms.ts")
     if (name === "@/features/settings/components/delivery-card") return load("src/features/settings/components/delivery-card.tsx", base)
     if (name === "react") return React

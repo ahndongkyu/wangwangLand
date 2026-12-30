@@ -54,13 +54,12 @@ function visitFixture(starts, { lookupFails = false, sendFails = false } = {}) {
 
 const first = "2026-10-20T01:00:00.000Z", second = "2026-10-21T01:00:00.000Z"
 
-test("calendar confirmation sends once with all confirmed visits and one in-app notification", async () => {
+test("calendar confirmation sends one short summary and one in-app notification", async () => {
   const f = visitFixture([first, second])
   assert.equal(await f.api.notifyVolunteerVisitChanges([f.app], true), undefined)
   assert.equal(f.sent.length, 1)
-  assert.equal(f.sent[0][2].messageType, "LMS")
-  assert.ok(f.sent[0][1].includes("2026.10.20"))
-  assert.ok(f.sent[0][1].includes("2026.10.21"))
+  assert.equal(f.sent[0][2].messageType, "SMS")
+  assert.match(f.sent[0][1], /봉사 승인 10\/20 10:00 외 1일/)
   assert.equal(f.notifications.length, 1)
   assert.equal(f.pushes.length, 1)
 })
@@ -75,9 +74,9 @@ test("partial calendar cancellation sends remaining dates, not entire visit canc
   const f = visitFixture([second])
   await f.api.notifyVolunteerVisitChanges([{ ...f.app, starts: [first, second] }])
   assert.equal(f.sent.length, 1)
-  assert.equal(f.sent[0][2].messageType, "LMS")
-  assert.ok(f.sent[0][1].includes("변경이 확정"))
-  assert.ok(!f.sent[0][1].includes("2026.10.20"))
+  assert.equal(f.sent[0][2].messageType, "SMS")
+  assert.match(f.sent[0][1], /봉사 일정 변경 10\/21 10:00/)
+  assert.doesNotMatch(f.sent[0][1], /10\/20/)
   assert.equal(f.notifications.length + f.pushes.length, 0)
 })
 

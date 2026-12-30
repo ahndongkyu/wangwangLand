@@ -19,7 +19,7 @@ import {
   normalizeVolunteerGroupName,
 } from "../lib/volunteer-applicant"
 import { ADOPTION_TIME_OPTIONS, validateVolunteerSchedule } from "../lib/volunteer-operating-hours"
-import { buildVolunteerSms, buildShortVolunteerSms, getVolunteerSmsRecommendation, volunteerSmsKind } from "../lib/volunteer-sms"
+import { buildDetailedVolunteerSms, buildVolunteerSms, volunteerSmsKind } from "../lib/volunteer-sms"
 import {
   formatKoreanPhone,
   validateGroupPartySize,
@@ -558,7 +558,7 @@ export async function updateVolunteerApplication(
     return { error: "취소 사유를 입력해주세요." }
   }
   if (status === "반려" && !adminNote) {
-    return { error: "반려 사유를 입력해주세요." }
+    return { error: "거절 사유를 입력해주세요." }
   }
 
   const admin = createAdminClient()
@@ -567,7 +567,7 @@ export async function updateVolunteerApplication(
   const { data: prev, error: readError } = await admin
     .from("volunteer_applications")
     .select(
-      "id, applicant_name, group_name, party_size, activities, available_dates, available_time, message, created_by, status, phone, reschedule_dates, reschedule_time, reschedule_party_size, updated_at, submitted_at"
+      "id, applicant_name, group_name, party_size, activities, available_dates, available_time, message, created_by, status, phone, reschedule_dates, reschedule_time, reschedule_party_size, updated_at"
     )
     .eq("id", id)
     .maybeSingle()
@@ -582,7 +582,7 @@ export async function updateVolunteerApplication(
   const requestedSmsMode = formData.get("sms_mode")
   if (requestedSmsMode !== null && !["short", "full", "none"].includes(String(requestedSmsMode))) return { error: "문자 발송 방식을 확인해 주세요." }
   const freshSmsChoice = ["접수", "검토중"].includes(prev.status) && status === "승인"
-  const approvalSmsMode = freshSmsChoice ? requestedSmsMode ?? (await getVolunteerSmsRecommendation(admin, prev)).mode : "full"
+  const approvalSmsMode = freshSmsChoice ? requestedSmsMode ?? "short" : "short"
 
   const isRescheduleRequest = prev.status === "일정변경요청"
   const rescheduleAccepted =
@@ -626,18 +626,6 @@ export async function updateVolunteerApplication(
     : shouldCreateSchedule
       ? "append"
       : "keep"
-
-  let hadConfirmedSchedule = false
-  if (status === "취소" && prev.status !== "취소") {
-    const { count, error: scheduleError } = await admin.from("events")
-      .select("id", { count: "exact", head: true })
-      .eq("source_application_type", "volunteer").eq("source_application_id", id)
-    if (scheduleError) {
-      await recordOperationError("query", "confirmedSchedule", scheduleError, "application")
-      return { error: "확정 일정 조회에 실패했습니다. 취소 처리하지 않았습니다. 다시 시도해주세요." }
-    }
-    hadConfirmedSchedule = (count ?? 0) > 0
-  }
 
   const { data: createdSchedules, error } = await admin.rpc("process_volunteer_application_checked", {
     p_application_id: id,
@@ -710,7 +698,7 @@ export async function updateVolunteerApplication(
 
   }
 
-  const smsKind = volunteerSmsKind(prev.status, status, createdSchedules ?? 0, hadConfirmedSchedule, rejectReschedule)
+  const smsKind = volunteerSmsKind(prev.status, status, createdSchedules ?? 0, rejectReschedule)
   if (prev.phone && smsKind) {
     const volunteerApplicantName = formatVolunteerApplicantName(prev.applicant_name ?? "", prev.group_name)
     try {
@@ -725,11 +713,12 @@ export async function updateVolunteerApplication(
           await recordOperationError("sms", "skipLog", skipError, "application")
         }
       } else {
-        const contact = smsKind === "confirmed" && approvalSmsMode !== "short" ? (await getOperatingInfo()).contact.data : null
-        if (smsKind === "confirmed" && approvalSmsMode !== "short" && !contact) throw new Error("문자 문의 채널 설정을 확인하지 못했습니다.")
-        const message = smsKind === "confirmed" && approvalSmsMode === "short"
-          ? buildShortVolunteerSms(prev.applicant_name ?? "", scheduleStarts)
-          : buildVolunteerSms(smsKind, volunteerApplicantName, scheduleStarts, prev.party_size ?? 1, contact?.kakaoChannel)
+        const detailed = smsKind === "confirmed" && approvalSmsMode === "full"
+        const contact = detailed ? (await getOperatingInfo()).contact.data : null
+        if (detailed && !contact) throw new Error("문자 문의 채널 설정을 확인하지 못했습니다.")
+        const message = contact
+          ? buildDetailedVolunteerSms(volunteerApplicantName, scheduleStarts, prev.party_size ?? 1, contact.kakaoChannel)
+          : buildVolunteerSms(smsKind, scheduleStarts, prev.party_size ?? 1, smsKind === "rejected" ? adminNote : cancelReason)
         const { sendSms } = await import("@/features/sms")
         const delivery = await sendSms(prev.phone, message.text, { applicationId: id, applicationType: "volunteer", recipientName: volunteerApplicantName, messageType: message.type })
         if (!delivery.ok) warning = `${delivery.error} SMS 발송 내역을 확인해주세요.`

@@ -14,6 +14,7 @@ function load(path, imports = {}) {
     if (name === "@/features/operation-logs/server") return { recordOperationError: async () => {} }
     if (name === "react/jsx-runtime") return jsx
     if (name === "../lib/use-volunteer-revision") return { useVolunteerRevision: () => ({ stale: false, unavailable: false }) }
+    if (name === "../../sms/message") return load("src/features/sms/message.ts")
     if (name === "../lib/volunteer-sms") return load("src/features/applications/lib/volunteer-sms.ts")
     assert.ok(name in imports, `Missing import: ${name}`)
     return imports[name]
@@ -126,49 +127,25 @@ function formHarness(props = {}) {
   const submit = async () => { const form = nodes(render()).find(n => n.type === "form"); await form.props.onSubmit({ preventDefault() {} }); await new Promise(resolve => setImmediate(resolve)) }
   return { render, change, choose, confirm, submit, writes, errors, state }
 }
-test("approval SMS recommendation can be overridden and is submitted explicitly", async () => {
-  for (const mode of ["short", "full"]) {
-    const form = formHarness({ smsRecommendation: { mode } })
+test("approval defaults to short SMS and allows explicit detailed or skipped messages", async () => {
+  for (const [index, mode] of ["short", "full", "none"].entries()) {
+    const form = formHarness()
+    if (index) form.choose("sms-mode", index)
     await form.submit()
     assert.equal(form.writes[0].data.get("sms_mode"), mode)
   }
-  const form = formHarness({ smsRecommendation: { mode: "short" } })
-  form.choose("sms-mode", 2)
-  await form.submit()
-  assert.equal(form.writes[0].data.get("sms_mode"), "none")
   const changed = formHarness({ currentStatus: "일정변경요청", rescheduleInfo: { dates: ["2026-10-20"], time: "11:00" } })
   assert.equal(nodes(changed.render()).some(n => n.props?.name === "sms-mode"), false)
   await changed.submit()
   assert.equal(changed.writes[0].data.get("sms_mode"), null)
 })
 
-test("SMS history filters same member, approved records, excluding self within prior 30 days", async () => {
+test("short approval SMS uses the visit date and party size in Korean time", () => {
   const sms = load("src/features/applications/lib/volunteer-sms.ts")
-  const steps = []
-  const q = { maybeSingle: async () => ({ data: { submitted_at: "2026-10-01T00:00:00Z" } }) }
-  for (const method of ["select", "eq", "neq", "gte", "lt", "order", "limit"]) q[method] = (...args) => { steps.push([method, ...args]); return q }
-  const admin = { from: table => { assert.equal(table, "volunteer_applications"); return q } }
-  const app = { id: "current", created_by: "member", submitted_at: "2026-10-23T00:00:00Z" }
-  assert.equal((await sms.getVolunteerSmsRecommendation(admin, app)).mode, "short")
-  for (const expected of [["eq", "created_by", "member"], ["eq", "status", "승인"], ["neq", "id", "current"], ["gte", "submitted_at", "2026-09-23T00:00:00.000Z"], ["lt", "submitted_at", "2026-10-23T00:00:00.000Z"]]) assert.ok(steps.some(step => JSON.stringify(step) === JSON.stringify(expected)))
-  q.maybeSingle = async () => ({ data: null })
-  assert.equal((await sms.getVolunteerSmsRecommendation(admin, app)).mode, "full")
-  q.maybeSingle = async () => ({ error: new Error("offline") })
-  assert.equal((await sms.getVolunteerSmsRecommendation(admin, app)).failed, true)
-  assert.equal((await sms.getVolunteerSmsRecommendation(admin, { ...app, created_by: null })).mode, "full")
-  assert.equal((await sms.getVolunteerSmsRecommendation(admin, { ...app, submitted_at: "invalid" })).failed, true)
-})
-
-test("short approval SMS preserves visit time and falls back to LMS without truncating", () => {
-  const sms = load("src/features/applications/lib/volunteer-sms.ts")
-  const message = sms.buildShortVolunteerSms("홍길동", ["2026-10-25T05:00:00Z"])
+  const message = sms.buildVolunteerSms("confirmed", ["2026-10-25T05:00:00Z"], 3)
   assert.equal(message.type, "SMS")
-  assert.match(message.text, /26\.10\.25 14:00/)
-  const longName = "긴이름".repeat(30)
-  const long = sms.buildShortVolunteerSms(longName, ["2026-10-25T05:00:00Z"])
-  assert.equal(long.type, "LMS")
-  assert.ok(long.text.includes(longName))
-  assert.throws(() => sms.buildShortVolunteerSms("홍길동", []))
+  assert.equal(message.text, "[왕왕랜드] 봉사 승인 10/25 14:00 (3명)\n문의는 카카오톡 채널로 부탁드려요.")
+  assert.throws(() => sms.buildVolunteerSms("confirmed", [], 1))
 })
 test("new volunteer approval is one click, preserves return filters and defaults to schedule creation", async () => {
   const form = formHarness()
@@ -235,16 +212,34 @@ test("missing schedule blocks automatic approval; explicit approval-only remains
   form.choose("approval-mode", 1); await form.submit()
   assert.equal(form.writes[0].data.get("schedule_mode"), "approval_only")
 })
-test("notes stay separate per status and cancellation requires a reason", async () => {
-  const form = formHarness()
-  form.change("application-status", "승인")
+test("volunteer cancellation and rejection require separate reasons and show the message before saving", async () => {
+  const form = formHarness({ applicantPhone: "010-0000-0000" })
   form.change("application-status", "반려")
-  assert.equal(nodes(form.render()).find(n => n.props?.id === "application-note").props.value, "")
-  await form.submit(); assert.equal(form.writes.length, 0)
+  await form.submit()
+  assert.equal(form.writes.length, 0)
+  form.change("decision-reason", "정원 초과")
+  assert.ok(nodes(form.render()).some(n => n.props?.children === "[왕왕랜드] 봉사 신청이 거절됐어요.\n사유: 정원 초과"))
   form.change("application-status", "취소")
-  await form.submit(); assert.equal(form.writes.length, 0)
-  form.change("cancel-reason", "신청자 요청"); await form.submit()
-  assert.equal(form.writes[0].data.get("cancel_reason"), "신청자 요청")
+  await form.submit()
+  assert.equal(form.writes.length, 0)
+  form.change("decision-reason", "custom")
+  form.change("custom-reason", "   ")
+  await form.submit()
+  assert.equal(form.writes.length, 0)
+  form.change("custom-reason", "보호소 시설 점검")
+  assert.ok(nodes(form.render()).some(n => n.props?.children === "[왕왕랜드] 봉사 일정이 취소됐어요.\n사유: 보호소 시설 점검"))
+  await form.submit()
+  assert.equal(form.writes[0].data.get("cancel_reason"), "보호소 시설 점검")
+  form.change("application-status", "반려")
+  await form.submit()
+  assert.equal(form.writes[1].data.get("admin_note"), "정원 초과")
+})
+
+test("editing a processed application keeps its original reason and does not offer another SMS", () => {
+  const form = formHarness({ currentStatus: "취소", currentCancelReason: "시설 점검", applicantPhone: "010-0000-0000" })
+  nodes(form.render()).find(n => n.props?.children === "처리 수정").props.onClick()
+  assert.equal(nodes(form.render()).find(n => n.props?.id === "custom-reason").props.value, "시설 점검")
+  assert.equal(nodes(form.render()).some(n => n.props?.children === "신청자에게 보낼 문자"), false)
 })
 
 test("approved application defaults to approval-only and calendar removal requires confirmation", async () => {

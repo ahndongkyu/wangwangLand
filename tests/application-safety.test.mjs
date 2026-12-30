@@ -11,6 +11,7 @@ function load(file, imports = {}) {
   const code = ts.transpileModule(fs.readFileSync(file, "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText
   vm.runInNewContext(code, { exports, Date, FormData, console: { error() {} }, require(name) {
     if (operatingFixture(name) && !(name in imports)) return operatingFixture(name)
+    if (name === "../../sms/message") return load("src/features/sms/message.ts")
     if (name === "../lib/volunteer-sms") return load("src/features/applications/lib/volunteer-sms.ts")
     if (name === "@/shared/lib/sanitize-rich-text") return load("src/shared/lib/sanitize-rich-text.ts", { "sanitize-html": { default: sanitizeHtml } })
     if (name === "@/features/operation-logs/server") return { recordOperationError: async () => {} }
@@ -57,8 +58,61 @@ test("stale approval, rejection, cancellation and missing revisions cannot mutat
     assert.equal(calls, ["race", "fresh"].includes(scenario) ? 1 : 0)
   }
 })
+test("the saved volunteer decision is sent once, while rejecting a schedule change keeps the visit and sends no SMS", async () => {
+  for (const [previous, status, reason, sendsExpected] of [
+    ["접수", "취소", "보호소 사정", 1],
+    ["승인", "취소", "신청자 요청", 1],
+    ["검토중", "반려", "일정 겹침", 1],
+    ["접수", "반려", "시설 점검으로 봉사 일정 조정이 필요합니다.".repeat(3), 1],
+    ["취소", "취소", "정원 초과", 0],
+    ["반려", "반려", "정원 초과", 0],
+    ["일정변경요청", "승인", "", 0],
+  ]) {
+    const sends = []
+    let saved
+    const admin = {
+      from(table) {
+        assert.equal(table, "volunteer_applications")
+        return { select() { return this }, eq() { return this }, maybeSingle: async () => ({
+          data: { id: "app", status: previous, updated_at: "version", created_by: null, applicant_name: "홍길동", phone: "010-0000-0000" },
+        }) }
+      },
+      rpc: async (_, input) => { saved = input; return { data: 0, error: null } },
+    }
+    const api = load("src/features/applications/api/mutations.ts", {
+      "next/cache": { revalidatePath() {} }, "next/navigation": {},
+      "@/shared/lib/auth": { requireAdmin: async () => ({ ok: true, userId: "staff" }) },
+      "@/shared/lib/supabase/server": {}, "@/shared/lib/supabase/admin": { createAdminClient: () => admin },
+      "@/features/events/lib/date": {}, "@/features/events/types": {},
+      "../lib/volunteer-applicant": { formatVolunteerApplicantName: name => name },
+      "../lib/volunteer-operating-hours": hours, "@/shared/lib/validation": {},
+      "@/features/sms": { sendSms: async (...args) => { sends.push(args); return { ok: true } } },
+    })
+    const form = new FormData()
+    form.set("status", status)
+    form.set("expected_status", previous)
+    form.set("expected_updated_at", "version")
+    if (status === "승인") form.set("reject_reschedule", "true")
+    else form.set(status === "취소" ? "cancel_reason" : "admin_note", "  " + reason + "  ")
+    const result = await api.updateVolunteerApplication("app", form)
+    assert.equal(result.error, undefined)
+    assert.equal(result.warning, undefined)
+    assert.equal(sends.length, sendsExpected)
+    if (status === "승인") {
+      assert.equal(saved.p_schedule_action, "keep")
+      assert.equal(saved.p_clear_reschedule, true)
+      continue
+    }
+    assert.equal(status === "취소" ? saved.p_cancel_reason : saved.p_admin_note, reason)
+    if (sendsExpected) {
+      assert.equal(sends[0][2].messageType, "SMS")
+      assert.ok(sends[0][1].includes(reason.length > 30 ? "마이페이지" : reason))
+    }
+  }
+})
+
 test("approval sends selected SMS or records skipped without preventing approval", async () => {
-  for (const mode of ["short", "full", "none", "invalid"]) {
+  for (const mode of [null, "short", "full", "none", "invalid"]) {
     const sends = [], logs = []
     let approvals = 0
     const admin = {
@@ -78,7 +132,8 @@ test("approval sends selected SMS or records skipped without preventing approval
       "@/features/sms": { sendSms: async (...args) => { sends.push(args); return { ok: true } } },
     })
     const form = new FormData()
-    form.set("status", "승인"); form.set("schedule_mode", "with_schedule"); form.set("sms_mode", mode)
+    form.set("status", "승인"); form.set("schedule_mode", "with_schedule")
+    if (mode) form.set("sms_mode", mode)
     form.set("expected_status", "접수"); form.set("expected_updated_at", "2026-10-08T00:00:00+00:00")
     const result = await api.updateVolunteerApplication("app", form)
     assert.equal(approvals, mode === "invalid" ? 0 : 1)
@@ -87,7 +142,7 @@ test("approval sends selected SMS or records skipped without preventing approval
     assert.equal(sends.length, mode === "none" ? 0 : 1)
     assert.equal(logs.length, mode === "none" ? 1 : 0)
     if (mode === "none") assert.equal(logs[0].state, "skipped")
-    else assert.equal(sends[0][2].messageType, mode === "short" ? "SMS" : "LMS")
+    else assert.equal(sends[0][2].messageType, mode === "full" ? "LMS" : "SMS")
   }
 })
 const descriptions = load("src/features/events/lib/description.ts")

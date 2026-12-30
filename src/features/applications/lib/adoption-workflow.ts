@@ -21,20 +21,26 @@ export function adoptionVisitLabel(iso: string | null | undefined) {
 }
 
 export function buildAdoptionSms(kind: AdoptionSmsKind, name: string, visitAt?: string | null) {
+  if (kind === "cancelled-applicant") {
+    return "[왕왕랜드] 입양상담 취소\n문의는 카카오톡 채널로 부탁드려요."
+  }
+  if (kind === "approved") {
+    const local = new Date(Date.parse(visitAt ?? "") + 9 * 60 * 60 * 1000)
+    const date = Number.isFinite(local.getTime())
+      ? ` ${local.getUTCMonth() + 1}/${local.getUTCDate()} ${local.toISOString().slice(11, 16)}`
+      : ""
+    return `[왕왕랜드] 입양상담 승인${date}\n문의는 카카오톡 채널로 부탁드려요.`
+  }
   const person = name.replace(/[\r\n]+/g, " ").trim()
   const visit = adoptionVisitLabel(visitAt)
   const messages = {
     received: `[왕왕랜드] ${person}님 입양상담 접수\n희망: ${visit}\n일정 확인 후 승인해 주세요.`,
-    approved: `[왕왕랜드] ${person}님,\n입양상담 신청이 승인되었습니다.\n방문: ${visit}`,
-    "cancelled-applicant": `[왕왕랜드] ${person}님,\n입양상담 신청이 취소되었습니다.`,
     "cancelled-staff": `[왕왕랜드] ${person}님 입양상담 취소\n사유는 홈페이지에서 확인해 주세요.`,
   }
   if (adoptionSmsType(messages[kind]) === "SMS") return messages[kind]
   // 긴 이름도 생략하지 않고 안내만 간결하게 바꿔 단문 요금을 유지한다.
   return {
     received: `[왕왕랜드] ${person}님\n입양 승인요청\n${visit}`,
-    approved: `[왕왕랜드] ${person}님\n입양상담 승인\n${visit}`,
-    "cancelled-applicant": `[왕왕랜드] ${person}님\n입양상담 취소 완료`,
     "cancelled-staff": `[왕왕랜드] ${person}님 입양취소\n사유: 홈페이지 확인`,
   }[kind]
 }

@@ -201,7 +201,13 @@ export default async function MyApplicationsPage({ searchParams }: { searchParam
                         </section>
                         {v.status === "일정변경요청" && <section className="rounded-lg border border-border p-4"><h3 className="text-sm font-semibold">일정변경 검토 중</h3><p className="mt-2 text-sm">{v.reschedule_dates?.map(date => applicationDate(date)).join(", ")} · {v.reschedule_time} · 요청 {v.reschedule_party_size ?? v.party_size}명 (현재 {v.party_size}명)</p><p className="mt-2 text-xs text-muted-foreground">승인 전까지 기존 확정 일정이 유지됩니다.</p></section>}
                         {/* 운영진 메모 */}
-                        {v.admin_note && (
+                        {v.status === "반려" && v.admin_note && (
+                          <div className="rounded-lg bg-muted/40 px-4 py-3 text-sm">
+                            <h3 className="font-semibold">거절 사유</h3>
+                            <p className="mt-1.5 whitespace-pre-line break-words leading-relaxed">{v.admin_note}</p>
+                          </div>
+                        )}
+                        {v.status !== "반려" && v.admin_note && (
                           <details className="rounded-lg bg-muted/40 px-4 py-3 text-sm text-foreground">
                             <summary className="min-h-11 content-center cursor-pointer font-semibold">운영진 안내</summary>
                             <p className="mt-1.5 whitespace-pre-line leading-relaxed">{v.admin_note}</p>
@@ -371,7 +377,7 @@ export default async function MyApplicationsPage({ searchParams }: { searchParam
                       {item.cancel_reason && (
                         <div className="rounded-md bg-secondary/40 px-3 py-2.5 text-xs text-muted-foreground">
                           <p className="mb-1 text-[10px] font-bold uppercase tracking-wide text-muted-foreground/70">취소사유</p>
-                          <p className="whitespace-pre-line leading-relaxed">{item.cancel_reason}</p>
+                          <p className="whitespace-pre-line break-words leading-relaxed">{item.cancel_reason}</p>
                         </div>
                       )}
                     </div>

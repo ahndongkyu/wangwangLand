@@ -15,6 +15,7 @@ function load(file, imports = {}) {
   } }).outputText
   vm.runInNewContext(code, { exports, FormData, Date, console: { error() {} }, require(name) {
     if (operatingFixture(name) && !(name in imports)) return operatingFixture(name)
+    if (name === "../../sms/message") return load("src/features/sms/message.ts")
     if (name === "../lib/volunteer-sms") return load("src/features/applications/lib/volunteer-sms.ts")
     if (name === "../lib/volunteer-operating-hours") return load("src/features/applications/lib/volunteer-operating-hours.ts")
     if (name === "@/features/operation-logs/server") return { recordOperationError: async () => {} }

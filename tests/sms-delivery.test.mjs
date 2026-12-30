@@ -221,15 +221,15 @@ test("SMS navigation belongs to system management for both member roles", () => 
 })
 
 test("approval template uses confirmed KST visits and the approved copy", () => {
-  const { buildVolunteerSms } = load("src/features/applications/lib/volunteer-sms.ts")
-  const message = buildVolunteerSms("confirmed", "홍길동", ["2026-10-18T04:00:00Z"], 3)
+  const { buildDetailedVolunteerSms } = load("src/features/applications/lib/volunteer-sms.ts")
+  const message = buildDetailedVolunteerSms("홍길동", ["2026-10-18T04:00:00Z"], 3, "http://pf.kakao.com/_iTmxbX/chat")
   assert.equal(message.type, "LMS")
   assert.match(message.text, /2026\.10\.18\(일\) 13:00/)
   assert.match(message.text, /참여 인원: 3명/)
   assert.match(message.text, /일정 변경·취소 요청은 홈페이지에서 가능합니다/)
   assert.match(message.text, /https:\/\/wangwangland.kr\/my\/applications/)
   assert.match(message.text, /http:\/\/pf.kakao.com\/_iTmxbX\/chat$/)
-  assert.throws(() => buildVolunteerSms("confirmed", "신청자", [], 1))
+  assert.throws(() => buildDetailedVolunteerSms("신청자", [], 1, ""))
 })
 
 test("SMS history renders delivery status and detail links without message bodies", async () => {
