@@ -28,13 +28,13 @@ export function PostNavigation({ basePath, prev, next }: Props) {
         {next && (
           <Link
             href={`${basePath}/${next.id}`}
-            className="flex items-center gap-3 px-4 py-3 text-sm transition-colors hover:bg-secondary/50"
+            className="flex min-h-control items-start gap-3 px-gutter py-3 text-sm leading-6 transition-colors hover:bg-secondary/50"
           >
             <span className="flex shrink-0 items-center gap-0.5 text-xs font-medium text-muted-foreground whitespace-nowrap">
               <ChevronLeft className="size-3.5" />
               다음 글
             </span>
-            <span className="min-w-0 flex-1 truncate text-foreground">
+            <span className="min-w-0 flex-1 text-foreground [overflow-wrap:anywhere]">
               {next.title}
             </span>
           </Link>
@@ -42,13 +42,13 @@ export function PostNavigation({ basePath, prev, next }: Props) {
         {prev && (
           <Link
             href={`${basePath}/${prev.id}`}
-            className="flex items-center gap-3 px-4 py-3 text-sm transition-colors hover:bg-secondary/50"
+            className="flex min-h-control items-start gap-3 px-gutter py-3 text-sm leading-6 transition-colors hover:bg-secondary/50"
           >
             <span className="flex shrink-0 items-center gap-0.5 text-xs font-medium text-muted-foreground whitespace-nowrap">
               <ChevronRight className="size-3.5" />
               이전 글
             </span>
-            <span className="min-w-0 flex-1 truncate text-foreground">
+            <span className="min-w-0 flex-1 text-foreground [overflow-wrap:anywhere]">
               {prev.title}
             </span>
           </Link>

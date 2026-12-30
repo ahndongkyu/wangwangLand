@@ -37,14 +37,17 @@ export default async function DailyPage({ searchParams }: { searchParams: Promis
       <ScrollRestorer />
       <MarkPageSeen isLoggedIn={!!profile} action={markDailySeenInDB} />
       {(!category || category === "후기") && <MarkPageSeen isLoggedIn={!!profile} action={markStoriesSeenInDB} />}
-      <header className="mb-section flex md:mb-7 flex-wrap items-end justify-between gap-4">
-        <div><p className="mb-2 text-xs font-medium text-primary">함께 나누는 이야기</p><h1 className="text-3xl font-bold tracking-tight">왕왕랜드 이야기</h1><p className="mt-2 text-base text-muted-foreground md:text-sm">아이들 소식부터 봉사 후기까지, 편하게 이야기 나눠요.</p></div>
+      <header className="mb-4 flex flex-wrap items-center justify-between gap-2 md:mb-7">
+        <div className="min-w-0 flex-1">
+          <h1 className="text-3xl font-bold tracking-tight">왕왕랜드 이야기</h1>
+          <p className="mt-1 text-sm leading-relaxed text-muted-foreground">아이들 소식부터 봉사 후기까지, 편하게 이야기 나눠요.</p>
+        </div>
         <WriteButton href={`/daily/new?category=${encodeURIComponent(category ?? "일상")}`} label="글 남기기" />
       </header>
-      <nav className="mb-5 flex flex-wrap gap-2" aria-label="이야기 유형">
+      <nav className="mb-4 flex flex-wrap gap-2" aria-label="이야기 유형">
         {["전체", ...COMMUNITY_TYPES].map(type => <Link key={type} href={type === "전체" ? "/daily" : `/daily?category=${encodeURIComponent(type)}`} aria-current={(category ?? "전체") === type ? "page" : undefined} className={cn("inline-flex min-h-touch min-w-touch items-center justify-center rounded-full border px-3 text-sm md:px-5 font-semibold transition-colors", (category ?? "전체") === type ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground hover:bg-accent")}>{type}</Link>)}
       </nav>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-4"><SearchBox placeholder="제목으로 검색" className="max-w-sm" /><p className="text-sm text-muted-foreground">총 {total}건</p></div>
+      <div className="mb-4 flex items-center justify-between gap-3"><SearchBox placeholder="제목으로 검색" className="min-w-0 flex-1 max-w-sm" /><p className="text-sm text-muted-foreground">총 {total}건</p></div>
       {posts.length ? <div className="overflow-hidden rounded-xl border border-border bg-card"><BoardListHeader /><ul className="divide-y divide-border">{posts.map(post => <li key={`${post.source}-${post.id}`}><PostListRow href={post.href} title={post.title} category={post.category} author={post.author} date={post.date} viewCount={post.viewCount} commentCount={post.source === "thanks" ? 0 : (post.source === "daily" ? dailyCounts : storyCounts)[post.id] ?? 0} newAfter={post.source === "thanks" ? undefined : post.source === "daily" ? profile?.daily_last_seen_at : profile?.stories_last_seen_at} /></li>)}</ul></div> : <p className="rounded-xl border border-dashed border-border px-6 py-16 text-center text-muted-foreground">{query ? "검색 결과가 없습니다." : "아직 등록된 이야기가 없습니다."}</p>}
       <Pagination currentPage={page} totalPages={Math.max(1, Math.ceil(total / PAGE_SIZE))} basePath="/daily" searchParams={{ q: query || undefined, category }} />
     </div>

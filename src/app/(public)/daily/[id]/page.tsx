@@ -66,22 +66,22 @@ export default async function DailyDetailPage({
   const editHref = isStaff ? `/admin/daily/${id}/edit` : `/daily/${id}/edit`
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-12 md:px-6 md:py-16">
+    <div className="mx-auto w-full max-w-3xl px-gutter py-section md:px-6 md:py-16">
       <ViewCounter
         table="daily_posts"
         postId={post.id}
         authorId={post.created_by}
         currentUserId={profile?.id ?? null}
       />
-      <nav className="mb-4 flex items-center justify-between text-sm text-muted-foreground">
-        <Link href="/daily" className="hover:text-foreground">
+      <nav className="mb-4 flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
+        <Link href="/daily" className="inline-flex min-h-touch items-center hover:text-foreground">
           ← 왕왕랜드 이야기 목록
         </Link>
         {canEdit && (
           <div className="flex items-center gap-2">
             <Link
               href={editHref}
-              className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-medium text-foreground hover:bg-secondary"
+              className="inline-flex min-h-touch items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-sm font-medium text-foreground hover:bg-secondary"
             >
               <Pencil className="size-3.5" />
               수정
@@ -91,7 +91,7 @@ export default async function DailyDetailPage({
         )}
       </nav>
 
-      <header className="mb-8 border-b border-border pb-6">
+      <header className="mb-section border-b border-border pb-gutter md:mb-8 md:pb-6">
         <h1 className="text-2xl font-bold text-foreground md:text-3xl">
           {post.title}
         </h1>

@@ -18,15 +18,15 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
   const counts = await fetchCommentCounts("notice", notices.map((post) => post.id))
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-12 md:px-6 md:py-16">
-      <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <div>
+    <div className="mx-auto w-full max-w-3xl px-gutter py-section md:px-6 md:py-16">
+      <header className="mb-4 flex flex-wrap items-center justify-between gap-2 md:mb-8">
+        <div className="min-w-0 flex-1">
           <h1 className="text-3xl font-bold md:text-4xl">지출 내역</h1>
-          <p className="mt-2 text-muted-foreground">왕왕랜드의 월별 지출 내역을 확인하고 의견을 나눠주세요.</p>
+          <p className="mt-1 text-sm leading-relaxed text-muted-foreground md:mt-2 md:text-base">왕왕랜드의 월별 지출 내역을 확인하고 의견을 나눠주세요.</p>
         </div>
         <p className="text-sm text-muted-foreground">총 {total}건</p>
       </header>
-      <div className="mb-5 max-w-sm"><SearchBox placeholder="제목으로 검색" /></div>
+      <div className="mb-4 max-w-sm"><SearchBox placeholder="제목으로 검색" /></div>
       {notices.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border p-12 text-center text-sm text-muted-foreground">{query ? "검색 결과가 없습니다." : "아직 공개된 지출 내역이 없습니다."}</div>
       ) : (

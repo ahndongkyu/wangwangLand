@@ -69,22 +69,22 @@ export default async function StoryDetailPage({
   const editHref = isStaff ? `/admin/stories/${id}/edit` : `/stories/${id}/edit`
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-12 md:px-6 md:py-16">
+    <div className="mx-auto w-full max-w-3xl px-gutter py-section md:px-6 md:py-16">
       <ViewCounter
         table="adoption_stories"
         postId={story.id}
         authorId={story.created_by}
         currentUserId={profile?.id ?? null}
       />
-      <nav className="mb-4 flex items-center justify-between text-sm text-muted-foreground">
-        <Link href="/daily?category=후기" className="hover:text-foreground">
+      <nav className="mb-4 flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
+        <Link href="/daily?category=후기" className="inline-flex min-h-touch items-center hover:text-foreground">
           ← 왕왕랜드 이야기 · 후기
         </Link>
         {canEdit && (
           <div className="flex items-center gap-2">
             <Link
               href={editHref}
-              className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-medium text-foreground hover:bg-secondary"
+              className="inline-flex min-h-touch items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-sm font-medium text-foreground hover:bg-secondary"
             >
               <Pencil className="size-3.5" />
               수정
@@ -94,7 +94,7 @@ export default async function StoryDetailPage({
         )}
       </nav>
 
-      <header className="mb-8 border-b border-border pb-6">
+      <header className="mb-section border-b border-border pb-gutter md:mb-8 md:pb-6">
         {story.dog && (
           <p className="flex items-center gap-1 text-sm font-semibold text-primary">
             <Image src="/images/icons/status/dog-happy.svg" alt="" width={16} height={16} className="size-4" />

@@ -53,7 +53,7 @@ export default async function NoticeDetailPage({
     : { prev: null, next: null }
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-12 md:px-6 md:py-16">
+    <div className="mx-auto w-full max-w-3xl px-gutter py-section md:px-6 md:py-16">
       <MarkNoticesSeen />
       <ViewCounter
         table="notices"
@@ -62,12 +62,12 @@ export default async function NoticeDetailPage({
         currentUserId={profile?.id ?? null}
       />
       <nav className="mb-4 text-sm text-muted-foreground">
-        <Link href="/notice" className="hover:text-foreground">
+        <Link href="/notice" className="inline-flex min-h-touch items-center hover:text-foreground">
           ← 공지사항
         </Link>
       </nav>
 
-      <header className="mb-8 border-b border-border pb-6">
+      <header className="mb-section border-b border-border pb-gutter md:mb-8 md:pb-6">
         <div className="mb-2 flex items-center gap-2">
           {notice.is_pinned && (
             <Pin className="size-4 text-primary" aria-label="상단 고정" />

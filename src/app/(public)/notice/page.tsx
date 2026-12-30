@@ -44,26 +44,26 @@ export default async function NoticePage({
   const commentCounts = await fetchCommentCounts("notice", notices.map((n) => n.id))
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-12 md:px-6 md:py-16">
+    <div className="mx-auto w-full max-w-3xl px-gutter py-section md:px-6 md:py-16">
       <MarkNoticesSeen isLoggedIn={isLoggedIn} />
       <ScrollRestorer />
 
-      <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <div>
+      <header className="mb-4 flex flex-wrap items-center justify-between gap-2 md:mb-8">
+        <div className="min-w-0 flex-1">
           <h1 className="text-3xl font-bold text-foreground md:text-4xl">공지사항</h1>
-          <p className="mt-2 text-muted-foreground">왕왕랜드의 소식과 안내를 확인해 주세요.</p>
+          <p className="mt-1 text-sm leading-relaxed text-muted-foreground md:mt-2 md:text-base">왕왕랜드의 소식과 안내를 확인해 주세요.</p>
         </div>
         <p className="text-sm text-muted-foreground">
           총 <span className="font-bold text-foreground">{total}</span>건
         </p>
       </header>
 
-      <div className="mb-5 max-w-sm">
+      <div className="mb-4 max-w-sm">
         <SearchBox placeholder="제목으로 검색" />
       </div>
 
       {notices.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-border p-12 text-center text-muted-foreground">
+        <div className="rounded-panel border border-dashed border-border p-section text-center text-muted-foreground [overflow-wrap:anywhere]">
           {activeQuery ? `'${activeQuery}' 검색 결과가 없습니다.` : "아직 등록된 공지가 없어요."}
         </div>
       ) : (
