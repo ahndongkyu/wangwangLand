@@ -50,9 +50,9 @@ export default async function EventDetailPage({
   const customStyle = isCustom ? customColorStyle(event.custom_color) : null
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 py-10 md:py-14">
+    <div className="mx-auto w-full max-w-2xl px-gutter py-section md:py-14">
       <nav className="mb-4 text-sm text-muted-foreground">
-        <Link href="/calendar" className="hover:text-foreground">
+        <Link href="/calendar" className="inline-flex min-h-touch items-center hover:text-foreground">
           ← 캘린더
         </Link>
       </nav>
@@ -94,7 +94,7 @@ export default async function EventDetailPage({
       {event.description && event.source_application_type !== "volunteer" && (
         <section className="mb-6 rounded-lg border border-border bg-card p-5">
           <h2 className="mb-2 text-sm font-semibold text-foreground">상세 안내</h2>
-          <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground/90">
+          <p className="whitespace-pre-wrap text-sm leading-relaxed [overflow-wrap:anywhere] text-foreground/90">
             {event.description}
           </p>
         </section>
@@ -119,7 +119,7 @@ function Row({
         <Icon className="size-3.5" aria-hidden />
         {label}
       </span>
-      <span className="min-w-0 flex-1 text-foreground">{children}</span>
+      <span className="min-w-0 flex-1 text-foreground [overflow-wrap:anywhere]">{children}</span>
     </div>
   )
 }

@@ -32,8 +32,8 @@ export default async function MyCalendarListPage() {
   }))
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-12 md:py-16">
-      <header className="mb-8 flex flex-wrap items-end justify-between gap-3">
+    <div className="mx-auto w-full max-w-3xl px-gutter py-section md:py-16">
+      <header className="mb-4 flex flex-wrap items-center justify-between gap-3 md:mb-8">
         <div>
           <h1 className="flex items-center gap-2 text-3xl font-bold text-foreground md:text-4xl">
             <CalendarDays className="size-7 text-primary" aria-hidden />
@@ -45,7 +45,7 @@ export default async function MyCalendarListPage() {
         </div>
         <Link
           href="/calendar"
-          className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+          className="inline-flex min-h-touch items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
           <LayoutGrid className="size-3.5" aria-hidden />
           캘린더로 보기
@@ -59,7 +59,7 @@ export default async function MyCalendarListPage() {
           </p>
           <Link
             href="/calendar"
-            className="mt-4 inline-flex items-center gap-1.5 rounded-md border border-primary/30 bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/15"
+            className="mt-4 inline-flex min-h-touch items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/10 px-3 py-1.5 text-sm font-semibold text-primary hover:bg-primary/15"
           >
             <LayoutGrid className="size-3.5" aria-hidden />
             전체 일정 보러가기

@@ -30,7 +30,7 @@ export function EventCard({ event, basePath = "/calendar", maskNames = false }: 
   return (
     <Link
       href={`${basePath}/${event.id}`}
-      className="block rounded-xl border border-border bg-card p-4 transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-sm sm:p-5"
+      className="block rounded-panel border border-border bg-card p-gutter transition-colors hover:border-primary/40 [overflow-wrap:anywhere] sm:p-5"
     >
       <div className="flex items-start gap-3">
         {/* 카테고리 칩 */}
@@ -44,7 +44,7 @@ export function EventCard({ event, basePath = "/calendar", maskNames = false }: 
         >
           {eventDisplayLabel(event)}
         </span>
-        <h3 className="min-w-0 flex-1 truncate text-base font-bold text-foreground sm:text-lg">
+        <h3 className="min-w-0 flex-1 text-base font-semibold leading-6 text-foreground sm:text-lg">
           {maskNames ? publicEventTitle(event) : getEventTitle(event)}
         </h3>
         {event.signup_enabled && event.signup_count > 0 && (
@@ -63,7 +63,7 @@ export function EventCard({ event, basePath = "/calendar", maskNames = false }: 
         {event.location && (
           <div className="flex items-center gap-1.5">
             <MapPin className="size-3.5 shrink-0" aria-hidden />
-            <span className="truncate">{event.location}</span>
+            <span className="min-w-0">{event.location}</span>
           </div>
         )}
       </div>

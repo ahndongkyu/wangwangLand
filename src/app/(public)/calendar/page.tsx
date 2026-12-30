@@ -74,13 +74,13 @@ export default async function CalendarPage({
   const applicationLinks = await getCalendarApplicationLinks(events, "/calendar", yearMonth)
   return (
     <div className="mx-auto w-full max-w-5xl px-gutter py-section md:py-16">
-      <header className="mb-5 flex items-end justify-between gap-3 sm:mb-6 sm:flex-wrap">
+      <header className="mb-4 flex items-center justify-between gap-3 sm:mb-6 sm:flex-wrap">
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-bold text-foreground sm:text-3xl md:text-4xl">
             <CalendarDays className="size-6 text-primary sm:size-7" aria-hidden />
             일정
           </h1>
-          <p className="mt-1.5 text-xs text-muted-foreground sm:mt-2 sm:text-sm">
+          <p className="mt-1 text-sm text-muted-foreground sm:mt-2">
             월별 봉사·행사 일정을 확인하세요.
           </p>
         </div>

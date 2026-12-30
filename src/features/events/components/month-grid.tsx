@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { X } from "lucide-react"
@@ -57,6 +57,17 @@ export function MonthGrid({
   const router = useRouter()
   const days = monthGridDays(yearMonth)
   const [selectedKey, setSelectedKey] = useState<string | null>(initialSelectedDate ?? null)
+  const selectedPanel = useRef<HTMLDivElement>(null)
+  const selectedCell = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const panel = selectedPanel.current
+    if (!panel || !window.matchMedia("(width < 48rem)").matches) return
+    const bottomInset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom) || 0
+    if (panel.getBoundingClientRect().top + 120 > window.innerHeight - bottomInset) {
+      panel.scrollIntoView({ block: "start" })
+    }
+  }, [selectedKey])
 
   const byDate = new Map<string, CalendarEvent[]>()
   for (const ev of events) {
@@ -77,11 +88,12 @@ export function MonthGrid({
     return `${m}월 ${d}일(${dow})`
   }
 
-  function handleCellClick(cellKey: string, hasEvents: boolean) {
+  function handleCellClick(cellKey: string, hasEvents: boolean, cell: HTMLDivElement) {
     // 모바일 도트 뷰: 날짜 탭으로 패널 토글
     if (selectedKey === cellKey) {
       setSelectedKey(null)
     } else {
+      selectedCell.current = cell
       setSelectedKey(hasEvents ? cellKey : null)
       if (!hasEvents && addHrefBase) {
         router.push(`${addHrefBase}?date=${cellKey}`)
@@ -127,19 +139,11 @@ export function MonthGrid({
               aria-label={`${fullDayLabel(cellKey)}, 일정 ${dayEvents.length}건`}
               aria-pressed={isSelected}
               tabIndex={0}
-              onClick={() => {
-                // 통일된 동작: 셀 탭 → 그 날 이벤트 패널 토글
-                // 단, 빈 셀이고 운영진 모드(addHrefBase 있음)면 일정 추가 페이지로
-                if (dayEvents.length === 0 && addHrefBase) {
-                  router.push(`${addHrefBase}?date=${cellKey}`)
-                  return
-                }
-                handleCellClick(cellKey, dayEvents.length > 0)
-              }}
+              onClick={e => handleCellClick(cellKey, dayEvents.length > 0, e.currentTarget)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault()
-                  handleCellClick(cellKey, dayEvents.length > 0)
+                  handleCellClick(cellKey, dayEvents.length > 0, e.currentTarget)
                 }
               }}
               className={cn(
@@ -147,7 +151,7 @@ export function MonthGrid({
                 // 데스크톱: 기존 높이 유지
                 "sm:min-h-[110px] sm:p-1.5",
                 // 모바일: 날짜와 일정 표시가 읽히고 터치하기 쉬운 크기
-                "min-h-[66px] cursor-pointer p-1.5",
+                "min-h-14 cursor-pointer p-1 sm:p-1.5",
                 (i + 1) % 7 === 0 && "border-r-0",
                 i < 7 && "border-t-0",
                 !inMonth && "bg-muted/30",
@@ -191,8 +195,8 @@ export function MonthGrid({
               </div>
 
               {/* 모바일: 컬러 도트 */}
-              <div className="mt-1 flex min-h-2 items-center gap-1 sm:hidden">
-                {dayEvents.slice(0, 3).map((ev) => {
+              <div className="mt-1 flex min-h-2 items-center justify-center gap-1 sm:hidden">
+                {dayEvents.slice(0, 2).map((ev) => {
                   const isCustom = ev.category === "custom"
                   const color = CATEGORY_COLOR[ev.category]
                   const customStyle = isCustom ? customColorStyle(ev.custom_color) : null
@@ -202,19 +206,14 @@ export function MonthGrid({
                       aria-hidden
                       style={customStyle?.dot}
                       className={cn(
-                        "size-2 rounded-full ring-1 ring-background",
+                        "size-1.5 shrink-0 rounded-full ring-1 ring-background",
                         !isCustom && color.dot
                       )}
                     />
                   )
                 })}
-                {dayEvents.length > 3 && (
-                  <span className="text-[10px] font-medium leading-none text-muted-foreground">
-                    +{dayEvents.length - 3}
-                  </span>
-                )}
-                {dayEvents.length > 0 && dayEvents.length <= 3 && (
-                  <span className="ml-auto text-[10px] font-semibold leading-none text-muted-foreground/80">
+                {dayEvents.length > 0 && (
+                  <span className="text-xs font-semibold leading-none text-muted-foreground">
                     {dayEvents.length}
                   </span>
                 )}
@@ -251,21 +250,24 @@ export function MonthGrid({
 
       {/* 선택일 패널 — 모든 화면에서 표시 */}
       {selectedKey && selectedEvents.length > 0 && (
-        <div className="border-t border-border">
-          <div className="flex items-center justify-between bg-secondary/40 px-3 py-2.5 sm:px-4">
-            <span className="text-sm font-semibold text-foreground">
+        <div ref={selectedPanel} className="border-t border-border">
+          <div className="flex items-center justify-between bg-secondary/40 px-gutter py-2">
+            <h3 className="text-base font-semibold text-foreground">
               {fullDayLabel(selectedKey)}
-              <span className="ml-2 text-xs font-normal text-muted-foreground">
+              <span className="ml-2 text-sm font-normal text-muted-foreground">
                 {selectedEvents.length}건
               </span>
-            </span>
+            </h3>
             <button
               type="button"
-              onClick={() => setSelectedKey(null)}
-              className="flex size-11 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary focus-visible:ring-2 focus-visible:ring-primary"
+              onClick={() => {
+                setSelectedKey(null)
+                selectedCell.current?.focus()
+              }}
+              className="flex size-touch items-center justify-center rounded-full text-muted-foreground hover:bg-secondary focus-visible:ring-2 focus-visible:ring-primary"
               aria-label="닫기"
             >
-              <X className="size-3.5" />
+              <X className="size-5" />
             </button>
           </div>
           {volunteerVisits !== undefined && <VisitSummaryPanel
@@ -281,24 +283,24 @@ export function MonthGrid({
               const displayTitle = maskNames ? publicEventTitle(ev) : getEventTitle(ev)
 
               const content = (
-                <div className="flex min-h-[60px] items-start gap-2.5 px-3 py-3 sm:gap-3 sm:px-4">
+                <div className="flex min-h-control items-start gap-2 px-gutter py-3 sm:gap-3">
                   <span
                     style={customStyle?.soft}
                     className={cn(
-                      "mt-0.5 shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold",
+                      "mt-0.5 shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold",
                       !isCustom && color.soft,
                       !isCustom && color.softText
                     )}
                   >
                     {eventDisplayLabel(ev)}
                   </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-foreground">
+                  <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                    <p className="text-base font-medium leading-6 text-foreground">
                       {displayTitle}
                     </p>
-                    <p className="mt-0.5 text-xs text-muted-foreground">
-                      {ev.all_day ? "종일" : ev.starts_at === ev.ends_at ? formatTimeKst(ev.starts_at) : `${formatTimeKst(ev.starts_at)} – ${formatTimeKst(ev.ends_at)}`}
-                      {ev.location && ` · ${ev.location}`}
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      <span className="inline-block tabular-nums">{ev.all_day ? "종일" : ev.starts_at === ev.ends_at ? formatTimeKst(ev.starts_at) : `${formatTimeKst(ev.starts_at)} – ${formatTimeKst(ev.ends_at)}`}</span>
+                      {ev.location && <span className="block">{ev.location}</span>}
                     </p>
                   </div>
                   {!readOnly && (
