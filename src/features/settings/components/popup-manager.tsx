@@ -92,7 +92,7 @@ export function PopupManager({ initialPopups, loadError }: { initialPopups: Home
   }
   return <section aria-label="팝업 관리" className="min-w-0">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <div><h2 ref={listRef} tabIndex={-1} className="scroll-mt-24 text-lg font-semibold">팝업 관리</h2><p className="mt-1 text-sm text-muted-foreground">행사나 봉사 전 확인할 안내를 예약해서 노출할 수 있습니다.</p></div>
+      <div><h2 ref={listRef} tabIndex={-1} className="sr-only scroll-mt-24">팝업 목록</h2><p className="text-sm text-muted-foreground">행사나 봉사 전 확인할 안내를 예약해서 노출할 수 있습니다.</p></div>
       <Button type="button" disabled={busy || !!loadError} onClick={() => select(null)}>새 팝업</Button>
     </div>
     {loadError && <p role="alert" className="mt-4 rounded-lg bg-destructive/10 p-4 text-sm text-destructive">{loadError}</p>}

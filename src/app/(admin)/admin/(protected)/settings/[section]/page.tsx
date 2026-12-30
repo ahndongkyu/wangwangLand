@@ -11,7 +11,7 @@ import { MaintenanceSettings } from "../maintenance-settings"
 
 const titles: Record<string, [string, string]> = {
   photos: ["홈페이지 관리", "사이트 사진"], animals: ["홈페이지 관리", "홈 노출 아이들"],
-  popups: ["홈페이지 관리", "팝업"], delivery: ["운영 설정", "배송 안내"],
+  popups: ["홈페이지 관리", "팝업 관리"], delivery: ["운영 설정", "배송 안내"],
   contact: ["운영 설정", "연락처·SNS"], account: ["운영 설정", "후원 계좌"],
   maintenance: ["시스템 관리", "점검 모드"],
 }
@@ -34,8 +34,8 @@ export default async function SettingsSectionPage({ params }: { params: Promise<
     const config = await getMaintenanceConfig()
     content = <MaintenanceSettings initialEnabled={config.enabled} initialMessage={config.message} initialEta={config.eta} />
   }
-  return <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-6">
-    <header className="mb-6"><p className="mb-2 text-sm text-muted-foreground">{titles[section][0]}</p><h1 className="text-2xl font-bold">{titles[section][1]}</h1></header>
+  return <div className="mx-auto w-full max-w-6xl px-gutter py-section md:px-6">
+    <header className="mb-6"><p className="mb-2 hidden text-sm text-muted-foreground md:block">{titles[section][0]}</p><h1 className="text-page-title font-bold">{titles[section][1]}</h1></header>
     {content}
   </div>
 }

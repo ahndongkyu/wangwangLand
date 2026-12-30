@@ -87,8 +87,8 @@ export function HomepageManager({ initialPhotos, initialAutoFill, animals, maint
       <p className="mb-5 text-sm text-muted-foreground">사진을 올리고 표시 위치를 조정한 뒤 저장해 주세요. JPG·PNG·WebP, 최대 4MB. 기본 사진 복원도 저장 후 반영됩니다.</p>
       <div className="grid gap-6 xl:grid-cols-2">{(["banner","about"] as const).map(key => {
         const photo = photos[key]
-        return <section key={key} className="rounded-2xl border border-border bg-card p-5">
-          <h2 className="mb-4 text-lg font-semibold">{key === "banner" ? "홈 메인 배너" : "센터소개 사진"}</h2>
+        return <section key={key} className="rounded-panel border border-border bg-card p-gutter md:p-5">
+          <h2 className="mb-4 text-section-title font-semibold">{key === "banner" ? "홈 메인 배너" : "센터소개 사진"}</h2>
           <div className="grid grid-cols-[1fr_0.6fr] items-start gap-3">{["PC","모바일"].map((label,i) => <figure key={label}><div className={`relative overflow-hidden rounded-lg bg-muted ${key === "about" ? "aspect-[4/3]" : i === 0 ? "aspect-[1.9/1]" : "aspect-[1.3/1]"}`}><Image src={photo.src} alt={photo.alt} fill sizes="500px" style={{objectPosition:`${photo.x}% ${photo.y}%`}} className="object-cover" /></div><figcaption className="mt-1 text-xs text-muted-foreground">{label} 비율 미리보기</figcaption></figure>)}</div>
           <label className="mt-4 block text-sm">사진 교체<input disabled={busy || !!loadError} type="file" accept="image/jpeg,image/png,image/webp" className="mt-2 block w-full text-sm file:mr-3 file:min-h-11 file:rounded-lg file:border file:border-border file:bg-background file:px-3 file:text-foreground" onChange={async e => {
             const file = e.target.files?.[0]; e.target.value = ""; if (!file) return
@@ -102,11 +102,11 @@ export function HomepageManager({ initialPhotos, initialAutoFill, animals, maint
           <Button disabled={busy} type="button" variant="outline" onClick={()=>setPhotos({...photos,[key]:{...DEFAULT_PHOTOS[key]}})}>기본 사진으로 복원</Button>
         </section>
       })}</div>
-      <div className="sticky bottom-4 z-10 mt-5 rounded-xl border border-border bg-card p-4 shadow-sm">
+      <div className="sticky bottom-[calc(var(--mobile-bottom-inset)+0.5rem)] z-10 mt-5 rounded-panel border border-border bg-card p-gutter shadow-sm md:bottom-4">
         <p role={error ? "alert" : "status"} aria-live="polite" className={`mb-3 text-sm font-medium ${error ? "text-destructive" : "text-foreground"}`}>
           {busy ? "처리 중입니다. 완료될 때까지 기다려 주세요." : error ? error : photosDirty ? "저장 전 변경사항이 있습니다. 아래 버튼을 눌러야 홈페이지에 반영됩니다." : photoSavedAt ? `저장 완료 · ${photoSavedAt} · 홈페이지에 반영되었습니다.` : "현재 저장된 사진 설정입니다."}
         </p>
-        <div className="flex flex-wrap items-center gap-2"><Button disabled={busy || !!loadError || !photosDirty} onClick={()=>run(()=>saveSitePhotos(photos),()=>{setSavedPhotos(photos);setPhotoSavedAt(new Date().toLocaleTimeString("ko-KR",{timeZone:"Asia/Seoul",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}))})}>{busy ? "처리 중…" : !photosDirty && photoSavedAt ? "저장 완료" : "사진 설정 저장"}</Button><Button variant="outline" disabled={busy || !photosDirty} onClick={()=>{setPhotos(savedPhotos);setError("");setMessage("")}}>변경 취소</Button>{!photosDirty && photoSavedAt && <a className="inline-flex min-h-11 items-center px-2 text-sm text-primary underline" href="/" target="_blank" rel="noopener noreferrer">홈페이지 확인</a>}</div>
+        <div className="flex flex-wrap items-center gap-2"><Button className="h-control flex-1" disabled={busy || !!loadError || !photosDirty} onClick={()=>run(()=>saveSitePhotos(photos),()=>{setSavedPhotos(photos);setPhotoSavedAt(new Date().toLocaleTimeString("ko-KR",{timeZone:"Asia/Seoul",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}))})}>{busy ? "처리 중…" : !photosDirty && photoSavedAt ? "저장 완료" : "사진 설정 저장"}</Button><Button variant="outline" className="h-control min-w-touch" disabled={busy || !photosDirty} onClick={()=>{setPhotos(savedPhotos);setError("");setMessage("")}}>변경 취소</Button>{!photosDirty && photoSavedAt && <a className="inline-flex min-h-11 items-center px-2 text-sm text-primary underline" href="/" target="_blank" rel="noopener noreferrer">홈페이지 확인</a>}</div>
       </div>
     </div>
     <fieldset disabled={busy} hidden={tab!=="animals"} className="min-w-0">
