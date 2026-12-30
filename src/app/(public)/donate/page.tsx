@@ -86,7 +86,7 @@ export default async function DonatePage() {
         </div>
       </section> : <p className="mb-6 text-sm">계좌 정보를 불러오지 못했습니다. 잠시 후 다시 확인해 주세요.</p>}
 
-      <div className="mb-6"><DeliveryCard data={operating.delivery.data} /></div>
+      <div id="delivery" className="mb-6 scroll-mt-topbar"><DeliveryCard data={operating.delivery.data} /></div>
 
       {/* 후원 등록 안내 */}
       <section className="mb-6 rounded-panel border border-primary/40 bg-card p-gutter text-center md:p-6">

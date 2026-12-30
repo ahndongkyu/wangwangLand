@@ -34,11 +34,11 @@ export function HomePostRow({ href, title, category, thumbnails = false, thumbna
     {thumbnails && <span className="relative row-span-2 block size-12 overflow-hidden rounded-md sm:row-span-1" aria-hidden="true">
       {thumbnail && <Image src={thumbnail} alt="" fill sizes="48px" className="object-cover" />}
     </span>}
-    <span className="flex min-w-0 items-center gap-1.5">
+    <span className="flex min-w-0 items-start gap-1.5 sm:items-center">
       {category && <span className="shrink-0 text-xs text-primary">{category}</span>}
       {pinned && <Pin className="size-3 shrink-0 text-primary" aria-label="상단 고정" />}
       <NewPostBadge date={date} />
-      <span className="truncate text-sm font-medium text-foreground group-hover:text-primary">{title}</span>
+      <span className="min-w-0 text-sm font-medium leading-5 text-foreground [overflow-wrap:anywhere] group-hover:text-primary md:truncate">{title}</span>
       {commentCount > 0 && <span className="shrink-0 text-xs text-primary">({commentCount})</span>}
       {attachmentCount > 0 && <Paperclip className="size-3 shrink-0 text-muted-foreground" aria-label={`첨부파일 ${attachmentCount}개`} />}
     </span>

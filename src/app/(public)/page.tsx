@@ -62,12 +62,8 @@ export default async function HomePage({
 
   return (
     <div className="flex min-w-0 flex-col text-foreground">
-      <div className="mb-6">
-        <p className="mb-1 text-xs font-medium text-muted-foreground">아이들과 함께하는 왕왕랜드</p>
-        <h1 className="text-3xl font-bold tracking-tight">왕왕랜드의 오늘</h1>
-      </div>
       <section className="grid gap-4 md:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
-        <div className="relative isolate min-h-[260px] overflow-hidden rounded-panel bg-muted sm:min-h-[320px] md:rounded-2xl">
+        <div className="relative isolate aspect-[2/1] overflow-hidden rounded-panel bg-muted md:aspect-auto md:min-h-[320px] md:rounded-2xl">
               <Image
                 src={homepage.photos.banner.src}
                 alt={homepage.photos.banner.alt}
@@ -77,28 +73,28 @@ export default async function HomePage({
                 style={{ objectPosition: `${homepage.photos.banner.x}% ${homepage.photos.banner.y}%` }}
                 priority
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 px-gutter py-gutter text-white md:px-6 md:py-7">
+              <div className="absolute inset-0 hidden bg-gradient-to-t from-black/65 via-transparent to-transparent md:block" />
+              <div className="absolute inset-x-0 bottom-0 hidden px-6 py-7 text-white md:block">
                 <p className="mb-1 text-sm">우리의 일상</p>
                 <h2 className="text-2xl font-bold">함께 돌보고, 일상을 나눠요</h2>
               </div>
         </div>
-        <div className="flex flex-col justify-center rounded-panel bg-secondary p-gutter md:rounded-2xl md:p-7">
-          <p className="text-xs text-muted-foreground">함께하는 방법</p>
-          <h2 className="mt-3 text-2xl font-bold leading-snug">아이들과 함께할<br className="hidden md:block" /> 시간을 내어주세요</h2>
-          <p className="mt-3 text-base leading-relaxed text-muted-foreground md:text-sm">처음 방문하시는 분도 함께할 수 있어요.<br />가능한 날짜와 시간을 확인해 주세요.</p>
-          <div className="mt-6 grid grid-cols-2 gap-2">
-            <Link href="/volunteer" className="inline-flex min-h-control items-center justify-center rounded-lg bg-primary px-3 text-sm md:min-h-11 font-semibold text-primary-foreground transition-colors hover:bg-brand-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">봉사 신청하기</Link>
-            <Link href="#volunteer-calendar" className="inline-flex min-h-control items-center justify-center rounded-lg border border-border bg-card px-3 text-sm md:min-h-11 font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">봉사 일정 확인</Link>
+        <div className="flex flex-col justify-center md:rounded-2xl md:bg-secondary md:p-7">
+          <p className="hidden text-xs text-muted-foreground md:block">함께하는 방법</p>
+          <h1 className="text-3xl font-bold tracking-tight md:mt-3">왕왕랜드의 오늘</h1>
+          <p className="mt-1 text-base leading-relaxed text-muted-foreground md:mt-3 md:text-sm">처음 방문하시는 분도 함께할 수 있어요.</p>
+          <div className="mt-4 flex items-center gap-3 md:grid md:grid-cols-2 md:gap-2">
+            <Link href="/volunteer" className="inline-flex min-h-control flex-1 items-center justify-center rounded-panel bg-primary px-3 text-base font-semibold text-primary-foreground transition-colors hover:bg-brand-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:min-h-touch md:text-sm">봉사 신청하기</Link>
+            <Link href="#volunteer-calendar" className="hidden min-h-touch items-center justify-center rounded-lg border border-border bg-card px-3 text-sm font-medium text-foreground hover:bg-muted md:inline-flex">봉사 일정 확인</Link>
+            <Link href="/about" className="inline-flex min-h-touch items-center px-2 text-sm font-medium text-muted-foreground hover:text-primary md:col-span-2 md:w-fit md:px-0">첫 방문 안내</Link>
           </div>
-          <Link href="/about" className="mt-2 inline-flex min-h-11 w-fit items-center text-xs text-muted-foreground hover:text-primary">첫 방문 안내</Link>
         </div>
       </section>
 
             <HomeSupport />
 
             <section className="order-2 mt-section md:mt-10" aria-labelledby="recent-community-heading">
-              <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2 md:mb-4">
                 <div>
                   <h2
                     id="recent-community-heading"
@@ -106,21 +102,21 @@ export default async function HomePage({
                   >
                     왕왕랜드 이야기
                   </h2>
-                  <p className="mt-1 text-sm text-muted-foreground">
+                  <p className="mt-1 hidden text-sm text-muted-foreground md:block">
                     아이들 소식과 함께한 경험을 나눠요.
                   </p>
                 </div>
-                <Link
-                  href="/daily/new"
-                  className="inline-flex min-h-touch items-center gap-2 rounded-xl md:min-h-10 bg-primary/10 px-3.5 text-sm font-semibold text-primary transition-colors hover:bg-primary/15"
-                >
-                  <PenLine className="size-4" aria-hidden />
-                  글쓰기
-                </Link>
+                <div className="flex items-center gap-3 text-sm font-medium text-primary">
+                  <Link href="/daily/new" className="inline-flex min-h-touch items-center gap-1 hover:underline">
+                    <PenLine className="size-4" aria-hidden />
+                    글쓰기
+                  </Link>
+                  <Link href="/daily" className="inline-flex min-h-touch items-center hover:underline">전체 보기</Link>
+                </div>
               </div>
               <div className="grid gap-6">
                 <article>
-                  <div className="mb-3 flex items-center justify-between gap-3"><h3 className="text-sm text-muted-foreground">일상 · 자유 · 후기 · 후원</h3><Link href="/daily" className="inline-flex min-h-11 items-center text-xs text-primary hover:underline">전체 보기 →</Link></div>
+                  <h3 className="mb-3 hidden text-sm text-muted-foreground md:block">일상 · 자유 · 후기 · 후원</h3>
                   <div className="grid gap-4 md:grid-cols-3">{dailyResult.posts.map(post => <HomeStoryCard key={`${post.source}-${post.id}`} href={post.href} title={post.title} category={post.category} thumbnail={post.images[0]} author={post.author} date={post.date} viewCount={post.viewCount} commentCount={post.source === "thanks" ? 0 : (post.source === "daily" ? dailyCommentCounts : storyCommentCounts)[post.id] ?? 0} />)}</div>
                   {dailyResult.posts.length === 0 && <p className="p-8 text-center text-sm text-muted-foreground">나누고 싶은 이야기가 있다면 편하게 남겨주세요.</p>}
                 </article>
@@ -266,23 +262,19 @@ function RecentBoard({
     <article
       className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card"
     >
-      <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
+      <div className="flex items-center justify-between gap-3 border-b border-border px-gutter py-1 md:px-5">
         <h3 className="flex min-h-11 items-center font-semibold text-foreground">
           {title}
         </h3>
+        <Link href={href} className="inline-flex min-h-touch items-center text-sm font-medium text-primary hover:underline">
+          전체 보기
+        </Link>
       </div>
       {posts.length > 0 && <HomePostHeader />}
       <div className="flex-1 divide-y divide-border">
         {posts.slice(0, RECENT_POST_COUNT).map(post => <HomePostRow key={post.id} {...post} category={undefined} />)}
         {posts.length === 0 && <p className="p-8 text-center text-sm text-muted-foreground">{emptyMessage}</p>}
       </div>
-      <Link
-        href={href}
-        className="group flex min-h-11 items-center justify-end gap-1 border-t border-border px-4 text-xs font-semibold text-primary transition-colors duration-150 hover:bg-primary/10 focus-visible:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/50 active:bg-primary/15 motion-reduce:transition-none"
-      >
-        전체 보기
-        <ChevronRight className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transform-none motion-reduce:transition-none" aria-hidden />
-      </Link>
     </article>
   )
 }
