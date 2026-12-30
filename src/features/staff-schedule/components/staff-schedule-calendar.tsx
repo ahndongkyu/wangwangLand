@@ -64,6 +64,7 @@ export function StaffScheduleCalendar({ monthStart, items, staff, currentUserId 
   const router = useRouter()
   const [isNavigating, startNavigation] = useTransition()
   const { weeks, year, month } = useMemo(() => buildMonthGrid(monthStart), [monthStart])
+  const today = new Date().toISOString().slice(0, 10)
   const [selectedDate, setSelectedDate] = useState<string | null>(null)
 
   // 날짜별 항목 묶기
@@ -90,7 +91,7 @@ export function StaffScheduleCalendar({ monthStart, items, staff, currentUserId 
     <>
       {/* 월 네비 */}
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-lg font-semibold">
+        <h2 className="text-section-title font-semibold">
           {year}년 {month}월
         </h2>
         <div className="flex items-center gap-1" aria-busy={isNavigating}>
@@ -108,7 +109,7 @@ export function StaffScheduleCalendar({ monthStart, items, staff, currentUserId 
       <span role="status" className="sr-only">{isNavigating ? "일정을 불러오는 중입니다." : ""}</span>
 
       {/* 캘린더 그리드 */}
-      <div className="overflow-hidden rounded-lg border border-border bg-card">
+      <div className="overflow-hidden rounded-panel border border-border bg-card">
         <div className="grid grid-cols-7 border-b border-border bg-secondary/30">
           {WEEKDAY_LABELS.map((label, i) => (
             <div
@@ -126,20 +127,22 @@ export function StaffScheduleCalendar({ monthStart, items, staff, currentUserId 
         <div className="grid grid-cols-7">
           {weeks.flat().map((day, idx) => {
             if (!day) {
-              return <div key={idx} className="min-h-[110px] border-b border-r border-border bg-secondary/10" />
+              return <div key={idx} className="min-h-16 border-b border-r border-border bg-secondary/10 md:min-h-[110px]" />
             }
             const dayNum = Number(day.split("-")[2])
             const dow = idx % 7
             const dayItems = byDate[day] ?? []
-            const today = new Date().toISOString().slice(0, 10)
             const isToday = day === today
+            const isMine = dayItems.some(item => item.user_id === currentUserId)
             return (
               <button
                 key={day}
                 type="button"
+                aria-label={`${day} 출근 ${dayItems.length}명${isMine ? ", 내 출근일" : ""}`}
+                aria-haspopup="dialog"
                 onClick={() => setSelectedDate(day)}
                 className={cn(
-                  "flex min-h-[110px] flex-col items-start border-b border-r border-border bg-card p-1.5 text-left transition-colors hover:bg-secondary/30",
+                  "flex min-h-16 min-w-0 flex-col items-center border-b border-r border-border bg-card p-1 text-left transition-colors hover:bg-secondary/30 md:min-h-[110px] md:items-start md:p-1.5",
                   isToday && "bg-primary/5"
                 )}
               >
@@ -151,7 +154,12 @@ export function StaffScheduleCalendar({ monthStart, items, staff, currentUserId 
                 >
                   {dayNum}
                 </div>
-                <ul className="w-full space-y-0.5">
+                {dayItems.length > 0 && (
+                  <span className={cn("rounded px-0.5 py-1 text-xs font-semibold tabular-nums md:hidden", isMine ? "bg-primary/15 text-primary" : "bg-secondary text-foreground")}>
+                    {dayItems.length}명
+                  </span>
+                )}
+                <ul className="hidden w-full space-y-0.5 md:block">
                   {dayItems.slice(0, 3).map((it) => (
                     <li
                       key={it.id}
@@ -332,20 +340,24 @@ function ScheduleEditModal({ date, items, staff, currentUserId, onClose }: Modal
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-xl my-auto"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="staff-schedule-title"
+        className="my-auto w-full max-w-md rounded-panel border border-border bg-card p-gutter shadow-xl md:p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-4 flex items-start justify-between gap-2">
           <div>
-            <h3 className="text-lg font-bold text-foreground">
+            <h3 id="staff-schedule-title" className="text-section-title font-bold text-foreground">
               {date} ({weekday})
             </h3>
-            <p className="mt-0.5 text-xs text-muted-foreground">출근 일정 관리</p>
+            <p className="mt-0.5 text-sm text-muted-foreground">출근 일정 관리</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md p-1 text-muted-foreground hover:bg-secondary"
+            aria-label="닫기"
+            className="flex size-touch items-center justify-center rounded-md text-muted-foreground hover:bg-secondary"
           >
             <X className="size-4" />
           </button>
@@ -354,29 +366,31 @@ function ScheduleEditModal({ date, items, staff, currentUserId, onClose }: Modal
         {/* 이미 등록된 운영진 — 수정/삭제 가능 (수정 모드 진입 시 숨김) */}
         {items.length > 0 && !editingItem && (
           <div className="mb-4 rounded-lg border border-border bg-secondary/30 p-3">
-            <p className="mb-2 text-xs font-semibold text-foreground">이미 등록된 출근 ({items.length}명)</p>
+            <p className="mb-2 text-sm font-semibold text-foreground">이미 등록된 출근 ({items.length}명)</p>
             <ul className="space-y-1.5">
               {items.map((it) => {
                 const isPermanent = isPermanentStaffId(it.user_id)
                 return (
-                  <li key={it.id} className="flex items-center justify-between gap-2 text-xs">
-                    <div className="min-w-0 flex-1">
-                      <span className="font-medium text-foreground">{it.user?.nickname}</span>
-                      {isPermanent && (
-                        <span className="ml-1.5 rounded-full bg-primary/10 px-1.5 py-px text-[9px] font-semibold text-primary">상시</span>
-                      )}
-                      <span className="ml-2 text-muted-foreground">
+                  <li key={it.id} className="flex items-center justify-between gap-2 text-sm">
+                    <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                      <div className="flex min-w-0 items-center gap-1.5">
+                        <span title={it.user?.nickname} className="truncate font-medium text-foreground">{it.user?.nickname}</span>
+                        {isPermanent && (
+                          <span className="shrink-0 rounded-full bg-primary/10 px-1.5 py-px text-xs font-semibold text-primary">상시</span>
+                        )}
+                      </div>
+                      <span className="block tabular-nums text-muted-foreground">
                         {it.start_time && it.end_time
                           ? `${formatTime(it.start_time)} ~ ${formatTime(it.end_time)}`
                           : "종일"}
                       </span>
                       {it.registered_by_id && it.registered_by_id !== it.user_id && (
-                        <span className="ml-1 text-[10px] text-muted-foreground">
+                        <span title={it.registered_by?.nickname} className="block truncate text-xs text-muted-foreground">
                           ({it.registered_by?.nickname} 등록)
                         </span>
                       )}
                       {it.note && (
-                        <p className="mt-0.5 truncate text-muted-foreground">&quot;{it.note}&quot;</p>
+                        <p className="mt-0.5 text-muted-foreground">&quot;{it.note}&quot;</p>
                       )}
                     </div>
                     {!isPermanent && (
@@ -385,7 +399,7 @@ function ScheduleEditModal({ date, items, staff, currentUserId, onClose }: Modal
                           type="button"
                           onClick={() => enterEditMode(it)}
                           disabled={pending}
-                          className="rounded-md p-1 text-muted-foreground hover:bg-secondary hover:text-foreground disabled:opacity-50"
+                          className="flex size-touch items-center justify-center rounded-md text-muted-foreground hover:bg-secondary hover:text-foreground disabled:opacity-50"
                           aria-label="수정"
                         >
                           <Pencil className="size-3.5" />
@@ -394,7 +408,7 @@ function ScheduleEditModal({ date, items, staff, currentUserId, onClose }: Modal
                           type="button"
                           onClick={() => handleDeleteEntry(it.id)}
                           disabled={pending}
-                          className="rounded-md p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
+                          className="flex size-touch items-center justify-center rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
                           aria-label="삭제"
                         >
                           <Trash2 className="size-3.5" />
@@ -418,7 +432,7 @@ function ScheduleEditModal({ date, items, staff, currentUserId, onClose }: Modal
               <button
                 type="button"
                 onClick={exitEditMode}
-                className="text-xs text-muted-foreground hover:text-foreground"
+                className="min-h-touch text-sm text-muted-foreground hover:text-foreground"
               >
                 취소
               </button>
@@ -426,7 +440,7 @@ function ScheduleEditModal({ date, items, staff, currentUserId, onClose }: Modal
 
             <div className="space-y-1.5">
               <Label>시간</Label>
-              <label className="flex items-center gap-2 text-sm">
+              <label className="flex min-h-touch items-center gap-2 text-sm">
                 <input
                   type="checkbox"
                   checked={allDay}
@@ -441,14 +455,14 @@ function ScheduleEditModal({ date, items, staff, currentUserId, onClose }: Modal
                     type="time"
                     value={startTime}
                     onChange={(e) => setStartTime(e.target.value)}
-                    className="flex-1"
+                    className="min-h-control min-w-0 flex-1"
                   />
                   <span className="text-muted-foreground">~</span>
                   <Input
                     type="time"
                     value={endTime}
                     onChange={(e) => setEndTime(e.target.value)}
-                    className="flex-1"
+                    className="min-h-control min-w-0 flex-1"
                   />
                 </div>
               )}
@@ -487,7 +501,7 @@ function ScheduleEditModal({ date, items, staff, currentUserId, onClose }: Modal
                       type="button"
                       onClick={() => toggleSelect(s.id)}
                       className={cn(
-                        "flex items-center gap-2 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors",
+                        "flex min-h-touch min-w-0 items-center gap-2 rounded-md border px-2.5 py-1.5 text-sm font-medium transition-colors",
                         checked
                           ? "border-primary bg-primary/10 text-primary"
                           : "border-border bg-card text-foreground hover:border-primary/40"
@@ -501,7 +515,7 @@ function ScheduleEditModal({ date, items, staff, currentUserId, onClose }: Modal
                       >
                         {checked && <span className="text-[8px] leading-none">✓</span>}
                       </span>
-                      <span className="truncate">
+                      <span title={s.nickname} className="min-w-0 truncate">
                         {s.nickname}
                         {s.id === currentUserId ? " (나)" : ""}
                       </span>
@@ -516,7 +530,7 @@ function ScheduleEditModal({ date, items, staff, currentUserId, onClose }: Modal
 
             <div className="space-y-1.5">
               <Label>시간 (선택한 운영진 모두에게 적용)</Label>
-              <label className="flex items-center gap-2 text-sm">
+              <label className="flex min-h-touch items-center gap-2 text-sm">
                 <input
                   type="checkbox"
                   checked={allDay}
@@ -531,14 +545,14 @@ function ScheduleEditModal({ date, items, staff, currentUserId, onClose }: Modal
                     type="time"
                     value={startTime}
                     onChange={(e) => setStartTime(e.target.value)}
-                    className="flex-1"
+                    className="min-h-control min-w-0 flex-1"
                   />
                   <span className="text-muted-foreground">~</span>
                   <Input
                     type="time"
                     value={endTime}
                     onChange={(e) => setEndTime(e.target.value)}
-                    className="flex-1"
+                    className="min-h-control min-w-0 flex-1"
                   />
                 </div>
               )}
@@ -561,16 +575,16 @@ function ScheduleEditModal({ date, items, staff, currentUserId, onClose }: Modal
         <div className="mt-5 flex items-center justify-end gap-2">
           {editingItem ? (
             <>
-              <Button type="button" variant="outline" onClick={exitEditMode} disabled={pending}>
+              <Button type="button" variant="outline" className="min-h-touch" onClick={exitEditMode} disabled={pending}>
                 취소
               </Button>
-              <Button type="button" onClick={handleEditSave} disabled={pending}>
+              <Button type="button" className="h-control" onClick={handleEditSave} disabled={pending}>
                 {pending ? "처리 중..." : "저장"}
               </Button>
             </>
           ) : (
             <>
-              <Button type="button" variant="outline" onClick={onClose} disabled={pending}>
+              <Button type="button" variant="outline" className="min-h-touch" onClick={onClose} disabled={pending}>
                 {availableStaff.length === 0 ? "닫기" : "취소"}
               </Button>
               {availableStaff.length > 0 && (

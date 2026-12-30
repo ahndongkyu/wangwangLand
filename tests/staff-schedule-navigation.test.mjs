@@ -40,7 +40,9 @@ function harness(monthStart = "2026-10-01", pending = false) {
     return [node, ...nodes(node.props?.children)]
   }
   const all = nodes(tree)
-  const buttons = all.filter(node => node.type === "button" && (node.props["aria-label"] || node.props.children === "오늘"))
+  const buttons = all.filter(node => node.type === "button" && (
+    ["이전 달", "다음 달"].includes(node.props["aria-label"]) || node.props.children === "오늘"
+  ))
   return { pushes, selections, buttons, all }
 }
 
@@ -82,4 +84,8 @@ test("new month props render the requested heading and number of dates", () => {
   const view = harness("2028-02-01")
   assert.equal(view.all.find(node => node.type === "h2").props.children.join(""), "2028년 2월")
   assert.equal(view.all.filter(node => node.type === "button").length, 29 + 3)
+  const day = view.all.find(node => node.props?.["aria-label"] === "2028-02-29 출근 0명")
+  assert.equal(day.props["aria-haspopup"], "dialog")
+  day.props.onClick()
+  assert.deepEqual(view.selections, ["2028-02-29"])
 })
