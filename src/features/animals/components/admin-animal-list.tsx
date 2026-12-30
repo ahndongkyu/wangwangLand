@@ -21,10 +21,10 @@ export function AdminAnimalList({ kind, animals, total, filters, canDelete }: {
   const hasFilters = Boolean(filters.q || filters.status !== "전체" || filters.size !== "전체" || filters.gender !== "전체" || filters.neutered !== "전체")
   const detailCount = [filters.size, filters.gender, filters.neutered].filter(v => v !== "전체").length
   const options = (values: readonly string[]) => ["전체", ...values].map(value => ({ value, label: value }))
-  return <div className="mx-auto w-full max-w-6xl px-4 py-7 md:px-6 md:py-9">
+  return <div className="mx-auto w-full max-w-6xl px-gutter py-section md:px-6 md:py-9">
     <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
-      <div><p className="mb-2 text-xs text-muted-foreground">아이들 관리</p><h1 className="text-2xl font-bold tracking-tight">아이들 목록</h1><p className="mt-2 text-sm text-muted-foreground">아이의 정보와 보호 상태를 관리합니다.</p></div>
-      <Link href={`${base}/new`} className={cn(buttonVariants(), "min-h-11")}>새 아이 등록</Link>
+      <div><p className="mb-2 hidden text-xs text-muted-foreground md:block">아이들 관리</p><h1 className="text-2xl font-bold tracking-tight">아이들 목록</h1><p className="mt-2 hidden text-sm text-muted-foreground md:block">아이의 정보와 보호 상태를 관리합니다.</p></div>
+      <Link href={`${base}/new`} className={cn(buttonVariants(), "min-h-control rounded-panel px-4")}>새 아이 등록</Link>
     </header>
     <nav aria-label="아이 종류" className="mb-6 flex gap-7 border-b border-border">
       {(["dogs", "cats"] as const).map(value => <Link key={value} href={`/admin/${value}`} aria-current={kind === value ? "page" : undefined} className={cn("inline-flex min-h-11 items-center border-b-2 px-1 pb-3 text-sm transition-colors hover:text-foreground", kind === value ? "border-primary font-semibold text-foreground" : "border-transparent text-muted-foreground")}>{value === "dogs" ? "강아지" : "고양이"}</Link>)}
@@ -53,17 +53,17 @@ export function AdminAnimalList({ kind, animals, total, filters, canDelete }: {
         {animals.map(animal => {
           const image = animal.images[animal.thumbnail_index] ?? animal.images[0]
           const edit = `${base}/${animal.id}/edit`
-          return <li key={animal.id} className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 p-4 transition-colors hover:bg-primary/[0.035] motion-reduce:transition-none xl:grid-cols-[minmax(0,1.6fr)_120px_minmax(80px,0.7fr)_220px] xl:gap-4 xl:px-5 xl:py-5">
-            <Link href={edit} className="row-span-2 flex min-w-0 items-center gap-3 rounded-lg hover:text-primary focus-visible:outline-2 focus-visible:outline-ring xl:row-span-1">
+          return <li key={animal.id} className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-3 gap-y-3 p-gutter transition-colors hover:bg-primary/[0.035] motion-reduce:transition-none xl:grid-cols-[minmax(0,1.6fr)_120px_minmax(80px,0.7fr)_220px] xl:gap-4 xl:px-5 xl:py-5">
+            <Link href={edit} className="col-span-2 flex min-w-0 items-center gap-3 rounded-lg hover:text-primary focus-visible:outline-2 focus-visible:outline-ring xl:col-span-1">
               <div className="relative flex size-16 shrink-0 flex-col items-center justify-center overflow-hidden rounded-lg border border-border bg-muted text-muted-foreground sm:size-[72px]">
                 {image ? <Image src={image} alt={animal.name} fill sizes="72px" className="object-cover" /> : <><ImageIcon className="size-5" aria-hidden /><span className="mt-1 text-[10px]">사진 없음</span></>}
               </div>
-              <div className="min-w-0"><h2 className="break-words text-sm font-semibold [overflow-wrap:anywhere] sm:text-base">{animal.name}</h2><p className="mt-1 break-words text-xs text-muted-foreground">{animal.breed || "품종 미상"}</p><p className="mt-0.5 text-xs text-muted-foreground">{animal.gender}{"size" in animal && animal.size ? ` · ${animal.size}` : ""}{animal.neutered === true ? " · 중성화 완료" : ""}</p>{"is_pinned" in animal && animal.is_pinned && <p className="mt-1 text-[11px] text-primary">홈 고정 설정</p>}</div>
+              <div className="min-w-0"><h2 className="line-clamp-2 text-base font-semibold [overflow-wrap:anywhere]">{animal.name}</h2><p className="mt-1 break-words text-sm text-muted-foreground">{animal.breed || "품종 미상"}</p><p className="mt-0.5 text-sm text-muted-foreground">{animal.gender}{"size" in animal && animal.size ? ` · ${animal.size}` : ""}{animal.neutered === true ? " · 중성화 완료" : ""}</p>{"is_pinned" in animal && animal.is_pinned && <p className="mt-1 text-[11px] text-primary">홈 고정 설정</p>}</div>
             </Link>
             <div className="xl:flex xl:justify-center"><AnimalStatusSelect kind={kind} id={animal.id} name={animal.name} status={animal.status} /></div>
-            <p className="max-w-32 break-words text-right text-xs text-muted-foreground xl:max-w-none xl:text-center"><span className="sr-only">보호 위치: </span>{animal.kennel_location || "위치 미입력"}</p>
-            <div className="col-span-2 flex flex-wrap items-center gap-1.5 border-t border-border/70 pt-3 xl:col-span-1 xl:justify-center xl:border-0 xl:pt-0">
-              <Link href={edit} className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border px-3 text-xs font-medium transition-colors hover:bg-muted">정보 수정</Link>
+            <p className="min-w-0 text-right text-sm text-muted-foreground [overflow-wrap:anywhere] xl:max-w-none xl:text-center"><span className="sr-only">보호 위치: </span>{animal.kennel_location || "위치 미입력"}</p>
+            <div className="col-span-2 flex flex-wrap items-center gap-2 border-t border-border/70 pt-3 xl:col-span-1 xl:justify-center xl:border-0 xl:pt-0">
+              <Link href={edit} className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border px-3 text-sm font-medium transition-colors hover:bg-muted">정보 수정</Link>
               {image ? <QuickAnimalPhoto kind={kind} id={animal.id} name={animal.name} images={animal.images} index={animal.thumbnail_index} compact /> : <Link href={edit} className="inline-flex min-h-11 items-center px-3 text-xs text-muted-foreground hover:text-foreground">사진 등록</Link>}
               {canDelete && <AnimalRowMenu kind={kind} id={animal.id} name={animal.name} />}
             </div>

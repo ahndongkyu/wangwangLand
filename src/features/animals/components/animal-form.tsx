@@ -39,7 +39,7 @@ export function AnimalForm({ kind, animal, onSave }: {
         <Section title="사진" hint="최대 5장">
           <AnimalImageUploader folder={kind} initialImages={animal?.images ?? []} initialThumbnailIndex={animal?.thumbnail_index ?? 0} onBusyChange={setPhotoBusy} disabled={pending} />
         </Section>
-        <p className="mt-4 px-1 text-xs leading-6 text-muted-foreground">홈 화면에 노출할 아이와 순서는 <Link href="/admin/settings" className="text-primary underline underline-offset-4">홈페이지 관리</Link>에서 설정합니다.</p>
+        <Link href="/admin/settings/animals" className="mt-2 inline-flex min-h-touch items-center text-sm text-primary underline underline-offset-4">홈 노출 아이와 순서 설정</Link>
       </div>
       <div className="min-w-0 space-y-5">
         <Section title="기본 정보" hint="* 필수 입력">
@@ -48,8 +48,8 @@ export function AnimalForm({ kind, animal, onSave }: {
             <Field label="품종" id="breed"><Input id="breed" name="breed" defaultValue={animal?.breed ?? ""} placeholder="예: 믹스" /></Field>
             <Field label="성별" id="gender"><select id="gender" name="gender" defaultValue={animal?.gender ?? "미상"} className={selectClass}>{ANIMAL_GENDERS.map(value => <option key={value}>{value}</option>)}</select></Field>
             {kind === "dogs" && <Field label="크기" id="size"><select id="size" name="size" defaultValue={animal && "size" in animal ? animal.size ?? "" : ""} className={selectClass}><option value="">선택</option>{ANIMAL_SIZES.map(value => <option key={value}>{value}</option>)}</select></Field>}
-            <Field label="생년월일" id="birth_date"><Input id="birth_date" name="birth_date" type="date" value={birthDate} onChange={e => setBirthDate(e.target.value)} /><p className="mt-2 text-xs leading-5 text-muted-foreground">{age ? `오늘 기준 ${age} · 나이는 자동 계산됩니다.` : "정확히 알 때만 입력해 주세요."}</p></Field>
-            <Field label="추정 나이 (개월)" id="age_months"><Input id="age_months" name="age_months" type="number" min={0} defaultValue={animal?.age_months ?? ""} disabled={!!birthDate} placeholder="예: 24" /><p className="mt-2 text-xs leading-5 text-muted-foreground">{birthDate ? "생년월일로 계산한 나이를 사용합니다." : "생년월일을 모를 때 입력해 주세요."}</p></Field>
+            <Field label="생년월일" id="birth_date"><Input id="birth_date" name="birth_date" type="date" value={birthDate} onChange={e => setBirthDate(e.target.value)} /><p className="mt-2 text-sm leading-5 text-muted-foreground">{age ? `오늘 기준 ${age} · 나이는 자동 계산됩니다.` : "정확히 알 때만 입력해 주세요."}</p></Field>
+            <Field label="추정 나이 (개월)" id="age_months"><Input id="age_months" name="age_months" type="number" min={0} defaultValue={animal?.age_months ?? ""} disabled={!!birthDate} placeholder="예: 24" /><p className="mt-2 text-sm leading-5 text-muted-foreground">{birthDate ? "생년월일로 계산한 나이를 사용합니다." : "생년월일을 모를 때 입력해 주세요."}</p></Field>
             <Field label="몸무게 (kg)" id="weight_kg"><Input id="weight_kg" name="weight_kg" type="number" min={0} step={0.1} defaultValue={animal?.weight_kg ?? ""} placeholder="예: 4.5" /></Field>
           </div>
         </Section>
@@ -58,7 +58,7 @@ export function AnimalForm({ kind, animal, onSave }: {
             <Field label="보호 상태" id="status"><select id="status" name="status" defaultValue={animal?.status ?? "보호중"} className={selectClass}>{ANIMAL_STATUSES.map(value => <option key={value}>{value}</option>)}</select></Field>
             <Field label="중성화" id="neutered"><select id="neutered" name="neutered" defaultValue={neutered} className={selectClass}><option value="">미상</option><option value="true">완료</option><option value="false">미완료</option></select></Field>
             <Field label="보호 시작일" id="rescue_date"><Input id="rescue_date" name="rescue_date" type="date" defaultValue={animal?.rescue_date ?? ""} /></Field>
-            <Field label="보호 위치" id="kennel_location"><Input id="kennel_location" name="kennel_location" defaultValue={animal?.kennel_location ?? ""} placeholder="예: A동 2번" /><p className="mt-2 text-xs text-muted-foreground">관리자에게만 표시됩니다.</p></Field>
+            <Field label="보호 위치" id="kennel_location"><Input id="kennel_location" name="kennel_location" defaultValue={animal?.kennel_location ?? ""} placeholder="예: A동 2번" /><p className="mt-2 text-sm text-muted-foreground">관리자에게만 표시됩니다.</p></Field>
             <div className="sm:col-span-2"><Field label="건강 정보" id="health_info"><Textarea id="health_info" name="health_info" rows={3} defaultValue={animal?.health_info ?? ""} placeholder="접종 여부, 치료 이력 등 알아두어야 할 내용을 적어주세요." /></Field></div>
           </div>
         </Section>
@@ -70,11 +70,11 @@ export function AnimalForm({ kind, animal, onSave }: {
         </Section>
       </div>
     </fieldset>
-    <div className="sticky bottom-[calc(6.5rem+env(safe-area-inset-bottom))] z-20 rounded-xl border border-border bg-card p-4 shadow-sm md:bottom-4">
+    <div className="sticky bottom-[calc(6.5rem+env(safe-area-inset-bottom))] z-20 rounded-panel border border-border bg-card p-gutter shadow-sm md:bottom-4">
       {error && <p role="alert" className="mb-3 break-words text-sm text-destructive">{error}</p>}
       <div className="flex flex-wrap items-center justify-between gap-3"><p role="status" className="text-xs text-muted-foreground">{photoBusy ? "사진 작업이 끝나면 저장할 수 있습니다." : "저장 후 목록으로 돌아갑니다."}</p><div className="flex w-full gap-2 sm:w-auto">
         <Link href={listHref} aria-disabled={pending || photoBusy} onClick={event => { if (pending || photoBusy) event.preventDefault() }} className="inline-flex min-h-11 flex-1 items-center justify-center rounded-lg border border-border px-5 text-sm hover:bg-muted aria-disabled:opacity-50 sm:flex-none">취소</Link>
-        <Button type="submit" disabled={pending || photoBusy} className="min-h-11 flex-1 sm:flex-none">{pending ? "저장 중…" : animal ? "변경사항 저장" : "아이 등록"}</Button>
+        <Button type="submit" disabled={pending || photoBusy} className="min-h-control flex-1 sm:flex-none">{pending ? "저장 중…" : animal ? "변경사항 저장" : "아이 등록"}</Button>
       </div></div>
     </div>
   </form>

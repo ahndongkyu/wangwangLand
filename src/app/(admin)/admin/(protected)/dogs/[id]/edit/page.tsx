@@ -16,8 +16,8 @@ export default async function AdminDogEditPage({
   if (!dog) notFound()
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8 md:px-6">
-      <nav className="mb-4 text-sm text-muted-foreground">
+    <div className="mx-auto w-full max-w-6xl px-gutter py-section md:px-6 md:py-8">
+      <nav className="mb-4 hidden text-sm text-muted-foreground md:block">
         <Link href="/admin/dogs" className="hover:text-foreground">
           ← 유기견 목록
         </Link>
