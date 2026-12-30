@@ -7,6 +7,7 @@ import { useVolunteerRevision } from "../lib/use-volunteer-revision"
 import { deleteAdoptionApplication, deleteVolunteerApplication, updateAdoptionApplication, updateVolunteerApplication } from "../api/mutations"
 import { Button } from "@/shared/components/ui/button"
 import { Textarea } from "@/shared/components/ui/textarea"
+import { formatKoreanPhone } from "@/shared/lib/validation"
 import { useSaveFeedback } from "@/shared/lib/use-save-feedback"
 import type { ApplicationStatus } from "@/shared/types/database"
 import { applicationDate, validDate } from "../lib/admin-list"
@@ -54,6 +55,7 @@ export function ApplicationStatusForm({
   const [smsMode, setSmsMode] = useState<VolunteerSmsMode>("short")
   const [status, setStatus] = useState<ApplicationStatus>(reschedule || freshVolunteer ? "승인" : currentStatus)
   const [advanced, setAdvanced] = useState(false)
+  const [editNote, setEditNote] = useState(false)
   const [decision, setDecision] = useState<"accept" | "reject">("accept")
   const [approvalMode, setApprovalMode] = useState<"with_schedule" | "approval_only">(linkedEventCount ? "approval_only" : "with_schedule")
   const [adminNote, setAdminNote] = useState(currentNote ?? (kind === "volunteer" && (freshVolunteer || currentStatus === "승인" || reschedule) ? VOLUNTEER_DEFAULT_NOTE : ""))
@@ -83,9 +85,12 @@ export function ApplicationStatusForm({
   const decisionPreview = decisionKind && notifyApplicant && reason.trim()
     ? buildVolunteerDecisionSms(decisionKind, reason) : null
   const previewStarts = validSchedule ? dates.map(date => `${date}T${time}:00+09:00`) : []
-  const smsPreview = showSmsChoice && previewStarts.length && smsMode !== "none"
+  const approvalPreview = showSmsChoice && previewStarts.length && smsMode !== "none"
     ? smsMode === "short" ? buildVolunteerSms("confirmed", previewStarts, partySize ?? 1)
       : buildDetailedVolunteerSms(applicantName, previewStarts, partySize ?? 1, contact?.kakaoChannel || "문의 채널을 불러오지 못했습니다.") : null
+  const changePreview = reschedule && addsSchedule && previewStarts.length
+    ? buildVolunteerSms("rescheduled", previewStarts, partySize ?? 1) : null
+  const smsPreview = decisionPreview ?? changePreview ?? approvalPreview
   function changeStatus(next: ApplicationStatus) {
     drafts.current[status] = adminNote
     setStatus(next)
@@ -144,20 +149,25 @@ export function ApplicationStatusForm({
       {currentStatus === "취소" && currentCancelReason && <p className="whitespace-pre-wrap text-sm leading-6">취소 사유 · {currentCancelReason}</p>}
       {kind === "volunteer" && !compactVolunteer && <p className="text-sm text-muted-foreground">캘린더에 등록된 일정 {linkedEventCount}건</p>}
       {currentStatus === "반려" && currentNote && <p className="whitespace-pre-wrap break-words text-sm leading-6">거절 사유 · {currentNote}</p>}
-      {currentStatus !== "반려" && currentNote && <details><summary className="min-h-11 cursor-pointer py-3 text-sm">신청자에게 전달한 안내</summary><p className="whitespace-pre-wrap text-sm leading-6 [overflow-wrap:anywhere]">{currentNote}</p></details>}
+      {currentStatus !== "반려" && currentNote && (
+        <section className="border-t border-border pt-4">
+          <h3 className="mb-2 font-semibold">신청자에게 전달한 안내</h3>
+          <p className="whitespace-pre-wrap text-sm leading-6 [overflow-wrap:anywhere]">{currentNote}</p>
+        </section>
+      )}
       {!compactVolunteer && <Link href={returnHref} className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">{applicationBackLabel(returnHref)}</Link>}
     </div> : <form onSubmit={event => { event.preventDefault(); void handleSave() }} className="flex flex-col gap-4">
-      <fieldset disabled={busy} className={`min-w-0 space-y-5 disabled:opacity-60 ${compactVolunteer && (quickApproval || reschedule) ? "order-2" : ""}`}>
-        {reschedule ? <details><summary className="min-h-11 cursor-pointer py-3 text-sm">변경 거절 등 다른 처리</summary><fieldset className="space-y-2">
+      <fieldset disabled={busy} className={`min-w-0 space-y-4 disabled:opacity-60 ${compactVolunteer && quickApproval ? "order-2" : ""}`}>
+        {reschedule ? <fieldset className="space-y-2">
           <legend className="mb-2 text-sm font-semibold">일정변경 요청 처리</legend>
           <p className="mb-3 text-xs leading-5 text-muted-foreground">검토 중에는 저장하지 않고 나가면 요청이 유지됩니다.</p>
           {(["accept", "reject"] as const).map(value => <label key={value} className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border border-border p-3 text-sm has-checked:border-primary has-checked:bg-primary/5">
             <input type="radio" name="decision" checked={decision === value} onChange={() => { setDecision(value); setConfirmed(false); setError(null) }} className="mt-1 accent-primary" />
             {value === "accept" ? "변경 승인 · 요청한 일정으로 교체" : "변경 거절 · 기존 일정 유지"}
           </label>)}
-        </fieldset></details> : <div hidden={freshVolunteer && !advanced}>
+        </fieldset> : <div hidden={freshVolunteer && !advanced}>
           <label htmlFor="application-status" className="mb-2 block text-sm font-semibold">처리 상태</label>
-          <select id="application-status" value={status} onChange={event => changeStatus(event.target.value as ApplicationStatus)} className="min-h-11 w-full rounded-lg border border-input bg-background px-3 text-sm">
+          <select id="application-status" value={status} onChange={event => changeStatus(event.target.value as ApplicationStatus)} className="min-h-control w-full rounded-lg border border-input bg-background px-3 text-base md:text-sm">
             {STATUS_OPTIONS.map(value => <option key={value} value={value}>{kind === "volunteer" && value === "반려" ? "거절" : value}</option>)}
           </select>
         </div>}
@@ -187,7 +197,7 @@ export function ApplicationStatusForm({
               setChoice(value)
               updateReason(value === "custom" ? "" : value)
             }}
-            className="min-h-11 w-full rounded-lg border border-input bg-background px-3 text-sm">
+            className="min-h-control w-full rounded-lg border border-input bg-background px-3 text-base md:text-sm">
             <option value="">사유를 선택해 주세요</option>
             {REASONS.map(item => <option key={item} value={item}>{item}</option>)}
             <option value="custom">직접 입력</option>
@@ -196,49 +206,61 @@ export function ApplicationStatusForm({
             신청자에게 전달할 사유
             <Textarea id="custom-reason" className="mt-2" rows={3} required value={reason} onChange={event => updateReason(event.target.value)} />
           </label>}
-          {decisionPreview && <div className="rounded-lg bg-muted/50 p-3 text-sm" aria-live="polite">
-            <div className="flex flex-wrap justify-between gap-2">
-              <p className="font-semibold">신청자에게 보낼 문자</p>
-              <span className="text-xs text-muted-foreground">SMS · {decisionPreview.bytes} / 90바이트</span>
-            </div>
-            <p className="mt-2 whitespace-pre-wrap break-words leading-6">{decisionPreview.text}</p>
-            {!decisionPreview.includeReason && <p className="mt-2 text-xs text-muted-foreground">사유 전문은 마이페이지에 표시됩니다.</p>}
-          </div>}
           {status !== currentStatus && !applicantPhone && <p className="text-sm text-muted-foreground">신청자 연락처가 없어 문자 없이 처리합니다.</p>}
         </div>}
         {kind === "adoption" && status === "취소" && <div><label htmlFor="cancel-reason" className="mb-2 block text-sm font-semibold">취소 사유 (필수)</label><Textarea id="cancel-reason" required value={cancelReason} onChange={e => setCancelReason(e.target.value)} /></div>}
-        {decisionKind !== "rejected" && <details open={status === "반려" || (!compactVolunteer && !quickApproval)} key={quickApproval ? "quick" : "advanced"}>
-          <summary className="min-h-11 cursor-pointer py-3 text-sm">{quickApproval ? "기본 안내 확인·수정" : "신청자 안내"}</summary>
-        <div><label htmlFor="application-note" className="mb-2 block text-sm font-semibold">{status === "반려" ? "반려 사유 (필수)" : "신청자 안내"}</label>
-          <Textarea id="application-note" value={adminNote} onChange={e => setAdminNote(e.target.value)} rows={6} required={status === "반려"} className="min-h-36" />
-          <p className="mt-2 text-xs leading-5 text-muted-foreground">신청자가 마이페이지에서 확인할 수 있는 내용입니다. 내부 메모를 입력하지 마세요.</p>
-        </div>
-        </details>}
+        {decisionKind !== "rejected" && (
+          <div>
+            {quickApproval && (
+              <button type="button" aria-expanded={editNote} aria-controls="application-note-area"
+                onClick={() => setEditNote(!editNote)} className="min-h-touch text-sm font-medium text-primary">
+                {editNote ? "수정 마치기" : "기본 안내 확인·수정"}
+              </button>
+            )}
+            <div id="application-note-area" hidden={quickApproval && !editNote}>
+              <label htmlFor="application-note" className="mb-2 block text-sm font-semibold">{status === "반려" ? "반려 사유 (필수)" : "신청자 안내"}</label>
+              <Textarea id="application-note" value={adminNote} onChange={e => setAdminNote(e.target.value)} rows={6} required={status === "반려"} className="min-h-36" />
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">신청자가 마이페이지에서 확인할 수 있는 내용입니다. 내부 메모를 입력하지 마세요.</p>
+            </div>
+          </div>
+        )}
         {needsConfirmation && <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border border-border p-3 text-sm leading-6">
           <input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} className="mt-1.5 size-4 shrink-0 accent-primary" />
           위 일정의 {removesSchedule ? "삭제" : reschedule ? "교체" : "등록"} 내용을 확인했습니다.
         </label>}
       </fieldset>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-      <div className={`space-y-2 ${compactVolunteer && (quickApproval || reschedule) ? "order-1" : "border-t border-border pt-4"}`}>
+      <div className={`space-y-2 ${compactVolunteer && quickApproval ? "order-1" : "border-t border-border pt-4"}`}>
         {showSmsChoice && <fieldset disabled={busy} className="mb-4 min-w-0 space-y-3">
           <legend className="mb-2 text-sm font-semibold">승인 문자</legend>
-          <div className="grid grid-cols-3 gap-2">{(["short", "full", "none"] as const).map(mode => <label key={mode} className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border border-border px-2 text-sm has-checked:border-primary has-checked:bg-primary/5"><input type="radio" name="sms-mode" checked={smsMode === mode} onChange={() => setSmsMode(mode)} className="accent-primary" />{mode === "short" ? "간단" : mode === "full" ? "상세" : "미발송"}</label>)}</div>
-          {smsMode === "none" ? <p className="text-xs text-muted-foreground">운영진 선택으로 미발송 기록이 남습니다.</p> : smsPreview && <details><summary className="min-h-11 cursor-pointer py-3 text-sm">발송 문구 미리보기 · {smsPreview.type}</summary><p className="whitespace-pre-wrap rounded-lg bg-muted/50 p-3 text-sm [overflow-wrap:anywhere]">{smsPreview.text}</p></details>}
+          <div className="grid grid-cols-3 gap-2">{(["short", "full", "none"] as const).map(mode => <label key={mode} className="flex min-h-touch cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-border px-1 text-sm has-checked:border-primary has-checked:bg-primary/5"><input type="radio" name="sms-mode" checked={smsMode === mode} onChange={() => setSmsMode(mode)} className="accent-primary" />{mode === "short" ? "간단" : mode === "full" ? "상세" : "미발송"}</label>)}</div>
+          {smsMode === "none" && <p className="text-sm text-muted-foreground">운영진 선택으로 미발송 기록이 남습니다.</p>}
           {smsMode === "full" && <p className="text-xs text-primary">상세 안내는 장문(LMS) 요금이 적용됩니다.</p>}
-          <p className="text-xs text-muted-foreground">문자 선택과 관계없이 승인·캘린더 등록·홈페이지 알림은 처리됩니다.</p>
+          {smsMode === "none" && <p className="text-sm text-muted-foreground">승인과 일정 등록, 홈페이지 알림은 그대로 처리됩니다.</p>}
         </fieldset>}
+        {smsPreview && applicantPhone && (
+          <section aria-live="polite" className="mb-4 space-y-2 rounded-panel bg-muted/50 p-gutter text-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-semibold">발송 문구 미리보기 · {smsPreview.type}</h3>
+              {decisionPreview && <span className="text-xs text-muted-foreground">{decisionPreview.bytes} / 90바이트</span>}
+            </div>
+            <p className="text-muted-foreground [overflow-wrap:anywhere]">
+              {applicantName} <span className="inline-block tabular-nums">{formatKoreanPhone(applicantPhone)}</span>
+            </p>
+            <p className="whitespace-pre-wrap leading-relaxed [overflow-wrap:anywhere]">{smsPreview.text}</p>
+            {decisionPreview && !decisionPreview.includeReason && <p className="text-muted-foreground">사유 전문은 마이페이지에 표시됩니다.</p>}
+          </section>
+        )}
         {compactVolunteer && quickApproval && !validSchedule && <p role="alert" className="text-sm text-destructive">등록할 날짜와 시간을 확인해 주세요.</p>}
         <Button type="submit" disabled={busy || (compactVolunteer && quickApproval && !validSchedule) || Boolean(decisionKind && !reason.trim())} className="min-h-control w-full whitespace-normal">{pending ? "저장 중…" : actionLabel}</Button>
-        {compactVolunteer && quickApproval && <p className="text-xs leading-5 text-muted-foreground">확인한 일정 {dates.length}건을 캘린더에 등록하고 기본 안내를 함께 저장합니다.</p>}
+        {compactVolunteer && quickApproval && <p className="text-sm leading-relaxed text-muted-foreground">확인한 일정 {dates.length}건을 캘린더에 등록하고 기본 안내를 함께 저장합니다.</p>}
         {!compactVolunteer && quickApproval && <Button type="button" variant="outline" disabled={busy || !validSchedule} className="min-h-11 w-full whitespace-normal" onClick={() => void handleSave(true)}>승인 후 다음 접수 보기</Button>}
         {freshVolunteer && <Button type="button" variant="ghost" disabled={busy} className="min-h-11 w-full whitespace-normal" onClick={() => { setAdvanced(!advanced); setConfirmed(false); setError(null); if (advanced) { changeStatus("승인"); setApprovalMode(linkedEventCount ? "approval_only" : "with_schedule") } }}> {advanced ? "빠른 승인으로 돌아가기" : "다른 처리 · 검토중·거절·취소"}</Button>}
         <Link href={returnHref} className={`${compactVolunteer ? "hidden md:flex" : "flex"} min-h-11 items-center justify-center rounded-lg text-sm text-muted-foreground hover:bg-muted`}>저장하지 않고 돌아가기</Link>
       </div>
     </form>}
-    {!completed && <details className="mt-2 border-t border-border pt-1">
-      <summary className="min-h-11 cursor-pointer py-3 text-xs text-muted-foreground">신청 삭제</summary>
-      {!confirmDelete ? <Button type="button" variant="outline" disabled={busy} onClick={() => setConfirmDelete(true)}>삭제 확인</Button> : <div className="space-y-3">
+    {!completed && <section className="mt-4 border-t border-border pt-2">
+      {!confirmDelete ? <Button type="button" variant="ghost" className="min-h-touch text-sm text-muted-foreground" disabled={busy} onClick={() => setConfirmDelete(true)}>신청 삭제</Button> : <div className="space-y-3">
         <p className="text-sm leading-6 [overflow-wrap:anywhere]">{applicantName}님의 신청과 연결된 일정을 삭제합니다. 되돌릴 수 없습니다.</p>
         <div className="flex gap-2"><Button type="button" variant="destructive" disabled={busy} onClick={() => startDelete(async () => {
           const result = kind === "volunteer" ? await deleteVolunteerApplication(id) : await deleteAdoptionApplication(id)
@@ -246,6 +268,6 @@ export function ApplicationStatusForm({
         })}>{deleting ? "삭제 중…" : "영구 삭제"}</Button><Button type="button" variant="outline" disabled={busy} onClick={() => setConfirmDelete(false)}>닫기</Button></div>
       </div>}
       {!editing && error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
-    </details>}
+    </section>}
   </section>
 }

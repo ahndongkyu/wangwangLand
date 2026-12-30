@@ -68,16 +68,16 @@ export function AdminApplicationList({ filters, rows, counts, total, error, even
         const animalName = a?.dog?.name || a?.cat?.name || a?.preferred_animal || "상담 후 결정"
         return <li key={row.id} className={`relative grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 p-3 md:gap-3 md:p-4 transition-colors hover:bg-muted/40 ${listColumns} xl:items-center xl:gap-4 xl:px-5`}>
           <div className="min-w-0">
-            <Link href={detail} title={fullName} aria-label={`${fullName} 신청 상세`} className="block truncate text-base font-semibold after:absolute after:inset-0 hover:text-primary xl:text-sm xl:after:hidden">{name}</Link>
+            <Link href={detail} title={fullName} aria-label={`${fullName} 신청 상세`} className="block text-base font-semibold [overflow-wrap:anywhere] after:absolute after:inset-0 hover:text-primary xl:text-sm xl:after:hidden">{name}</Link>
             {v && <p className="mt-1 flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
-              <span title={v.group_name ? `대표 ${row.applicant_name}` : undefined} className="min-w-0 truncate">{v.group_name ? `대표 ${row.applicant_name}` : v.party_size > 1 ? "단체" : "개인"}</span>
+              <span className="min-w-0 [overflow-wrap:anywhere]">{v.group_name ? `대표 ${row.applicant_name}` : v.party_size > 1 ? "단체" : "개인"}</span>
               <span className="shrink-0">· {v.party_size}명</span>
             </p>}
             <a href={`tel:${row.phone}`} className="relative z-10 mt-1 hidden min-h-6 text-xs xl:inline-flex text-muted-foreground hover:text-foreground">{formatKoreanPhone(row.phone)}</a>
           </div>
           <div className="col-span-2 col-start-1 row-start-2 min-w-0 xl:col-span-1 xl:col-auto xl:row-auto">
             <p className="sr-only">{volunteer ? "희망 일정" : "희망하는 아이 · 방문 일정"}</p>
-            {a && <p title={animalName} className="mb-1 truncate text-sm font-medium">{animalName}</p>}
+            {a && <p className="mb-1 text-sm font-medium [overflow-wrap:anywhere]">{animalName}</p>}
             <ApplicationScheduleTime date={dates[0]} time={time} fallbackDate={v?.available_days?.length ? `${v.available_days.join(", ")}요일` : undefined} />
             {dates.length > 1 && <p className="mt-1 text-xs text-muted-foreground">외 {dates.length - 1}일</p>}
             {v?.message && <p className="mt-1 hidden text-xs text-muted-foreground xl:block">신청 메모 있음</p>}

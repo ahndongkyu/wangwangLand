@@ -117,6 +117,7 @@ function formHarness(props = {}) {
     "../lib/detail-navigation": navigation,
     "@/shared/components/ui/button": { Button: "button" },
     "@/shared/components/ui/textarea": { Textarea: "textarea" },
+    "@/shared/lib/validation": load("src/shared/lib/validation.ts"),
     "@/shared/lib/use-save-feedback": { useSaveFeedback: onError => ({ pending: false, completed: false, save: async (action, message, href) => { onError(null); await action(); errors.push({ message, href }) } }) },
     "../lib/admin-list": filters,
   })
@@ -129,8 +130,17 @@ function formHarness(props = {}) {
 }
 test("approval defaults to short SMS and allows explicit detailed or skipped messages", async () => {
   for (const [index, mode] of ["short", "full", "none"].entries()) {
-    const form = formHarness()
+    const form = formHarness({ applicantPhone: "01000001201" })
     if (index) form.choose("sms-mode", index)
+    const fields = nodes(form.render())
+    const preview = fields.find(node => node.props?.["aria-live"] === "polite")
+    if (mode === "none") {
+      assert.equal(preview, undefined)
+    } else {
+      assert.ok(fields.indexOf(preview) < fields.findIndex(node => node.props?.type === "submit"))
+      assert.ok(nodes(preview).some(node => node.props?.children === "010-0000-1201"))
+      assert.ok(nodes(preview).some(node => node.props?.children?.includes(mode === "short" ? "SMS" : "LMS")))
+    }
     await form.submit()
     assert.equal(form.writes[0].data.get("sms_mode"), mode)
   }
@@ -239,7 +249,7 @@ test("editing a processed application keeps its original reason and does not off
   const form = formHarness({ currentStatus: "취소", currentCancelReason: "시설 점검", applicantPhone: "010-0000-0000" })
   nodes(form.render()).find(n => n.props?.children === "처리 수정").props.onClick()
   assert.equal(nodes(form.render()).find(n => n.props?.id === "custom-reason").props.value, "시설 점검")
-  assert.equal(nodes(form.render()).some(n => n.props?.children === "신청자에게 보낼 문자"), false)
+  assert.equal(nodes(form.render()).some(n => n.props?.["aria-live"] === "polite"), false)
 })
 
 test("approved application defaults to approval-only and calendar removal requires confirmation", async () => {
