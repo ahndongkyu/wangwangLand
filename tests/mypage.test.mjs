@@ -1,36 +1,18 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import fs from "node:fs"
-import vm from "node:vm"
-import { createRequire } from "node:module"
 import React from "react"
 import { renderToStaticMarkup } from "react-dom/server"
-import ts from "typescript"
+import { load } from "./helpers/page-review-fixtures.mjs"
 
-const require = createRequire(import.meta.url)
 const imports = {
-  "@/features/push/components/install-app": { InstallAppButton: () => null },
-  "@/features/push/components/device-push-settings": { DevicePushSettings: () => null },
-  "@/features/push/components/logout-form": { LogoutForm: ({ children }) => React.createElement("form", null, children) },
-  react: React,
-  "react/jsx-runtime": require("react/jsx-runtime"),
-  "lucide-react": require("lucide-react"),
+  "@/features/applications/lib/adoption-workflow": load("src/features/applications/lib/adoption-workflow.ts"),
   "next/link": { default: ({ children, ...props }) => React.createElement("a", props, children) },
   "next/image": { default: ({ fill, ...props }) => { void fill; return React.createElement("img", props) } },
   "next/navigation": { redirect: path => { throw new Error(`redirect:${path}`) } },
   "@/shared/lib/utils": { cn: (...values) => values.filter(Boolean).join(" ") },
 }
-function load(file, mocks = {}) {
-  const exports = {}
-  const code = ts.transpileModule(fs.readFileSync(file, "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022 } }).outputText
-  vm.runInNewContext(code, { exports, Date, require: name => {
-    if(name === "@/features/applications/lib/adoption-workflow") return load("src/features/applications/lib/adoption-workflow.ts")
-    assert.ok(name in mocks || name in imports, `Unexpected dependency: ${name}`)
-    return mocks[name] ?? imports[name]
-  } })
-  return exports
-}
-const tabs = load("src/app/(public)/my/_components/mypage-tabs.tsx")
+const tabs = load("src/app/(public)/my/_components/mypage-tabs.tsx", imports)
 const category = load("src/features/daily/lib/community-category.ts")
 
 export async function renderMyPage({ confirmed = true, loggedIn = true } = {}) {
@@ -49,6 +31,7 @@ export async function renderMyPage({ confirmed = true, loggedIn = true } = {}) {
     },
   }
   const api = load("src/app/(public)/my/page.tsx", {
+    ...imports,
     "@/features/members": { getCurrentProfile: async () => loggedIn ? ({ id: "fixture-member", phone: "010-0000-0000", terms_agreed_at: "2026-10-01", terms_version: "current", privacy_agreed_at: "2026-10-01", privacy_version: "current", nickname: "아이들과함께하는봄날긴닉네임도모두보여요", role: "member", status: "approved" }) : null, DeleteAccountButton: () => React.createElement("button", { type: "button" }, "회원 탈퇴"), MarketingConsentToggle: () => null },
     "@/features/members/components/profile-form": { ProfileForm: () => null },
     "@/features/legal": { TERMS_VERSION: "current", PRIVACY_VERSION: "current" },
@@ -84,6 +67,6 @@ if (process.env.MYPAGE_FIXTURE === "1") {
     assert.doesNotMatch(html, /\/calendar\/event/)
   })
   test("logged-out my page redirects instead of returning private records", async () => {
-    await assert.rejects(renderMyPage({ loggedIn: false }), /redirect:\/login/)
+    await assert.rejects(renderMyPage({ loggedIn: false }), { message: "redirect:/login?next=%2Fmy" })
   })
 }

@@ -20,6 +20,16 @@ export function load(path, imports = {}) {
     if (name === "react") return React
     if (name === "@/shared/components/admin-mobile-filter") return load("src/shared/components/admin-mobile-filter.tsx", { "next/navigation": { usePathname: () => "/admin", useSearchParams: () => new URLSearchParams() } })
     if (name === "@/shared/lib/admin-list") return load("src/shared/lib/admin-list.ts")
+    if (name === "@/shared/lib/signup-provider") return load("src/shared/lib/signup-provider.ts")
+    if (name === "@/features/members/lib/login-return" || name === "./login-return") {
+      return load("src/features/members/lib/login-return.ts")
+    }
+    if (name === "@/features/members/lib/member-gate") {
+      return load("src/features/members/lib/member-gate.ts", imports)
+    }
+    if (name === "@/shared/components/login-link") {
+      return load("src/shared/components/login-link.tsx", imports)
+    }
     if (name === "../lib/use-volunteer-revision" && !(name in imports)) return { useVolunteerRevision: () => ({ stale: false, unavailable: false }) }
     if (name === "@/features/push/components/install-app" && !(name in imports)) return { InstallAppButton: () => null }
     if (name === "@/features/push/components/logout-form" && !(name in imports)) return { LogoutForm: ({ children, className }) => React.createElement("form", { className }, children) }

@@ -3,11 +3,13 @@ import assert from "node:assert/strict"
 import fs from "node:fs"
 import vm from "node:vm"
 import ts from "typescript"
+import { load } from "./helpers/page-review-fixtures.mjs"
 
 function fixture({ authFailure = false, profileFailure = false, secret = "test", queryFailure = false } = {}) {
   const calls = []
   const exports = {}
   const imports = {
+    "@/features/members/lib/incomplete-signup": load("src/features/members/lib/incomplete-signup.ts"),
     "next/server": { NextResponse: { json: (body, options) => ({ body, status: options?.status ?? 200 }) } },
     "@/shared/lib/supabase/admin": { createAdminClient: () => ({
       auth: { admin: { deleteUser: async () => { calls.push("auth"); return { error: authFailure ? { message: "auth failed" } : null } } } },
