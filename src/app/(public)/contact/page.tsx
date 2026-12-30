@@ -67,80 +67,13 @@ export default async function ContactPage() {
       </section>
       <section className="mt-6 space-y-4 rounded-lg border border-border bg-card p-6">
         <h2 className="text-lg font-semibold">문의 방법</h2>
-        {contact?.kakaoChannel && <a href={contact?.kakaoChannel} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-lg border border-border px-4 text-sm font-medium hover:bg-muted">카카오톡 상담</a>}
-        {(contact ? [{label:"봉사 담당",number:contact.volunteerPhone},{label:"입양 담당",number:contact.adoptionPhone}] : [])
-          .filter((p) => p.number)
-          .map((p) => (
-            <InfoRow
-              key={p.label}
-              label={p.label}
-              value={
-                <span className="flex flex-wrap items-center gap-2">
-                  <a
-                    href={`tel:${p.number}`}
-                    className="text-primary hover:underline"
-                  >
-                    {p.number}
-                  </a>
-                  <CopyButton value={p.number} label={`${p.label} 전화번호`} />
-                </span>
-              }
-            />
-          ))}
-        {SITE.contact.email && (
-          <InfoRow
-            label="이메일"
-            value={
-              <span className="flex flex-wrap items-center gap-2">
-                <a
-                  href={`mailto:${SITE.contact.email}`}
-                  className="text-primary hover:underline"
-                >
-                  {SITE.contact.email}
-                </a>
-                <CopyButton value={SITE.contact.email} label="이메일" />
-              </span>
-            }
-          />
-        )}
-        {SITE.contact.kakaoTalk && (
-          <InfoRow
-            label="카카오톡"
-            value={
-              <span className="flex flex-wrap items-center gap-2">
-                <span>{SITE.contact.kakaoTalk}</span>
-                <CopyButton value={SITE.contact.kakaoTalk} label="카카오톡 ID" />
-              </span>
-            }
-          />
-        )}
-        {SITE.contact.phones.every((p) => !p.number) &&
-          !SITE.contact.email &&
-          !SITE.contact.address && (
-            <p className="text-sm text-muted-foreground">
-              연락처 정보는 준비 중입니다. 인스타그램 DM 또는 네이버 카페로 먼저
-              연락 주세요.
-            </p>
-          )}
+        <p className="text-sm text-muted-foreground">봉사와 입양을 비롯한 모든 문의는 왕왕랜드 카카오톡 채널로 부탁드립니다.</p>
+        <a href={contact?.kakaoChannel || SITE.sns.kakaoChannel} target="_blank" rel="noopener noreferrer"
+          className="inline-flex min-h-11 items-center rounded-lg bg-[#FEE500] px-4 text-sm font-semibold text-[#2B2B2B]">
+          카카오톡 상담
+        </a>
       </section>
 
-    </div>
-  )
-}
-
-function InfoRow({
-  label,
-  value,
-}: {
-  label: string
-  value: React.ReactNode
-}) {
-  return (
-    <div className="flex items-start gap-4">
-      <span className="w-20 shrink-0 text-sm font-medium text-muted-foreground">
-        {label}
-      </span>
-      <span className="min-w-0 break-words text-foreground">{value}</span>
     </div>
   )
 }

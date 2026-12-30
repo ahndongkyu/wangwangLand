@@ -286,6 +286,7 @@ export async function submitVolunteerApplication(
   }
 
   for (const [field, message] of [
+    ["contact_acknowledged", "카카오톡 문의 안내를 확인해 주세요."],
     ["preparation_acknowledged", "준비물과 방문 안내를 확인해 주세요."],
     ["safety_acknowledged", "안전 사항 인지 동의가 필요합니다."],
     ["terms_agreed", "이용약관 동의가 필요합니다."],

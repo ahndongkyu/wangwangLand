@@ -75,14 +75,14 @@ function form(overrides = {}) {
   for (const [key, value] of Object.entries({
     party_type: "individual", applicant_name: "테스트", phone: "01012345678", party_size: "1",
     available_dates: "2099-10-10", available_time: "16:00", preparation_acknowledged: "on",
-    safety_acknowledged: "on", privacy_agreed: "on", terms_agreed: "on", ...overrides,
+    contact_acknowledged: "on", safety_acknowledged: "on", privacy_agreed: "on", terms_agreed: "on", ...overrides,
     expected_updated_at: "2026-10-08T00:00:00+00:00",
   })) if (value !== null) data.append(key, value)
   return data
 }
 
 test("each required acknowledgement is enforced on the server without writes", async () => {
-  for (const field of ["preparation_acknowledged", "safety_acknowledged", "privacy_agreed", "terms_agreed"]) {
+  for (const field of ["contact_acknowledged", "preparation_acknowledged", "safety_acknowledged", "privacy_agreed", "terms_agreed"]) {
     const h = harness()
     assert.equal((await h.submit(form({ [field]: null }))).field, field)
     assert.equal(h.inserts.length, 0)
@@ -239,7 +239,7 @@ test("unauthenticated/restricted submissions and failed saves do not notify staf
     if (!options.failure) assert.equal(h.inserts.length, 0)
   }
 })
-test("initial form shows the whole flow and unchecked required preparation, without activity choices", () => {
+test("initial form shows required notices before the hidden applicant information step", () => {
   const stub = name => function FormControlStub(props) { return React.createElement(name, props, props.children) }
   const imports = {
     "@/shared/components/toast": { useToast: () => ({ success() {}, error() {} }) },
@@ -258,7 +258,10 @@ test("initial form shows the whole flow and unchecked required preparation, with
   }
   const { VolunteerForm } = load("src/features/applications/components/volunteer-form.tsx", imports)
   const html = renderToStaticMarkup(React.createElement(VolunteerForm))
-  assert.match(html, /언제 방문하시나요/)
+  assert.match(html, /<input[^>]*required=""[^>]*name="contact_acknowledged"/)
+  assert.match(html, /<button type="button" disabled=""[^>]*>신청자 정보 입력하기/)
+  assert.match(html, /<div hidden=""[^>]*>\s*<section>.*신청자 정보.*언제 방문하시나요/s)
+  assert.ok(html.indexOf("카카오톡 상담") < html.indexOf('name="applicant_name"'))
   assert.match(html, /방문 전에 확인해 주세요/)
   assert.match(html, /name="preparation_acknowledged"/)
   assert.doesNotMatch(html, /name="activities"|다음<|희망 활동/)

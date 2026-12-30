@@ -142,6 +142,7 @@ test("public guidance puts account and directions first and preserves expense ac
   const contact = await renderContact()
   assert.ok(contact.indexOf("보호소 주소") < contact.indexOf(">문의 방법</h2>"))
   assert.match(contact, /카카오톡 상담/)
+  assert.doesNotMatch(contact, /tel:|봉사 담당|입양 담당/)
 })
 test("regular donation shows a new-tab signup button with QR behind a button, on the donate page and as the main home support", async () => {
   const donate = await renderDonate()

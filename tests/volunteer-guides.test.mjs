@@ -29,10 +29,10 @@ test("preparation stays visible without an approval warning after approval", () 
     assert.equal(html.includes("신청만으로 방문이 확정되지는 않습니다"), showApprovalNotice)
   }
 })
-test("contact guide renders correct phone and safe channel link", () => {
+test("contact guide directs inquiries to KakaoTalk", () => {
   const html = renderToStaticMarkup(React.createElement(VolunteerContactGuide))
-  assert.match(html, /href="tel:01035403156"/)
-  assert.match(html, /010-3540-3156/)
+  assert.doesNotMatch(html, /tel:|010-|봉사담당팀장/)
+  assert.match(html, /href="http:\/\/pf.kakao.com\/_iTmxbX\/chat"/)
   assert.match(html, /noopener noreferrer/)
   assert.match(html, /마이페이지 → 신청 내역/)
   assert.doesNotMatch(html, /9999|예시/)
