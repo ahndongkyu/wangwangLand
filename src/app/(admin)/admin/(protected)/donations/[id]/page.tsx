@@ -37,8 +37,8 @@ export default async function AdminDonationDetailPage({
   if (!donation) notFound()
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-8 md:px-6">
-      <nav className="mb-4 text-sm text-muted-foreground">
+    <div className="mx-auto w-full max-w-3xl px-gutter py-section md:px-6 md:py-8">
+      <nav className="mb-4 hidden text-sm text-muted-foreground md:block">
         <Link href="/admin/donations" className="hover:text-foreground">
           ← 후원 관리
         </Link>
@@ -54,7 +54,7 @@ export default async function AdminDonationDetailPage({
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href={`/admin/thanks/new?donationId=${donation.id}`}
-            className="rounded-md border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/15"
+            className="inline-flex min-h-touch items-center rounded-lg border border-primary/40 bg-primary/10 px-3 text-sm font-semibold text-primary hover:bg-primary/15"
           >
             + 감사글 작성
           </Link>
@@ -63,9 +63,9 @@ export default async function AdminDonationDetailPage({
       </header>
 
       {/* 후원 내용 */}
-      <section className="mb-6 rounded-lg border border-border bg-card p-5">
-        <h2 className="mb-3 text-sm font-semibold text-muted-foreground">후원 내용</h2>
-        <dl className="grid grid-cols-[120px_1fr] gap-y-2 text-sm">
+      <section className="mb-6 rounded-panel border border-border bg-card p-gutter md:p-5">
+        <h2 className="mb-4 text-section-title font-semibold text-foreground">후원 내용</h2>
+        <dl className="grid grid-cols-[5rem_minmax(0,1fr)] gap-3 text-sm [overflow-wrap:anywhere] sm:grid-cols-[120px_minmax(0,1fr)]">
           <dt className="text-muted-foreground">종류</dt>
           <dd className="text-foreground">
             {donation.type === "cash" ? "현금" : "물품"}
@@ -102,9 +102,9 @@ export default async function AdminDonationDetailPage({
       </section>
 
       {/* 후원자 */}
-      <section className="mb-6 rounded-lg border border-border bg-card p-5">
-        <h2 className="mb-3 text-sm font-semibold text-muted-foreground">후원자 정보</h2>
-        <dl className="grid grid-cols-[120px_1fr] gap-y-2 text-sm">
+      <section className="mb-6 rounded-panel border border-border bg-card p-gutter md:p-5">
+        <h2 className="mb-4 text-section-title font-semibold text-foreground">후원자 정보</h2>
+        <dl className="grid grid-cols-[5rem_minmax(0,1fr)] gap-3 text-sm [overflow-wrap:anywhere] sm:grid-cols-[120px_minmax(0,1fr)]">
           <dt className="text-muted-foreground">이름</dt>
           <dd className="font-semibold text-foreground">{donation.donor_name}</dd>
           <dt className="text-muted-foreground">이메일</dt>
@@ -129,7 +129,7 @@ export default async function AdminDonationDetailPage({
       </section>
 
       {/* 처리 메타 */}
-      <section className="rounded-lg border border-border bg-secondary/30 p-5 text-xs text-muted-foreground">
+      <section className="rounded-panel border border-border bg-secondary/30 p-gutter text-sm text-muted-foreground">
         <p>등록일시: {formatDateTime(donation.created_at)}</p>
         {donation.approved_at && (
           <p className="mt-1">처리일시: {formatDateTime(donation.approved_at)}</p>

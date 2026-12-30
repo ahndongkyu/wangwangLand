@@ -153,7 +153,7 @@ export function AdminDonationForm() {
               title={ORG_OR_PERSON_HINT}
               placeholder="실명 또는 단체·회사명"
             />
-            <p className="text-[11px] text-muted-foreground/80">{ORG_OR_PERSON_HINT}</p>
+            <p className="text-sm text-muted-foreground">{ORG_OR_PERSON_HINT}</p>
           </Field>
           <Field id="phone" label="연락처 (선택)">
             <Input
@@ -164,7 +164,7 @@ export function AdminDonationForm() {
               title={PHONE_HINT}
               placeholder="010-0000-0000"
             />
-            <p className="text-[11px] text-muted-foreground/80">직접 전달 시 없을 수 있음</p>
+            <p className="text-sm text-muted-foreground">직접 전달 시 없을 수 있음</p>
           </Field>
         </div>
       </Card>
@@ -189,7 +189,7 @@ export function AdminDonationForm() {
           </Field>
           <label
             htmlFor="is_anonymous"
-            className="flex cursor-pointer items-center gap-2 text-sm"
+            className="flex min-h-touch cursor-pointer items-center gap-2 text-sm"
           >
             <Checkbox id="is_anonymous" name="is_anonymous" />
             익명으로 표시 (이름 노출 안 함)
@@ -228,8 +228,8 @@ function Card({
   children: React.ReactNode
 }) {
   return (
-    <section className="rounded-lg border border-border bg-card p-4 md:p-5">
-      <h3 className="mb-3 text-sm font-semibold text-foreground">
+    <section className="rounded-panel border border-border bg-card p-gutter md:p-5">
+      <h3 className="mb-3 text-section-title font-semibold text-foreground">
         {title}
         {required && <span className="ml-1 text-destructive">*</span>}
       </h3>

@@ -6,8 +6,8 @@ export const dynamic = "force-dynamic"
 
 export default function AdminDonationNewPage() {
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 py-8 md:px-6">
-      <nav className="mb-4 text-sm text-muted-foreground">
+    <div className="mx-auto w-full max-w-2xl px-gutter py-section md:px-6 md:py-8">
+      <nav className="mb-4 hidden text-sm text-muted-foreground md:block">
         <Link href="/admin/donations" className="hover:text-foreground">
           ← 후원 관리
         </Link>

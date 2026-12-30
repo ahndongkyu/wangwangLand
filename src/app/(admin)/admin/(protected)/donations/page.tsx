@@ -8,7 +8,7 @@ import {
 import { Pagination } from "@/shared/components/pagination"
 import { SearchBox } from "@/shared/components/search-box"
 import { EmptyState } from "@/shared/components/empty-state"
-import { formatShortDate } from "@/shared/lib/utils"
+import { cn, formatShortDate } from "@/shared/lib/utils"
 import type { DonationStatus, DonationType } from "@/shared/types/database"
 
 export const dynamic = "force-dynamic"
@@ -64,25 +64,25 @@ export default async function AdminDonationsPage({
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8 md:px-6">
+    <div className="mx-auto w-full max-w-6xl px-gutter py-section md:px-6 md:py-8">
       <header className="mb-6 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-foreground md:text-3xl">후원 관리</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            검색 결과 <span className="font-semibold tabular-nums text-foreground">{total}</span>건 · 입금·물품 내역을 확인하고 기록하세요.
+            검색 결과 <span className="font-semibold tabular-nums text-foreground">{total}</span>건<span className="hidden md:inline"> · 입금·물품 내역을 확인하고 기록하세요.</span>
           </p>
         </div>
         <Link
           href="/admin/donations/new"
-          className="inline-flex min-h-11 shrink-0 items-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+          className="inline-flex min-h-control shrink-0 items-center rounded-panel bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
         >
           + 직접 등록
         </Link>
       </header>
 
       {/* 통계 */}
-      <p className="mb-2 text-xs font-medium text-muted-foreground">전체 기간 집계 · 아래 검색 조건과 별도</p>
-      <section className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <p className="mb-2 text-sm font-medium text-muted-foreground">전체 기간 집계</p>
+      <section className="mb-6 grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-4">
         <Stat label="기록완료 현금 총액" value={`${stats.approvedCashTotal.toLocaleString()}원`} />
         <Stat label="기록완료 물품" value={`${stats.approvedGoodsCount}건`} />
         <Stat label="기록완료 합계" value={`${stats.approvedCount}건`} />
@@ -91,7 +91,7 @@ export default async function AdminDonationsPage({
 
       {/* 상태/타입 필터 */}
       <div className="mb-3 flex flex-wrap gap-2">
-        <span className="text-xs font-semibold text-muted-foreground">상태</span>
+        <span className="self-center text-sm font-semibold text-muted-foreground">상태</span>
         {STATUS_TABS.map((t) => (
           <a
             key={t.value}
@@ -107,7 +107,7 @@ export default async function AdminDonationsPage({
         ))}
       </div>
       <div className="mb-4 flex flex-wrap gap-2">
-        <span className="text-xs font-semibold text-muted-foreground">종류</span>
+        <span className="self-center text-sm font-semibold text-muted-foreground">종류</span>
         {TYPE_TABS.map((t) => (
           <a
             key={t.value}
@@ -131,7 +131,7 @@ export default async function AdminDonationsPage({
         <EmptyState title={activeQuery ? `'${activeQuery}' 검색 결과가 없습니다` : "후원 내역이 없습니다"} />
       ) : (
         <>
-          <div className="overflow-hidden rounded-lg border border-border bg-card">
+          <div className="overflow-hidden rounded-panel border border-border bg-card">
             <div className="hidden gap-3 border-b border-border bg-secondary/40 px-4 py-3 text-xs font-semibold text-muted-foreground lg:grid lg:grid-cols-[40px_minmax(0,1fr)_90px_60px_85px]">
               <span className="text-center">번호</span>
               <span>후원자 / 내용</span>
@@ -154,10 +154,10 @@ export default async function AdminDonationsPage({
                     >
                       <span className="hidden text-center text-xs tabular-nums text-muted-foreground lg:block">{num}</span>
                       <span className="flex min-w-0 flex-col gap-0.5">
-                        <span title={d.donor_name} className="truncate text-sm font-semibold text-foreground">
+                        <span title={d.donor_name} className="line-clamp-2 text-base font-semibold text-foreground [overflow-wrap:anywhere] lg:line-clamp-1 lg:text-sm">
                           {d.donor_name}
                         </span>
-                        <span title={summary} className="truncate text-sm tabular-nums text-muted-foreground">
+                        <span title={summary} className="line-clamp-2 text-sm tabular-nums text-muted-foreground [overflow-wrap:anywhere] lg:line-clamp-1">
                           {summary}
                         </span>
                       </span>
@@ -195,9 +195,9 @@ export default async function AdminDonationsPage({
 
 function Stat({ label, value, highlight }: { label: string; value: string; highlight?: boolean }) {
   return (
-    <div className={`rounded-lg border bg-card p-4 ${highlight ? "border-primary" : "border-border"}`}>
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className={`mt-2 break-words font-bold tabular-nums text-foreground ${value.endsWith("원") ? "text-base sm:text-xl" : "text-xl"}`}>{value}</p>
+    <div className={`min-w-0 rounded-panel border bg-card p-gutter first:col-span-full max-sm:not-first:px-2 lg:first:col-span-1 ${highlight ? "border-primary" : "border-border"}`}>
+      <p className={cn("break-keep text-sm leading-5 text-muted-foreground", !value.endsWith("원") && "max-sm:min-h-10")}>{label}</p>
+      <p className="mt-2 text-xl font-bold tabular-nums tracking-tight text-foreground [overflow-wrap:anywhere]">{value}</p>
     </div>
   )
 }
