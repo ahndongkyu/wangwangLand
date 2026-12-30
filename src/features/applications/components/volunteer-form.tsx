@@ -101,7 +101,10 @@ export function VolunteerForm({
   const [privacyAgreed, setPrivacyAgreed] = useState(false)
   const [termsAgreed, setTermsAgreed] = useState(termsAlreadyAgreed)
   const [selectedDates, setSelectedDates] = useState<string[]>([])
-  const ready = contactAcknowledged && preparationAcknowledged && safetyAcknowledged && privacyAgreed && termsAgreed
+  const confirmations = [contactAcknowledged, preparationAcknowledged, safetyAcknowledged, privacyAgreed]
+  if (!termsAlreadyAgreed) confirmations.push(termsAgreed)
+  const confirmedCount = confirmations.filter(Boolean).length
+  const ready = confirmedCount === confirmations.length
 
   const stepChanged = useRef(false)
 
@@ -324,7 +327,7 @@ export function VolunteerForm({
 
   return (
     <form ref={formRef} onSubmit={handleSubmit} noValidate aria-busy={pending}
-      className="scroll-mt-topbar [overflow-wrap:anywhere] md:rounded-2xl md:border md:border-border md:bg-card md:p-7">
+      className="scroll-mt-topbar [overflow-wrap:anywhere] md:rounded-panel md:border md:border-border md:bg-card md:p-7">
       <fieldset disabled={pending} className="min-w-0 disabled:opacity-70">
         <div className="mb-4 flex items-center justify-between gap-2 text-sm text-muted-foreground" aria-live="polite">
           <span>{showDetails ? "신청자 정보와 방문 일정" : "신청 전 안내와 동의"}</span>
@@ -383,10 +386,18 @@ export function VolunteerForm({
               termsError={fieldErrors.terms_agreed}
             />
           </section>
-          <button type="button" disabled={!ready} onClick={() => changeStep(true)}
-            className="min-h-12 w-full rounded-xl bg-primary px-4 py-3 text-base font-semibold text-primary-foreground hover:bg-brand-action-hover disabled:opacity-50">
-            신청자 정보 입력하기
-          </button>
+          <div className="sticky bottom-[calc(var(--mobile-bottom-inset)+0.5rem)] z-10 space-y-2 rounded-panel border border-border bg-card p-3 shadow-sm md:bottom-4 md:flex md:items-center md:justify-between md:gap-4 md:space-y-0">
+            <p id="confirmation-progress" role="status" className="text-sm font-medium text-foreground">
+              필수 확인 {confirmedCount}/{confirmations.length}
+              <span className="ml-2 font-normal text-muted-foreground">
+                {ready ? "모두 확인했어요." : `남은 항목 ${confirmations.length - confirmedCount}개`}
+              </span>
+            </p>
+            <button type="button" disabled={!ready} onClick={() => changeStep(true)} aria-describedby="confirmation-progress"
+              className="h-control w-full rounded-panel bg-primary px-4 text-base font-semibold text-primary-foreground hover:bg-brand-action-hover disabled:bg-muted disabled:text-muted-foreground md:w-auto">
+              신청자 정보 입력하기
+            </button>
+          </div>
         </div>
         <div hidden={!showDetails} className="space-y-section md:space-y-7">
           <section>
@@ -660,7 +671,7 @@ function CheckRow({
 }) {
   return (
     <label
-      className={`flex min-h-touch cursor-pointer items-start gap-2.5 py-3 text-sm ${className ?? ""}`}
+      className={`flex min-h-touch scroll-mb-48 cursor-pointer items-start gap-2.5 py-3 text-sm ${className ?? ""}`}
     >
       <input
         id={id}
