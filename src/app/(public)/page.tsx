@@ -83,10 +83,10 @@ export default async function HomePage({
           <p className="hidden text-xs text-muted-foreground md:block">함께하는 방법</p>
           <h1 className="text-3xl font-bold tracking-tight md:mt-3">왕왕랜드의 오늘</h1>
           <p className="mt-1 text-base leading-relaxed text-muted-foreground md:mt-3 md:text-sm">처음 방문하시는 분도 함께할 수 있어요.</p>
-          <div className="mt-4 flex items-center gap-3 md:grid md:grid-cols-2 md:gap-2">
-            <Link href="/volunteer" className="inline-flex min-h-control flex-1 items-center justify-center rounded-panel bg-primary px-3 text-base font-semibold text-primary-foreground transition-colors hover:bg-brand-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:min-h-touch md:text-sm">봉사 신청하기</Link>
-            <Link href="#volunteer-calendar" className="hidden min-h-touch items-center justify-center rounded-lg border border-border bg-card px-3 text-sm font-medium text-foreground hover:bg-muted md:inline-flex">봉사 일정 확인</Link>
-            <Link href="/about" className="inline-flex min-h-touch items-center px-2 text-sm font-medium text-muted-foreground hover:text-primary md:col-span-2 md:w-fit md:px-0">첫 방문 안내</Link>
+          <div className="mt-4 grid grid-cols-2 items-center gap-2">
+            <Link href="/volunteer" className="inline-flex min-h-control items-center justify-center rounded-panel bg-primary px-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-brand-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:text-base md:text-sm">봉사 신청하기</Link>
+            <Link href="#volunteer-calendar" className="inline-flex min-h-control items-center justify-center rounded-panel border border-border bg-card px-2 text-sm font-semibold text-foreground hover:bg-muted sm:text-base md:text-sm">봉사 일정 확인</Link>
+            <Link href="/about" className="col-span-2 inline-flex min-h-touch w-fit items-center text-sm font-medium text-muted-foreground hover:text-primary">첫 방문 안내</Link>
           </div>
         </div>
       </section>
@@ -186,7 +186,7 @@ export default async function HomePage({
         <SectionHeading
           id="volunteer-calendar-heading"
           title="봉사 일정"
-          description="월별 봉사 일정과 휴무일을 확인하세요."
+          description="날짜를 선택해 봉사 일정과 휴무일을 확인하세요."
           href="/calendar"
           linkLabel="전체 일정"
         />
