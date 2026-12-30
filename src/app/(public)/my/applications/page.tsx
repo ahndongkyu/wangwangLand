@@ -3,7 +3,6 @@ import Link from "next/link"
 import { applicationDate } from "@/features/applications/lib/admin-list"
 import { adoptionStatusLabel } from "@/features/applications/lib/adoption-workflow"
 import { volunteerToday } from "@/features/applications/lib/volunteer-operating-hours"
-import { ChevronDown } from "lucide-react"
 import { VolunteerPreparationGuide } from "@/features/applications/components/volunteer-preparation-guide"
 import { VolunteerContactGuide } from "@/features/applications/components/volunteer-contact-guide"
 
@@ -137,9 +136,9 @@ export default async function MyApplicationsPage({ searchParams }: { searchParam
   }
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-gutter py-section sm:px-6 md:py-12">
+    <div className="mx-auto w-full max-w-4xl [overflow-wrap:anywhere] px-gutter py-section sm:px-6 md:py-12">
       <header className="mb-section md:mb-8">
-        <Link href="/my" className="mb-3 inline-flex min-h-11 items-center text-sm text-muted-foreground hover:text-primary">← 마이페이지</Link>
+        <Link href="/my" className="mb-3 inline-flex min-h-touch items-center text-sm text-muted-foreground hover:text-primary">마이페이지</Link>
         <h1 className="text-2xl font-bold text-foreground md:text-3xl">나의 신청 내역</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           확정 일정과 준비 안내를 확인하고, 필요한 경우 변경을 요청하세요.
@@ -152,10 +151,10 @@ export default async function MyApplicationsPage({ searchParams }: { searchParam
           아직 신청 내역이 없습니다.
           <div className="mt-4 flex justify-center gap-3">
             <Link href="/adopt" className="inline-flex min-h-touch items-center text-sm font-medium text-primary hover:underline md:min-h-0">
-              입양 신청 →
+              입양 신청
             </Link>
             <Link href="/volunteer" className="inline-flex min-h-touch items-center text-sm font-medium text-primary hover:underline md:min-h-0">
-              봉사 신청 →
+              봉사 신청
             </Link>
           </div>
         </div>
@@ -164,112 +163,118 @@ export default async function MyApplicationsPage({ searchParams }: { searchParam
           {/* ── 봉사 신청 ───────────────────────────────────── */}
           {activeVolunteers.length > 0 && (
             <section>
-              <h2 className="mb-3 text-base font-semibold text-foreground">봉사 신청</h2>
-              <div className="space-y-2">
+              <h2 className="mb-3 text-lg font-semibold text-foreground">봉사 신청</h2>
+              <div className="space-y-4">
                 {activeVolunteers.map((v) => {
                   const confirmed = schedules[v.id] ?? []
                   const isPast = allDatesPast(visitDates(v))
-                  const canRequestEdit = v.status !== "반려" && v.status !== "취소" && !isPast && !eventRes.error
-                  const isRescheduleMode = v.status === "승인" || v.status === "일정변경요청"
-                  const editBtnLabel = isRescheduleMode ? "일정변경 요청" : "일정 변경"
+                  const showEdit = v.status !== "반려" && v.status !== "일정변경요청"
+                  const canRequestEdit = showEdit && !isPast && !eventRes.error
+                  const editBtnLabel = v.status === "승인" ? "일정 변경 요청" : "일정 변경"
 
                   return (
-                    <details key={v.id} id={`volunteer-${v.id}`} open={selectedApplication === v.id} className="group scroll-mt-24 overflow-hidden rounded-xl border border-border bg-card">
-                      {/* ── 요약 행: 날짜 + 상태 ── */}
-                      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-gutter py-gutter hover:bg-secondary/30 md:px-5 [&::-webkit-details-marker]:hidden">
-                        <div className="min-w-0">
-                          <p className="text-sm font-medium text-foreground">
-                            {confirmed.length ? `${applicationDate(confirmed[0], true)}${confirmed.length > 1 ? ` 외 ${confirmed.length - 1}건` : ""}` : ["접수", "검토중"].includes(v.status) ? `${volunteerDateLabel(v.available_dates, v.available_days)} · ${v.available_time || "시간 미입력"}` : "확정 일정 없음"}
-                          </p>
-                          <p className="mt-0.5 text-xs text-muted-foreground">
-                            {confirmed.length ? "확정 일정" : "신청"} · {v.party_size}명 · 신청 {applicationDate(v.submitted_at, true)}
-                          </p>
-                        </div>
-                        <div className="flex shrink-0 items-center gap-2">
-                          <Badge className={cn("border-0 font-semibold", statusBadgeClass(v.status))}>
-                            {v.status}
-                          </Badge>
-                          <ChevronDown className="size-4 text-muted-foreground transition-transform duration-200 group-open:rotate-180" />
-                        </div>
-                      </summary>
-
-                      {/* ── 펼쳐지는 상세 ── */}
-                      <div className="border-t border-border/60 px-gutter pb-4 pt-3 space-y-3 md:px-5">
-                        <section className="rounded-lg bg-muted/40 p-4">
-                          <h3 className="text-sm font-semibold">{confirmed.length ? "확정 봉사 일정" : "일정 안내"}</h3>
-                          {confirmed.length ? <ul className="mt-3 space-y-2 text-sm">{confirmed.map(iso => <li key={iso}>{applicationDate(iso, true)}</li>)}</ul> : <p className="mt-2 text-sm text-muted-foreground">{eventRes.error ? "확정 일정을 불러오지 못했습니다." : v.status === "승인" ? "방문 전 운영진에게 확정 일정을 확인해주세요." : ["접수", "검토중"].includes(v.status) ? "운영진 확인 후 일정이 확정됩니다." : "등록된 확정 일정이 없습니다."}</p>}
-                        </section>
-                        {v.status === "일정변경요청" && <section className="rounded-lg border border-border p-4"><h3 className="text-sm font-semibold">일정변경 검토 중</h3><p className="mt-2 text-sm">{v.reschedule_dates?.map(date => applicationDate(date)).join(", ")} · {v.reschedule_time} · 요청 {v.reschedule_party_size ?? v.party_size}명 (현재 {v.party_size}명)</p><p className="mt-2 text-xs text-muted-foreground">승인 전까지 기존 확정 일정이 유지됩니다.</p></section>}
-                        {/* 운영진 메모 */}
-                        {v.status === "반려" && v.admin_note && (
-                          <div className="rounded-lg bg-muted/40 px-4 py-3 text-sm">
-                            <h3 className="font-semibold">거절 사유</h3>
-                            <p className="mt-1.5 whitespace-pre-line break-words leading-relaxed">{v.admin_note}</p>
-                          </div>
-                        )}
-                        {v.status !== "반려" && v.admin_note && (
-                          <details className="rounded-lg bg-muted/40 px-4 py-3 text-sm text-foreground">
-                            <summary className="min-h-11 content-center cursor-pointer font-semibold">운영진 안내</summary>
-                            <p className="mt-1.5 whitespace-pre-line leading-relaxed">{v.admin_note}</p>
-                          </details>
-                        )}
-                        <VolunteerPreparationGuide showApprovalNotice={["접수", "검토중"].includes(v.status)} />
-                        <VolunteerContactGuide />
-
-                        {/* 날짜별 출근 예정 운영진 */}
-                        {visitDates(v).length > 0 && (
-                          <div className="rounded-md border border-primary/20 bg-primary/5 px-3 py-2.5">
-                            <p className="text-xs font-semibold text-foreground">봉사일 운영진 출근 예정</p>
-                            <div className="mt-2 space-y-2">
-                              {visitDates(v).map((date) => {
-                                const list = staffByDate[date] ?? []
-                                const wd = ["일", "월", "화", "수", "목", "금", "토"][new Date(date).getDay()]
-                                return (
-                                  <div key={date}>
-                                    <p className="text-xs font-medium text-foreground">
-                                      {date.slice(5).replace("-", "/")} ({wd})
-                                    </p>
-                                    <div className="mt-0.5 pl-2">
-                                      <StaffAvailabilityDisplay items={list} showNote />
-                                    </div>
-                                  </div>
-                                )
-                              })}
-                            </div>
-                          </div>
-                        )}
-
-                        {/* ── 버튼 행 ── */}
-                        <div className="flex flex-wrap items-center gap-2 border-t border-border/60 pt-3">
-                          {/* 일정 변경 / 일정변경 요청 */}
-                          {v.status === "일정변경요청" ? (
-                            <span className="rounded-md border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-500 cursor-not-allowed dark:border-blue-800/40 dark:bg-blue-950/20 dark:text-blue-400">
-                              변경 검토 중
-                            </span>
-                          ) : canRequestEdit ? (
-                            <Link
-                              href={`/my/applications/volunteer/${v.id}/edit`}
-                              className="inline-flex min-h-11 items-center rounded-lg border border-border bg-background px-3 py-2 text-sm font-semibold text-foreground hover:bg-secondary"
-                            >
-                              {editBtnLabel}
-                            </Link>
-                          ) : v.status !== "반려" && v.status !== "취소" ? (
-                            <span className="rounded-md border border-border/50 bg-background px-3 py-1.5 text-xs font-semibold text-muted-foreground/40 cursor-not-allowed">
-                              {editBtnLabel}
-                            </span>
-                          ) : null}
-
-                          {/* 신청 취소 */}
-                          <CancelMyApplicationButton
-                            id={v.id}
-                            kind="volunteer"
-                            triggerClassName="inline-flex min-h-11 items-center rounded-lg border border-border bg-background px-3 py-2 text-sm font-semibold text-muted-foreground hover:border-destructive/40 hover:text-destructive"
-                          />
-                        </div>
+                    <article key={v.id} id={`volunteer-${v.id}`} aria-current={selectedApplication === v.id ? "true" : undefined}
+                      className="scroll-mt-topbar space-y-4 rounded-panel border border-border bg-card p-gutter aria-[current=true]:border-primary md:p-5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <Badge className={cn("h-auto rounded-lg border-0 px-2.5 py-1 font-semibold", statusBadgeClass(v.status))}>
+                          {v.status === "일정변경요청" ? "일정 변경 검토 중" : v.status}
+                        </Badge>
+                        <p className="text-sm text-muted-foreground">
+                          {v.party_size}명 · <span className="inline-block">신청 {formatDate(v.submitted_at)}</span>
+                        </p>
                       </div>
-                    </details>
+
+                      <section className="rounded-panel bg-muted/50 p-gutter">
+                        <h3 className="text-sm font-semibold">{confirmed.length ? "확정 봉사 일정" : "일정 안내"}</h3>
+                        {confirmed.length ? (
+                          <ul className="mt-1 space-y-1 font-semibold tabular-nums">
+                            {confirmed.map(iso => <li key={iso}>{applicationDate(iso, true)}</li>)}
+                          </ul>
+                        ) : (
+                          <>
+                            {["접수", "검토중"].includes(v.status) && (
+                              <p className="mt-1 font-semibold tabular-nums">
+                                {volunteerDateLabel(v.available_dates, v.available_days)} · <span className="inline-block">{v.available_time || "시간 미입력"}</span>
+                              </p>
+                            )}
+                            <p className="mt-1 text-sm text-muted-foreground">
+                              {eventRes.error ? "확정 일정을 불러오지 못했습니다." : v.status === "승인" ? "방문 전 운영진에게 확정 일정을 확인해주세요." : ["접수", "검토중"].includes(v.status) ? "운영진 확인 후 일정이 확정됩니다." : "등록된 확정 일정이 없습니다."}
+                            </p>
+                          </>
+                        )}
+                      </section>
+                      {v.status === "일정변경요청" && (
+                        <section className="rounded-panel bg-secondary p-gutter">
+                          <h3 className="text-sm font-semibold">변경 요청 일정</h3>
+                          <p className="mt-1 flex flex-wrap gap-x-2 font-semibold tabular-nums">
+                            {v.reschedule_dates?.length ? v.reschedule_dates.map(date => (
+                              <span key={date}>{applicationDate(date)}</span>
+                            )) : <span>날짜 미입력</span>}
+                          </p>
+                          <p className="mt-1 text-sm">방문 시간 {v.reschedule_time || "미입력"}</p>
+                          <p className="mt-1 text-sm">요청 {v.reschedule_party_size ?? v.party_size}명 (현재 {v.party_size}명)</p>
+                          <p className="mt-1 text-sm text-muted-foreground">승인 전까지 기존 확정 일정이 유지됩니다.</p>
+                        </section>
+                      )}
+                      {v.admin_note && (
+                        <section className="border-t border-border pt-4">
+                          <h3 className="font-semibold">{v.status === "반려" ? "거절 사유" : "운영진 안내"}</h3>
+                          <p className="mt-1 whitespace-pre-line text-sm leading-relaxed">{v.admin_note}</p>
+                        </section>
+                      )}
+                      {/* 날짜별 출근 예정 운영진 */}
+                      {visitDates(v).length > 0 && (
+                        <div className="border-t border-border pt-4">
+                          <p className="font-semibold">봉사일 운영진 출근 예정</p>
+                          <div className="mt-2 space-y-2">
+                            {visitDates(v).map((date) => {
+                              const list = staffByDate[date] ?? []
+                              const wd = ["일", "월", "화", "수", "목", "금", "토"][new Date(date).getDay()]
+                              return (
+                                <div key={date}>
+                                  <p className="text-sm font-medium">
+                                    {date.slice(5).replace("-", "/")} ({wd})
+                                  </p>
+                                  <div className="mt-1">
+                                    <StaffAvailabilityDisplay items={list} showNote />
+                                  </div>
+                                </div>
+                              )
+                            })}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* ── 버튼 행 ── */}
+                      <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
+                        {/* 일정 변경 / 일정변경 요청 */}
+                        {canRequestEdit ? (
+                          <Link
+                            href={`/my/applications/volunteer/${v.id}/edit`}
+                            className="inline-flex min-h-touch items-center justify-center rounded-lg border border-border bg-background px-3 py-2 text-sm font-semibold text-foreground hover:bg-secondary"
+                          >
+                            {editBtnLabel}
+                          </Link>
+                        ) : showEdit ? (
+                          <span aria-disabled="true" className="inline-flex min-h-touch items-center rounded-lg border border-border bg-muted px-3 text-sm text-muted-foreground">
+                            {editBtnLabel}
+                          </span>
+                        ) : null}
+
+                        {/* 신청 취소 */}
+                        <CancelMyApplicationButton
+                          id={v.id}
+                          kind="volunteer"
+                          triggerClassName="inline-flex min-h-touch items-center justify-center rounded-lg border border-border bg-background px-3 py-2 text-sm font-semibold text-muted-foreground hover:border-destructive/40 hover:text-destructive"
+                        />
+                      </div>
+                    </article>
                   )
                 })}
+              </div>
+              <div className="mt-section space-y-4">
+                <VolunteerPreparationGuide showApprovalNotice={activeVolunteers.some(v => ["접수", "검토중"].includes(v.status))} />
+                <VolunteerContactGuide />
               </div>
             </section>
           )}
@@ -277,51 +282,39 @@ export default async function MyApplicationsPage({ searchParams }: { searchParam
           {/* ── 입양 신청 ───────────────────────────────────── */}
           {activeAdoptions.length > 0 && (
             <section>
-              <h2 className="mb-3 text-base font-semibold text-foreground">입양 신청</h2>
-              <div className="space-y-2">
+              <h2 className="mb-3 text-lg font-semibold text-foreground">입양 신청</h2>
+              <div className="space-y-4">
                 {activeAdoptions.map((a) => {
                   const animalName = relatedAnimalName(a.dog) ?? relatedAnimalName(a.cat) ?? a.preferred_animal
                   return (
-                    <details key={a.id} className="group overflow-hidden rounded-xl border border-border bg-card">
-                      {/* ── 요약 행: 신청 항목 + 상태 ── */}
-                      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-gutter py-gutter hover:bg-secondary/30 md:px-5 [&::-webkit-details-marker]:hidden">
-                        <div className="min-w-0">
-                          <p className="break-words text-sm font-medium text-foreground">
-                            {animalName ? `${animalName} 입양 신청` : "입양 신청"}
-                          </p>
-                          <p className="mt-0.5 text-xs text-muted-foreground">
-                            {formatDate(a.submitted_at)} 신청
-                          </p>
+                    <article key={a.id} className="space-y-4 rounded-panel border border-border bg-card p-gutter md:p-5">
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div className="min-w-0 flex-1">
+                          <h3 className="font-semibold">{animalName ? `${animalName} 입양 신청` : "입양 신청"}</h3>
+                          <p className="mt-1 text-sm text-muted-foreground">{formatDate(a.submitted_at)} 신청</p>
                         </div>
-                        <div className="flex shrink-0 items-center gap-2">
-                          <Badge className={cn("border-0 font-semibold", statusBadgeClass(a.status))}>
-                            {adoptionStatusLabel(a.status, a.completed_at)}
-                          </Badge>
-                          <ChevronDown className="size-4 text-muted-foreground transition-transform duration-200 group-open:rotate-180" />
-                        </div>
-                      </summary>
-
-                      {/* ── 펼쳐지는 상세 ── */}
-                      <div className="border-t border-border/60 px-gutter pb-4 pt-3 space-y-3 md:px-5">
-                        {a.admin_note && (
-                          <div className="rounded-md bg-secondary/50 px-3 py-2 text-xs text-foreground">
-                            <span className="font-semibold text-muted-foreground">운영진 메모 · </span>
-                            {a.admin_note}
-                          </div>
-                        )}
-
-                        {/* ── 버튼 행 ── */}
-                        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3">
-                          <Link href={`/my/applications/adoption/${a.id}`} className="inline-flex min-h-11 items-center rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground">신청 상세 · 방문 서류</Link>
-                          {!a.completed_at && ["접수", "검토중", "승인"].includes(a.status) &&
-                          <CancelMyApplicationButton
-                            id={a.id}
-                            kind="adoption"
-                            triggerClassName="inline-flex min-h-11 items-center rounded-lg border border-border bg-background px-3 py-2 text-sm font-semibold text-muted-foreground hover:border-destructive/40 hover:text-destructive"
-                          />}
-                        </div>
+                        <Badge className={cn("h-auto rounded-lg border-0 px-2.5 py-1 font-semibold", statusBadgeClass(a.status))}>
+                          {adoptionStatusLabel(a.status, a.completed_at)}
+                        </Badge>
                       </div>
-                    </details>
+                      {a.admin_note && (
+                        <div className="rounded-panel bg-muted/50 p-gutter text-sm">
+                          <span className="font-semibold text-muted-foreground">운영진 안내</span>
+                          <p className="mt-1 whitespace-pre-line leading-relaxed">{a.admin_note}</p>
+                        </div>
+                      )}
+
+                      {/* ── 버튼 행 ── */}
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3">
+                        <Link href={`/my/applications/adoption/${a.id}`} className="inline-flex min-h-11 items-center rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground">신청 상세 · 방문 서류</Link>
+                        {!a.completed_at && ["접수", "검토중", "승인"].includes(a.status) &&
+                        <CancelMyApplicationButton
+                          id={a.id}
+                          kind="adoption"
+                          triggerClassName="inline-flex min-h-11 items-center rounded-lg border border-border bg-background px-3 py-2 text-sm font-semibold text-muted-foreground hover:border-destructive/40 hover:text-destructive"
+                        />}
+                      </div>
+                    </article>
                   )
                 })}
               </div>
@@ -334,7 +327,7 @@ export default async function MyApplicationsPage({ searchParams }: { searchParam
       {(cancelledVolunteers.length > 0 || cancelledAdoptions.length > 0) && (
         <div className="mt-10 space-y-4">
           <h2 className="text-sm font-semibold text-muted-foreground">취소된 신청</h2>
-          <div className="space-y-2 opacity-70">
+          <div className="space-y-3">
             {[
               ...cancelledVolunteers.map((v) => ({ ...v, kind: "volunteer" as const })),
               ...cancelledAdoptions.map((a) => ({ ...a, kind: "adoption" as const })),
@@ -350,38 +343,16 @@ export default async function MyApplicationsPage({ searchParams }: { searchParam
                     })()
 
                 return (
-                  <details key={item.id} className="group overflow-hidden rounded-xl border border-border bg-card">
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-gutter py-gutter hover:bg-secondary/30 md:px-5 [&::-webkit-details-marker]:hidden">
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium text-muted-foreground">{title}</p>
-                        <p className="mt-0.5 text-xs text-muted-foreground/60">
-                          {formatDate(item.submitted_at)} 신청
-                        </p>
+                  <article key={item.id} className="rounded-panel border border-border bg-card p-gutter">
+                    <h3 className="font-medium">{title}</h3>
+                    <p className="mt-1 text-sm text-muted-foreground">{formatDate(item.submitted_at)} 신청</p>
+                    {item.cancel_reason && (
+                      <div className="mt-3 border-t border-border pt-3 text-sm">
+                        <h4 className="font-medium">취소 사유</h4>
+                        <p className="mt-1 whitespace-pre-line leading-relaxed">{item.cancel_reason}</p>
                       </div>
-                      <div className="flex shrink-0 items-center gap-2">
-                        <Badge className="border-0 bg-muted text-[11px] font-semibold text-muted-foreground/60">
-                          취소
-                        </Badge>
-                        <ChevronDown className="size-4 text-muted-foreground/40 transition-transform duration-200 group-open:rotate-180" />
-                      </div>
-                    </summary>
-                    <div className="border-t border-border/60 px-5 pb-4 pt-3 space-y-2.5">
-                      {/* 직접 취소 */}
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">
-                          취소
-                        </span>
-                        <span>취소된 신청입니다.</span>
-                      </div>
-                      {/* 취소사유 */}
-                      {item.cancel_reason && (
-                        <div className="rounded-md bg-secondary/40 px-3 py-2.5 text-xs text-muted-foreground">
-                          <p className="mb-1 text-[10px] font-bold uppercase tracking-wide text-muted-foreground/70">취소사유</p>
-                          <p className="whitespace-pre-line break-words leading-relaxed">{item.cancel_reason}</p>
-                        </div>
-                      )}
-                    </div>
-                  </details>
+                    )}
+                  </article>
                 )
               })}
           </div>
