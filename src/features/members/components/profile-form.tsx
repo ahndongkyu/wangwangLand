@@ -99,22 +99,27 @@ export function ProfileForm({ profile, startEditing = false }: Props) {
 
   const avatarSrc = preview ?? saved.avatar
   return (
-    <section aria-labelledby="profile-settings-title" className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+    <section aria-labelledby="profile-settings-title" className="rounded-panel border border-border bg-card p-gutter sm:p-6">
       {cropSrc && <ImageCropModal imageSrc={cropSrc} aspect={1} circular onDone={handleCropDone} onCancel={() => setCropSrc(null)} />}
-      <div className="mb-5 flex items-center justify-between gap-3">
-        <div><h2 id="profile-settings-title" className="text-lg font-semibold">프로필 정보</h2><p className="mt-1 text-sm text-muted-foreground">사진과 연락처를 관리하세요.</p></div>
-        {!isEditing && <Button type="button" variant="outline" className="min-h-11" onClick={() => { setError(null); setIsEditing(true) }}>수정</Button>}
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h2 id="profile-settings-title" className="text-section-title font-semibold">프로필 정보</h2>
+        {!isEditing && <Button type="button" variant="outline" className="min-h-touch px-4" aria-label="프로필 수정" onClick={() => { setError(null); setIsEditing(true) }}>수정</Button>}
       </div>
       {!saved.phone && <p role="status" className="mb-5 rounded-lg border border-primary/25 bg-primary/5 p-3 text-sm leading-relaxed">신청 안내를 받을 전화번호를 등록해주세요. 등록 후 다른 서비스를 이용할 수 있습니다.</p>}
-      <form onSubmit={handleSubmit} className="grid gap-5 sm:grid-cols-[150px_minmax(0,1fr)]">
-        <div className="flex items-center gap-4 sm:flex-col sm:items-center sm:border-r sm:border-border sm:pr-5">
-          <button type="button" aria-label="프로필 사진 변경" disabled={pending} onClick={() => fileRef.current?.click()} className="relative size-16 shrink-0 overflow-hidden rounded-full border border-border bg-secondary transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50 sm:size-20">
-            {avatarSrc ? <Image src={avatarSrc} alt="" fill sizes="80px" className="object-cover" /> : <User aria-hidden="true" className="size-full p-4 text-muted-foreground" />}
+      <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-[150px_minmax(0,1fr)]">
+        <div className="sm:border-r sm:border-border sm:pr-5">
+          <button type="button" aria-label="프로필 사진 변경" disabled={pending} onClick={() => fileRef.current?.click()} className="flex items-center gap-4 rounded-panel text-left transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50 sm:flex-col sm:text-center">
+            <span className="relative size-16 shrink-0 overflow-hidden rounded-full border border-border bg-secondary sm:size-20">
+              {avatarSrc ? <Image src={avatarSrc} alt="" fill sizes="80px" className="object-cover" /> : <User aria-hidden="true" className="size-full p-4 text-muted-foreground" />}
+            </span>
+            <span className="text-sm font-medium text-primary">
+              사진 변경
+              <span className="mt-1 block font-normal text-muted-foreground">이미지 최대 5MB</span>
+            </span>
           </button>
-          <div className="sm:text-center"><button type="button" disabled={pending} onClick={() => fileRef.current?.click()} className="min-h-11 text-sm font-medium text-primary hover:underline disabled:opacity-50">사진 변경</button><p className="text-xs text-muted-foreground">이미지 최대 5MB</p></div>
           <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
         </div>
-        <fieldset disabled={pending} className="min-w-0 space-y-5">
+        <fieldset disabled={pending} className="min-w-0 space-y-4">
           <div className="space-y-2"><label htmlFor={isEditing ? "nickname" : undefined} className="text-sm font-medium">닉네임</label>
             {isEditing ? <><Input id="nickname" name="nickname" defaultValue={saved.nickname} required minLength={2} maxLength={20} pattern={NICKNAME_PATTERN_RAW} title={NICKNAME_HINT} aria-describedby="nickname-hint" className="min-h-11" /><p id="nickname-hint" className="text-xs text-muted-foreground">{NICKNAME_HINT}</p></> : <p className="text-sm [overflow-wrap:anywhere]">{saved.nickname}</p>}
           </div>
@@ -122,7 +127,7 @@ export function ProfileForm({ profile, startEditing = false }: Props) {
             {isEditing ? <><PhoneInput id="phone" name="phone" defaultValue={saved.phone ?? ""} pattern={MOBILE_PHONE_PATTERN_RAW} title={MOBILE_PHONE_HINT} maxLength={13} required aria-describedby="phone-hint" className="min-h-11" /><p id="phone-hint" className="text-xs text-muted-foreground">봉사·입양 신청 안내에 사용합니다.</p></> : <p className="text-sm tabular-nums">{saved.phone ?? "미등록"}</p>}
           </div>
           {error && <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">{error}</p>}
-          {isEditing && <div className="flex gap-2 border-t border-border pt-4">{saved.phone && <Button type="button" variant="outline" className="min-h-11 flex-1" onClick={cancelEditing}>취소</Button>}<Button type="submit" className="min-h-11 flex-1">{pending ? "저장 중…" : "변경사항 저장"}</Button></div>}
+          {isEditing && <div className="flex gap-2 border-t border-border pt-4">{saved.phone && <Button type="button" variant="outline" className="min-h-control flex-1" onClick={cancelEditing}>취소</Button>}<Button type="submit" className="min-h-control flex-1">{pending ? "저장 중…" : "변경사항 저장"}</Button></div>}
         </fieldset>
       </form>
     </section>

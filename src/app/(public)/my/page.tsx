@@ -41,18 +41,18 @@ export default async function MyPage({ searchParams }: { searchParams: Promise<{
   const buttonClass = "inline-flex min-h-11 items-center justify-center rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring"
   return (
     <div className="mx-auto w-full max-w-4xl px-gutter py-section sm:px-6 md:py-10">
-      <header className="mb-5"><h1 className="text-2xl font-bold tracking-tight md:text-3xl">마이페이지</h1><p className="mt-1 text-sm text-muted-foreground">내 활동과 계정 정보를 한곳에서 확인하세요.</p></header>
-      <section aria-label="내 프로필" className="mb-5 flex items-center gap-3 rounded-2xl border border-border bg-card p-4 sm:p-5">
+      <header className="mb-4"><h1 className="text-page-title font-bold tracking-tight md:text-3xl">마이페이지</h1></header>
+      {!settings && <section aria-label="내 프로필" className="mb-4 flex items-center gap-3 rounded-panel border border-border bg-card p-gutter sm:p-5">
         <div className="relative size-12 shrink-0 overflow-hidden rounded-full bg-secondary">
           {profile.avatar_url ? <Image src={profile.avatar_url} alt="" fill sizes="48px" className="object-cover" /> : <User aria-hidden="true" className="size-full p-3 text-muted-foreground" />}
         </div>
         <div className="min-w-0 flex-1"><p className="font-semibold [overflow-wrap:anywhere]">{profile.nickname} 님</p><p className="mt-0.5 text-xs text-muted-foreground">{profile.role === "admin" ? "관리자" : profile.role === "staff" ? "운영진" : "회원"}</p></div>
         <Link href="/my?tab=settings&edit=1" className={buttonClass + " shrink-0 px-3"}>프로필 수정</Link>
-      </section>
-      <nav aria-label="마이페이지 메뉴" className="mb-6 flex border-b border-border">
-        {[{ href: "/my", label: "내 활동", active: !settings }, { href: "/my?tab=settings", label: "계정 설정", active: settings }].map(tab => <Link key={tab.href} href={tab.href} aria-current={tab.active ? "page" : undefined} className={`min-h-12 flex-1 border-b-2 px-4 py-3 text-center text-sm font-semibold transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-ring ${tab.active ? "border-primary text-primary" : "border-transparent text-muted-foreground"}`}>{tab.label}</Link>)}
+      </section>}
+      <nav aria-label="마이페이지 메뉴" className="mb-section flex border-b border-border">
+        {[{ href: "/my", label: "내 활동", active: !settings }, { href: "/my?tab=settings", label: "계정 설정", active: settings }].map(tab => <Link key={tab.href} href={tab.href} aria-current={tab.active ? "page" : undefined} className={`min-h-control flex-1 border-b-2 px-4 py-3 text-center text-base font-semibold transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-ring ${tab.active ? "border-primary text-primary" : "border-transparent text-muted-foreground"}`}>{tab.label}</Link>)}
       </nav>
-      {settings ? <div className="space-y-5">
+      {settings ? <div className="space-y-4">
         <ProfileForm key={query.edit ?? "view"} profile={profile} startEditing={query.edit === "1"} />
         <MarketingConsentToggle agreedAt={profile.marketing_agreed_at} />
         <DevicePushSettings />

@@ -35,20 +35,13 @@ export function MarketingConsentToggle({ agreedAt }: Props) {
   }
 
   return (
-    <div className="w-full rounded-2xl border border-border bg-card p-5 sm:p-6">
+    <div className="w-full rounded-panel border border-border bg-card p-gutter sm:p-6">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
-          <h2 className="flex items-center gap-1.5 text-base font-semibold text-foreground">
+          <h2 className="flex items-center gap-1.5 text-section-title font-semibold text-foreground">
             {agreed ? <Bell className="size-4 text-primary" /> : <BellOff className="size-4 text-muted-foreground" />}
             공지·소식 수신 동의
           </h2>
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-            새 공지·일상 등 소식을 받는 선택 동의입니다. 실제 수신을 위해 아래에서 기기 알림도 연결해 주세요.
-            <br />
-            <span className="text-[11px] text-muted-foreground/70">
-              동의를 해제해도 신청 승인·일정 변경 알림은 별도로 유지됩니다.
-            </span>
-          </p>
         </div>
 
         <button
@@ -70,6 +63,9 @@ export function MarketingConsentToggle({ agreedAt }: Props) {
           /></span>
         </button>
       </div>
+      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+        새 공지와 일상 소식을 받으려면 기기 알림도 연결해 주세요. 동의를 해제해도 신청 승인·일정 변경 알림은 유지됩니다.
+      </p>
     </div>
   )
 }

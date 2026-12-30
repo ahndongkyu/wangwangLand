@@ -45,8 +45,8 @@ export function DevicePushSettings() {
     finally { busy.current = false; setPending(false) }
   }
 
-  return <section id="device-notifications" aria-label="기기 알림 설정" className="scroll-mt-24 rounded-2xl border border-border bg-card p-5 sm:p-6">
-    <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">이 기기의 알림</h2><span className="rounded-md bg-secondary px-2 py-1 text-sm text-foreground" role="status">{labels[state]}</span></div>
+  return <section id="device-notifications" aria-label="기기 알림 설정" className="scroll-mt-24 rounded-panel border border-border bg-card p-gutter sm:p-6">
+    <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-section-title font-semibold">이 기기의 알림</h2><span className="rounded-md bg-secondary px-2 py-1 text-sm text-foreground" role="status">{labels[state]}</span></div>
     <p className="mt-2 text-sm text-muted-foreground">신청 승인·일정 변경 등의 알림을 받습니다. 공지·소식 수신 동의와 별도로 설정합니다.</p>
     {state === "install" && <p className="mt-3 text-sm">Safari에서 공유 → 홈 화면에 추가한 뒤, 설치된 왕왕랜드를 열어 알림을 설정해 주세요.</p>}
     {state === "blocked" && <p className="mt-3 text-sm">브라우저 또는 기기 설정에서 왕왕랜드의 알림을 허용한 뒤 상태를 다시 확인해 주세요.</p>}
