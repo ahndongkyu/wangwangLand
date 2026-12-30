@@ -24,16 +24,14 @@ export default async function OnboardingPage({
   )
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col items-center px-4 py-12 md:py-20">
-      <div className="w-full rounded-2xl border border-border bg-card p-6 shadow-sm md:p-8">
-        <div className="mb-6 text-center md:mb-8">
-          <h1 className="text-xl font-bold text-foreground md:text-2xl">
+    <div className="mx-auto w-full max-w-md px-gutter py-section md:py-20">
+      <div className="rounded-panel border border-border bg-card p-gutter md:p-8">
+        <div className="mb-section">
+          <h1 className="text-page-title font-bold text-foreground">
             가입 정보 입력
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            카카오 로그인이 완료됐어요.
-            <br />
-            아래 정보만 입력하면 바로 활동할 수 있어요.
+            카카오 로그인이 완료됐어요. 가입에 필요한 정보를 입력해 주세요.
           </p>
         </div>
 

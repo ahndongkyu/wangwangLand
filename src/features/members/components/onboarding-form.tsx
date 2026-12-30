@@ -11,17 +11,12 @@ import {
 import {
   MOBILE_PHONE_HINT,
   MOBILE_PHONE_PATTERN_RAW,
+  validateKoreanMobilePhone,
+  validateNickname,
 } from "@/shared/lib/validation"
 import { PhoneInput } from "@/shared/components/phone-input"
 
 const initialState: OnboardingState = { error: null }
-
-// 입력하는 즉시 보여줄 닉네임 안내. 한글 조합 중(ㄱ, ㅏ)에는 오류로 보지 않는다.
-function nicknameProblem(value: string): string | null {
-  if (/[^가-힣ㄱ-ㅎㅏ-ㅣA-Za-z0-9_]/.test(value)) return "띄어쓰기·특수문자·이모지는 쓸 수 없어요. (한글·영문·숫자·_ 2~20자)"
-  if (value.length === 1) return "2자 이상 입력해 주세요."
-  return null
-}
 
 interface Props {
   defaultNickname?: string
@@ -39,6 +34,8 @@ export function OnboardingForm({
 
   // 제출 후 오류가 나도 입력한 닉네임이 지워지지 않도록 직접 관리한다.
   const [nickname, setNickname] = useState(defaultNickname ?? "")
+  const [composing, setComposing] = useState(false)
+  const [phone, setPhone] = useState("")
   const [age, setAge] = useState(false)
   const [terms, setTerms] = useState(false)
   const [privacy, setPrivacy] = useState(false)
@@ -57,17 +54,23 @@ export function OnboardingForm({
     setMarketing(checked)
   }
 
-  const requiredOk = age && terms && privacy
+  const remaining = [age, terms, privacy].filter(checked => !checked).length
+  const phoneValid = validateKoreanMobilePhone(phone).valid
+  const nicknameCheck = validateNickname(nickname)
+  const hasSpaces = nickname !== nickname.trim()
   // 서버 오류(중복 등)는 그 닉네임 그대로일 때만 보여준다. 고치기 시작하면 사라진다.
-  const nicknameError =
-    nicknameProblem(nickname) ??
-    (state.field === "nickname" && state.nickname === nickname.trim() ? state.error : null)
-  const nicknameHint = defaultNickname
+  const nicknameError = !nickname || composing
+    ? null
+    : hasSpaces
+      ? "닉네임에 공백을 넣을 수 없어요."
+      : nicknameCheck.error ?? (state.field === "nickname" && state.nickname === nickname ? state.error : null)
+  const nicknameHint = defaultNickname && nickname === defaultNickname
     ? "카카오 이름으로 채워 두었어요. 원하는 닉네임으로 바꿔도 돼요."
-    : "한글·영문·숫자·_ 로 2~20자 입력해 주세요."
+    : "닉네임을 한글·영문·숫자·_로 2~20자 입력해 주세요."
+  const inputClass = "mt-2 min-h-control w-full rounded-panel border border-border bg-background px-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 aria-invalid:border-destructive"
 
   return (
-    <form action={action} className="space-y-5">
+    <form action={action} className="space-y-4">
       {/* 닉네임 */}
       <div>
         <label htmlFor="nickname" className="block text-sm font-medium text-foreground">
@@ -80,18 +83,20 @@ export function OnboardingForm({
           type="text"
           value={nickname}
           onChange={(e) => setNickname(e.target.value)}
+          onCompositionStart={() => setComposing(true)}
+          onCompositionEnd={() => setComposing(false)}
           minLength={2}
           maxLength={20}
           required
           aria-invalid={!!nicknameError}
           aria-describedby="nickname-help"
-          className="mt-1.5 w-full rounded-lg border border-border bg-background px-4 py-2.5 text-base text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20"
+          className={inputClass}
           placeholder="예: 강아지러버"
         />
         <p
           id="nickname-help"
           role={nicknameError ? "alert" : undefined}
-          className={nicknameError ? "mt-1 text-[11px] font-semibold text-destructive" : "mt-1 text-[11px] text-muted-foreground/80"}
+          className={nicknameError ? "mt-2 text-sm text-destructive" : "mt-2 text-sm text-muted-foreground"}
         >
           {nicknameError ?? nicknameHint}
         </p>
@@ -109,26 +114,32 @@ export function OnboardingForm({
           title={MOBILE_PHONE_HINT}
           maxLength={13}
           required
-          className="mt-1.5 w-full rounded-lg border border-border bg-background px-4 py-2.5 text-base text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus-visible:ring-0 focus-visible:ring-offset-0"
+          onValueChange={setPhone}
+          aria-invalid={!!phone && !phoneValid}
+          aria-describedby="phone-help"
+          className={inputClass}
         />
-        <p className="mt-1 text-[11px] text-muted-foreground/80">
+        <p id="phone-help" className="mt-2 text-sm text-muted-foreground">
+          {!phoneValid && (
+            <span className={phone ? "block text-destructive" : "block"}>{MOBILE_PHONE_HINT}</span>
+          )}
           봉사·입양 상담 연락에만 쓰여요. 운영진만 볼 수 있어요.
         </p>
       </div>
 
       {/* 약관 동의 */}
-      <fieldset className="space-y-2 rounded-xl border border-border bg-card p-4">
-        <legend className="px-1 text-sm font-semibold text-foreground">약관 동의</legend>
+      <fieldset className="min-w-0 rounded-panel border border-border bg-card px-3 pb-3" aria-describedby="agreement-help">
+        <legend className="px-1 text-section-title font-semibold text-foreground">약관 동의</legend>
 
         {/* 전체 동의 */}
-        <label className="flex cursor-pointer items-center gap-2 border-b border-border/60 pb-2 text-sm font-semibold text-foreground">
+        <label className="flex min-h-touch cursor-pointer items-center gap-2 border-b border-border py-2 text-sm font-semibold text-foreground">
           <input
             type="checkbox"
             checked={agreeAll}
             onChange={(e) => handleAgreeAll(e.target.checked)}
-            className="size-4 accent-primary"
+            className="size-5 shrink-0 accent-primary"
           />
-          전체 동의 <span className="text-xs font-normal text-muted-foreground">(선택 항목 포함)</span>
+          <span>전체 동의 <span className="font-normal text-muted-foreground">(선택 항목 포함)</span></span>
         </label>
 
         <AgreeRow
@@ -160,6 +171,9 @@ export function OnboardingForm({
           onChange={setMarketing}
           label="마케팅 정보 수신 동의"
         />
+        <p id="agreement-help" className="mt-2 text-sm text-muted-foreground" aria-live="polite">
+          {remaining > 0 ? `필수 항목 ${remaining}개에 동의해 주세요.` : "필수 항목에 모두 동의했어요."}
+        </p>
 
         {/* 버전 정보 hidden */}
         <input type="hidden" name="terms_version" value={termsVersion} />
@@ -172,16 +186,11 @@ export function OnboardingForm({
 
       <button
         type="submit"
-        disabled={pending || !requiredOk || !!nicknameError || nickname.trim().length < 2}
-        className="w-full rounded-xl bg-primary py-3 text-base font-bold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+        disabled={pending || composing || remaining > 0 || !nicknameCheck.valid || !!nicknameError || !phoneValid}
+        className="min-h-control w-full rounded-panel bg-primary text-base font-bold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {pending ? "저장 중..." : "가입 완료"}
       </button>
-      {!requiredOk && (
-        <p className="text-center text-xs text-muted-foreground">
-          필수 항목 3개에 동의하면 가입할 수 있어요.
-        </p>
-      )}
 
       <AgreementModal
         open={openModal === "terms"}
@@ -217,37 +226,31 @@ function AgreeRow({
   onView?: () => void
 }) {
   return (
-    <label className="flex cursor-pointer items-center gap-2 text-sm text-foreground">
-      <input
-        type="checkbox"
-        name={name}
-        checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
-        className="size-4 accent-primary"
-      />
-      <span
-        className={`shrink-0 rounded-full px-1.5 text-[10px] font-bold ${
-          required
-            ? "bg-destructive/15 text-destructive"
-            : "bg-secondary text-muted-foreground"
-        }`}
-      >
-        {required ? "필수" : "선택"}
-      </span>
-      <span className="flex-1">{label}</span>
+    <div className="flex items-center text-sm">
+      <label className="flex min-h-touch min-w-0 flex-1 cursor-pointer items-center gap-2 py-2">
+        <input
+          type="checkbox"
+          name={name}
+          required={required}
+          checked={checked}
+          onChange={(e) => onChange(e.target.checked)}
+          className="size-5 shrink-0 accent-primary"
+        />
+        <span className={required ? "shrink-0 font-semibold text-destructive" : "shrink-0 text-muted-foreground"}>
+          {required ? "필수" : "선택"}
+        </span>
+        <span className="break-keep">{label}</span>
+      </label>
       {onView && (
         <button
           type="button"
-          onClick={(e) => {
-            e.preventDefault()
-            e.stopPropagation()
-            onView()
-          }}
-          className="text-xs text-muted-foreground underline hover:text-primary"
+          onClick={onView}
+          aria-label={`${label} 내용 보기`}
+          className="min-h-touch min-w-touch text-primary underline underline-offset-4"
         >
           보기
         </button>
       )}
-    </label>
+    </div>
   )
 }
