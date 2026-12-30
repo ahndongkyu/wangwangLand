@@ -68,6 +68,9 @@ export function HomeSidebar({
   const selectedItems = favorites
     .map((key) => HOME_FAVORITE_OPTIONS.find((item) => item.key === key))
     .filter((item): item is (typeof HOME_FAVORITE_OPTIONS)[number] => !!item)
+  const mobile = variant === "mobile"
+  const favoriteHrefs = new Set<string>(mobile ? selectedItems.map(item => item.href) : [])
+
   function openEditor() {
     setDraft(favorites)
     setMessage(null)
@@ -101,11 +104,11 @@ export function HomeSidebar({
     })
   }
 
-  const idPrefix = variant === "mobile" ? "mobile-" : ""
+  const idPrefix = mobile ? "mobile-" : ""
 
   const favoriteEditor = editing ? (
-    <div className="mt-3 rounded-2xl border border-border bg-card p-3 shadow-[0_14px_32px_rgba(88,76,68,0.12)]">
-      <p className="mb-2 text-xs font-semibold text-foreground/80">
+    <div className="mt-3 rounded-panel border border-border bg-card p-3">
+      <p className="mb-2 text-sm font-semibold text-foreground">
         즐겨찾기에 표시할 메뉴
       </p>
       <div
@@ -117,20 +120,20 @@ export function HomeSidebar({
         {HOME_FAVORITE_OPTIONS.map((item) => (
           <label
             key={item.key}
-            className="flex min-h-10 cursor-pointer items-center gap-2 rounded-xl px-2 text-sm text-foreground transition-colors hover:bg-primary/5"
+            className="flex min-h-touch cursor-pointer items-center gap-2 rounded-panel px-2 text-sm text-foreground transition-colors hover:bg-primary/5"
           >
             <input
               type="checkbox"
               checked={draft.includes(item.key)}
               onChange={() => toggleDraft(item.key)}
-              className="size-4 accent-primary"
+              className="size-5 shrink-0 accent-primary"
             />
             <span>{item.label}</span>
           </label>
         ))}
       </div>
       {message && (
-        <p className="mt-2 text-xs text-rose-600" role="alert">
+        <p className="mt-2 text-sm text-destructive" role="alert">
           {message}
         </p>
       )}
@@ -138,7 +141,7 @@ export function HomeSidebar({
         <button
           type="button"
           onClick={() => setEditing(false)}
-          className="min-h-9 rounded-xl border border-border px-3 text-xs font-semibold text-muted-foreground"
+          className="min-h-control flex-1 rounded-panel border border-border px-3 text-sm font-semibold"
         >
           취소
         </button>
@@ -146,7 +149,7 @@ export function HomeSidebar({
           type="button"
           onClick={saveFavorites}
           disabled={pending}
-          className="min-h-9 rounded-xl bg-primary px-3 text-xs font-semibold text-primary-foreground disabled:opacity-60"
+          className="min-h-control flex-1 rounded-panel bg-primary px-3 text-sm font-semibold text-primary-foreground disabled:opacity-60"
         >
           {pending ? "저장 중" : "저장"}
         </button>
@@ -155,42 +158,42 @@ export function HomeSidebar({
   ) : null
 
   const content = (
-    <div className="space-y-8">
+    <div className={mobile ? "space-y-section" : "space-y-8"}>
       <section aria-labelledby={`${idPrefix}favorite-menu-heading`}>
-        <div className="flex min-h-6 items-center justify-between px-2">
+        <div className="flex items-center justify-between">
           <h2
             id={`${idPrefix}favorite-menu-heading`}
-            className="text-xs font-bold tracking-wide text-foreground/70"
+            className={mobile ? "text-section-title font-bold" : "px-2 text-xs font-bold text-foreground/70"}
           >
             내 즐겨찾기
           </h2>
           {profile && (
             <button
               type="button"
-              onClick={openEditor}
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-primary transition-colors duration-200 hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
-              aria-label="즐겨찾기 추가 및 편집"
+              onClick={editing ? () => setEditing(false) : openEditor}
+              className="inline-flex min-h-touch min-w-touch items-center justify-center rounded-panel text-sm font-medium text-primary hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              aria-label={editing ? "즐겨찾기 편집 닫기" : "즐겨찾기 추가 및 편집"}
               aria-expanded={editing}
             >
-              <CirclePlus className="size-5" aria-hidden />
+              {mobile ? (editing ? "닫기" : "편집") : <CirclePlus className="size-5" aria-hidden />}
             </button>
           )}
         </div>
-        <nav className="mt-2 grid gap-1 pl-3" aria-label="즐겨찾기 목록">
+        <nav className={mobile ? "grid grid-cols-2 gap-2" : "mt-2 grid gap-1 pl-3"} aria-label="즐겨찾기 목록">
           {selectedItems.map((item) => (
-            <SidebarLink key={item.key} href={item.href} label={item.label} />
+            <SidebarLink key={item.key} href={item.href} label={item.label} shortcut={mobile} />
           ))}
         </nav>
         {favoriteEditor}
       </section>
 
-      <SidebarMenu idPrefix={idPrefix} />
+      <SidebarMenu mobile={mobile} favoriteHrefs={favoriteHrefs} />
       {profile && <LogoutForm action={signOut}><button type="submit" className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl text-sm text-muted-foreground transition-colors hover:bg-card hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><LogOut className="size-4" aria-hidden />로그아웃</button></LogoutForm>}
     </div>
   )
 
-  if (variant === "mobile") {
-    return <div className="p-3">{content}</div>
+  if (mobile) {
+    return <div className="mt-3">{content}</div>
   }
 
   return (
@@ -215,25 +218,36 @@ const MENU_GROUPS = [
   { label: "보호소 안내", items: [["/about", "센터 소개"], ["/contact", "오시는 길"]] },
 ] as const
 
-function SidebarMenu({ idPrefix }: { idPrefix: string }) {
-  return <>{MENU_GROUPS.map((group, index) => (
-    <section key={group.label} aria-labelledby={`${idPrefix}menu-group-${index}`}>
-      <h2 id={`${idPrefix}menu-group-${index}`} className="px-2 text-xs font-bold tracking-wide text-foreground/70">{group.label}</h2>
-      <nav className="mt-2 grid gap-1 pl-3" aria-label={group.label}>
-        {group.items.map(([href, label]) => <SidebarLink key={href} href={href} label={label} highlight={href === "/volunteer"} />)}
-      </nav>
-    </section>
-  ))}</>
+function SidebarMenu({ mobile, favoriteHrefs }: { mobile: boolean; favoriteHrefs: Set<string> }) {
+  return MENU_GROUPS.map((group, index) => {
+    const items = group.items.filter(([href]) => !favoriteHrefs.has(href))
+    if (!items.length) return null
+    const headingId = `${mobile ? "mobile-" : ""}menu-group-${index}`
+    return (
+      <section key={group.label} aria-labelledby={headingId}>
+        <h2 id={headingId} className={mobile ? "text-section-title font-bold" : "px-2 text-xs font-bold text-foreground/70"}>
+          {group.label}
+        </h2>
+        <nav className={mobile ? "mt-2 grid grid-cols-2 gap-2" : "mt-2 grid gap-1 pl-3"} aria-label={group.label}>
+          {items.map(([href, label]) => (
+            <SidebarLink key={href} href={href} label={label} highlight={href === "/volunteer"} shortcut={mobile} />
+          ))}
+        </nav>
+      </section>
+    )
+  })
 }
 
 function SidebarLink({
   href,
   label,
   highlight = false,
+  shortcut = false,
 }: {
   href: string
   label: string
   highlight?: boolean
+  shortcut?: boolean
 }) {
   const pathname = usePathname()
   const searchParams = useSearchParams()
@@ -252,13 +266,14 @@ function SidebarLink({
       aria-current={isActive ? "page" : undefined}
       className={cn(
         "relative flex min-h-11 items-center rounded-xl border border-transparent px-3 text-sm transition-[color,background-color,border-color,box-shadow] duration-200 hover:border-primary/20 hover:bg-card hover:text-primary hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar active:bg-primary/10 motion-reduce:transition-none",
+        shortcut && "min-h-control justify-center border-border bg-card py-2 text-center text-foreground last:odd:col-span-full",
         isActive
           ? "border-primary/20 bg-card font-semibold text-primary shadow-sm before:absolute before:inset-y-3 before:left-0 before:w-0.5 before:rounded-full before:bg-primary"
           : "text-foreground/80",
         highlight && "volunteer-menu-link"
       )}
     >
-      <span className={cn("truncate", highlight && "volunteer-menu-label font-medium text-primary")}>{label}</span>
+      <span className={cn(shortcut ? "break-keep [overflow-wrap:anywhere]" : "truncate", highlight && "volunteer-menu-label font-medium text-primary")}>{label}</span>
     </Link>
   )
 }

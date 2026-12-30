@@ -55,7 +55,7 @@ export function Header({ profile, mobileSidebar, pendingCounts, userNotification
         {!profile && <LoginLink className="flex min-h-touch min-w-touch items-center justify-center text-sm font-medium md:text-xs lg:hidden">로그인</LoginLink>}
         <div className="lg:hidden">
           <MobileHeaderMenu title="왕왕랜드 메뉴">
-            <div className="flex items-center justify-between gap-2 rounded-2xl border border-border bg-card p-3">{account}<ThemeToggle /></div>
+            <div className="flex items-center justify-between gap-2 rounded-panel border border-border bg-card p-3">{account}<ThemeToggle /></div>
             {canManage && <div className="mt-2 px-3">{adminLink}</div>}
             {mobileSidebar}
             <nav aria-label="외부 채널" className="mt-4 flex justify-center gap-4 border-t border-border pt-3">{channelLinks}</nav>
