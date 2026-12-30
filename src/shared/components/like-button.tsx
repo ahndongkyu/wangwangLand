@@ -134,7 +134,7 @@ export function LikeButton({
       aria-pressed={liked}
       aria-label={liked ? "관심 해제" : "관심 하트 누르기"}
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border font-semibold transition-colors",
+        "inline-flex min-h-touch min-w-touch items-center justify-center gap-2 rounded-full border font-semibold transition-colors md:min-h-0 md:min-w-0 md:gap-1.5",
         padding,
         liked
           ? "border-rose-500/40 bg-rose-500/10 text-rose-600"

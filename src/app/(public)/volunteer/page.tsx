@@ -65,7 +65,7 @@ export default async function VolunteerPage() {
         </p>
         <Link
           href="/onboarding"
-          className="mt-5 inline-flex items-center justify-center rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+          className="mt-5 inline-flex min-h-control items-center justify-center md:min-h-0 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
         >
           가입 마무리하기
         </Link>
@@ -114,11 +114,11 @@ export default async function VolunteerPage() {
   )
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-8 md:px-6 md:py-12">
+    <div className="mx-auto w-full max-w-3xl px-gutter py-section md:px-6 md:py-12">
       <header className="mb-6">
         <p className="text-xs font-semibold text-primary">함께하는 왕왕랜드</p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight text-foreground">봉사 신청</h1>
-        <p className="mt-3 text-sm text-muted-foreground">아이들과 함께할 날짜를 알려주세요.</p>
+        <p className="mt-3 text-base text-muted-foreground md:text-sm">아이들과 함께할 날짜를 알려주세요.</p>
         <p className="mt-4 flex flex-wrap gap-x-3 gap-y-1 text-sm">
           <span className="text-muted-foreground">신청 가능 시간</span>
           <span className="font-semibold">{VOLUNTEER_APPLICATION_TIME_LABEL}</span>

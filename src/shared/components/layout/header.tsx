@@ -39,8 +39,8 @@ export function Header({ profile, mobileSidebar, pendingCounts, userNotification
   const channelLinks = channels.map(item => <a key={item.label} href={item.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-lg px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{item.label}</a>)
   const adminLink = canManage && <Link href="/admin" className="inline-flex min-h-11 items-center rounded-lg px-2 text-xs font-semibold text-primary hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">관리자 사이트</Link>
 
-  return <header className="sticky top-0 z-40 w-full border-b border-border bg-card/95 backdrop-blur">
-    <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-2 px-4 md:px-8 lg:grid lg:h-20 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] 2xl:px-12">
+  return <header className="sticky top-0 z-40 max-md:h-topbar w-full border-b border-border bg-card/95 backdrop-blur">
+    <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-2 px-gutter md:h-16 md:px-8 lg:grid lg:h-20 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] 2xl:px-12">
       <nav aria-label="외부 채널 및 관리자" className="hidden items-center gap-3 lg:flex">{channelLinks}{adminLink}</nav>
       <div className="min-w-0 flex-1 lg:hidden">
         <MobileHeaderTitle><Link href="/" aria-label="왕왕랜드 홈" className="flex min-h-11 w-fit items-center rounded-lg focus-visible:ring-2 focus-visible:ring-ring"><HeaderLogo className="w-[132px]" /></Link></MobileHeaderTitle>
@@ -52,7 +52,7 @@ export function Header({ profile, mobileSidebar, pendingCounts, userNotification
         <div className="hidden lg:block"><ThemeToggle /></div>
         {notification}
         <div className="hidden min-w-0 lg:block">{account}</div>
-        {!profile && <LoginLink className="flex min-h-11 items-center text-xs font-medium lg:hidden">로그인</LoginLink>}
+        {!profile && <LoginLink className="flex min-h-touch min-w-touch items-center justify-center text-sm font-medium md:text-xs lg:hidden">로그인</LoginLink>}
         <div className="lg:hidden">
           <MobileHeaderMenu title="왕왕랜드 메뉴">
             <div className="flex items-center justify-between gap-2 rounded-2xl border border-border bg-card p-3">{account}<ThemeToggle /></div>

@@ -33,17 +33,17 @@ export default async function AdoptPage({
     !!profile?.terms_agreed_at && profile.terms_version === TERMS_VERSION
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-8 md:px-6 md:py-12">
-      <header className="mb-7">
+    <div className="mx-auto w-full max-w-3xl px-gutter py-section md:px-6 md:py-12">
+      <header className="mb-section md:mb-7">
         <h1 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
           입양 신청
         </h1>
-        <p className="mt-3 text-sm leading-6 text-muted-foreground">
+        <p className="mt-3 text-base leading-6 text-muted-foreground md:text-sm">
           아이와 함께할 생활을 들려주세요. 확인 후 상담을 도와드립니다.
         </p>
       </header>
 
-      <section className="mb-7" aria-label="입양 절차">
+      <section className="mb-section md:mb-7" aria-label="입양 절차">
         <ol className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground sm:text-sm">
           <li className="font-semibold text-primary">신청서 작성</li>
           <li>→ 상담</li><li>→ 보호소 방문</li><li>→ 입양 결정</li><li>→ 소식 공유</li>

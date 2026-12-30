@@ -40,7 +40,7 @@ export default async function MyPage({ searchParams }: { searchParams: Promise<{
 
   const buttonClass = "inline-flex min-h-11 items-center justify-center rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring"
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6 md:py-10">
+    <div className="mx-auto w-full max-w-4xl px-gutter py-section sm:px-6 md:py-10">
       <header className="mb-5"><h1 className="text-2xl font-bold tracking-tight md:text-3xl">마이페이지</h1><p className="mt-1 text-sm text-muted-foreground">내 활동과 계정 정보를 한곳에서 확인하세요.</p></header>
       <section aria-label="내 프로필" className="mb-5 flex items-center gap-3 rounded-2xl border border-border bg-card p-4 sm:p-5">
         <div className="relative size-12 shrink-0 overflow-hidden rounded-full bg-secondary">

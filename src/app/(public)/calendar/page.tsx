@@ -73,7 +73,7 @@ export default async function CalendarPage({
 
   const applicationLinks = await getCalendarApplicationLinks(events, "/calendar", yearMonth)
   return (
-    <div className="mx-auto w-full max-w-5xl px-3 py-7 sm:px-4 sm:py-12 md:py-16">
+    <div className="mx-auto w-full max-w-5xl px-gutter py-section md:py-16">
       <header className="mb-5 flex items-end justify-between gap-3 sm:mb-6 sm:flex-wrap">
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-bold text-foreground sm:text-3xl md:text-4xl">
@@ -86,7 +86,7 @@ export default async function CalendarPage({
         </div>
         <Link
           href="/calendar/list"
-          className="inline-flex shrink-0 items-center gap-1 rounded-md border border-border bg-card px-2.5 py-1.5 text-[11px] font-medium text-muted-foreground transition-colors hover:text-foreground sm:gap-1.5 sm:px-3 sm:text-xs"
+          className="inline-flex min-h-touch shrink-0 items-center gap-2 rounded-lg border border-border bg-card px-3 py-1.5 text-sm font-medium md:min-h-0 md:rounded-md text-muted-foreground transition-colors hover:text-foreground md:gap-1.5 md:text-xs"
         >
           <List className="size-3.5" aria-hidden />
           내 일정

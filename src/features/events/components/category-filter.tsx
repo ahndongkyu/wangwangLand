@@ -51,7 +51,7 @@ export function CategoryFilter({
       <Link
         href={buildHref([])}
         className={cn(
-          "shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors sm:py-1",
+          "inline-flex min-h-touch min-w-touch shrink-0 items-center justify-center rounded-full px-3 py-1.5 text-sm font-semibold transition-colors sm:py-1 md:min-h-0 md:min-w-0 md:text-xs",
           isAll
             ? "bg-foreground text-background"
             : "bg-secondary text-muted-foreground hover:text-foreground"
@@ -67,7 +67,7 @@ export function CategoryFilter({
             key={c}
             href={buildHref(toggle(c))}
             className={cn(
-              "inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors sm:py-1",
+              "inline-flex min-h-touch shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold transition-colors sm:py-1 md:min-h-0 md:gap-1.5 md:text-xs",
               isActive
                 ? cn(color.soft, color.softText)
                 : "bg-secondary text-muted-foreground hover:text-foreground"

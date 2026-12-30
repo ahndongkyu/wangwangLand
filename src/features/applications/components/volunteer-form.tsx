@@ -314,7 +314,7 @@ export function VolunteerForm({
         </div>
         <a
           href="/my/applications"
-          className="mt-5 inline-flex items-center gap-1.5 rounded-lg border border-primary/40 bg-primary/10 px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary/20"
+          className="mt-5 inline-flex min-h-control items-center gap-2 rounded-lg md:min-h-0 border border-primary/40 bg-primary/10 px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary/20"
         >
           신청 내역 확인하기 →
         </a>
@@ -324,11 +324,11 @@ export function VolunteerForm({
 
   return (
     <form ref={formRef} onSubmit={handleSubmit} noValidate aria-busy={pending}
-      className="scroll-mt-24 rounded-2xl border border-border bg-card p-4 sm:p-7">
+      className="scroll-mt-24 rounded-panel border border-border bg-card p-gutter md:rounded-2xl md:p-7">
       <fieldset disabled={pending} className="min-w-0 disabled:opacity-70">
-        <div hidden={showDetails} className="space-y-5">
+        <div hidden={showDetails} className="space-y-section md:space-y-5">
           <section>
-            <div className="rounded-xl bg-primary/10 p-4 text-sm leading-relaxed">
+            <div className="rounded-panel bg-primary/10 p-gutter text-base leading-relaxed md:text-sm">
               <h2 data-step-heading tabIndex={-1} hidden={showDetails} className="text-base font-semibold text-primary">봉사 문의는 카카오톡으로 부탁드려요</h2>
               <p className="mt-2">봉사 안내 문자는 운영진의 개인 번호로 발송돼요. 이 번호로 전화나 문자를 주시면 답변드리기 어려운 점 너른 양해 부탁드립니다.</p>
               <p className="mt-2">궁금한 점은 왕왕랜드 카카오톡 채널로 보내주시면 감사하겠습니다.</p>
@@ -343,15 +343,15 @@ export function VolunteerForm({
               required invalid={Boolean(fieldErrors.contact_acknowledged)} />
             <FieldError id="contact_acknowledged-error" message={fieldErrors.contact_acknowledged} />
           </section>
-          <section className="border-t border-border pt-7">
-            <h2 className="mb-5 text-lg font-semibold">방문 전에 확인해 주세요</h2>
+          <section className="border-t border-border pt-section md:pt-7">
+            <h2 className="mb-4 text-lg font-semibold md:mb-5">방문 전에 확인해 주세요</h2>
             <VolunteerPreparationGuide />
             <CheckRow id="preparation_acknowledged" checked={preparationAcknowledged}
               onChange={(checked) => { setPreparationAcknowledged(checked); clearFieldError("preparation_acknowledged") }}
               label="준비물과 방문 안내를 확인했습니다." required invalid={Boolean(fieldErrors.preparation_acknowledged)} />
             <FieldError id="preparation_acknowledged-error" message={fieldErrors.preparation_acknowledged} />
             <div className="border-t border-border pt-4">
-              <p className="mb-1 text-xs leading-relaxed text-muted-foreground">활동 중 물림·스크래치·알레르기 등의 위험이 있을 수 있습니다.</p>
+              <p className="mb-1 text-sm leading-relaxed text-muted-foreground md:text-xs">활동 중 물림·스크래치·알레르기 등의 위험이 있을 수 있습니다.</p>
               <CheckRow id="safety_acknowledged" checked={safetyAcknowledged}
                 onChange={(checked) => { setSafetyAcknowledged(checked); clearFieldError("safety_acknowledged") }}
                 label="위험 가능성을 이해하고 안전수칙을 준수하겠습니다." required invalid={Boolean(fieldErrors.safety_acknowledged)} />
@@ -384,7 +384,7 @@ export function VolunteerForm({
             신청자 정보 입력하기
           </button>
         </div>
-        <div hidden={!showDetails} className="space-y-7">
+        <div hidden={!showDetails} className="space-y-section md:space-y-7">
           <section>
             <div className="mb-5 flex items-baseline justify-between gap-3">
               <h2 tabIndex={-1} data-step-heading hidden={!showDetails} className="text-lg font-semibold">신청자 정보</h2>
@@ -521,9 +521,9 @@ export function VolunteerForm({
               )}
             </div>
           </section>
-          <section className="border-t border-border pt-7">
-            <h2 className="mb-5 text-lg font-semibold">언제 방문하시나요?</h2>
-            <div className="grid items-start gap-5 md:grid-cols-[1.15fr_1fr]">
+          <section className="border-t border-border pt-section md:pt-7">
+            <h2 className="mb-4 text-lg font-semibold md:mb-5">언제 방문하시나요?</h2>
+            <div className="grid items-start gap-gutter md:grid-cols-[1.15fr_1fr] md:gap-5">
               <div className="min-w-0 space-y-2">
                 <p className="text-sm font-medium">가능한 날짜 <span className="text-destructive">*</span></p>
                 <DateMultiPicker id="available_dates" name="available_dates" onChange={handleDatesChange}
@@ -657,7 +657,7 @@ function CheckRow({
 }) {
   return (
     <label
-      className={`flex min-h-11 cursor-pointer items-start gap-2.5 py-3 text-sm ${className ?? ""}`}
+      className={`flex min-h-11 cursor-pointer items-start gap-2 py-3 text-base md:gap-2.5 md:text-sm ${className ?? ""}`}
     >
       <input
         id={id}

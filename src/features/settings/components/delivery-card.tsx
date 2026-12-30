@@ -2,7 +2,7 @@ import { CopyButton } from "@/shared/components/copy-button"
 import type { OperatingInfo } from "../lib/operating-info"
 
 export function DeliveryCard({ data }: { data: OperatingInfo["delivery"] | null }) {
-  return <section className="min-w-0 rounded-xl bg-primary/5 p-5 [overflow-wrap:anywhere]" aria-label="후원물품 배송 주소">
+  return <section className="min-w-0 rounded-panel bg-primary/5 p-gutter md:p-5 [overflow-wrap:anywhere]" aria-label="후원물품 배송 주소">
     <p className="text-xs font-medium text-muted-foreground">물품 후원</p>
     <h3 className="mt-1 mb-4 text-lg font-semibold">후원물품 보내실 곳</h3>
     {data ? <>

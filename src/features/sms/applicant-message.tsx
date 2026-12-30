@@ -52,7 +52,7 @@ export function ApplicantMessage({ applicationType, applicationId, name, phone }
       <MessageSquare className="size-4" aria-hidden />문자 보내기
     </button>
     <dialog ref={dialog} aria-labelledby="sms-title" onCancel={event => { if (sending) event.preventDefault() }}
-      className="fixed inset-0 m-auto max-h-[85dvh] w-[calc(100%_-_2rem)] max-w-lg overflow-y-auto rounded-xl border border-border bg-card p-5 text-foreground shadow-xl backdrop:bg-black/50">
+      className="fixed inset-0 m-auto max-h-[85dvh] w-[calc(100%_-_2rem)] max-w-lg overflow-y-auto rounded-panel border border-border bg-card p-gutter text-foreground md:p-5 shadow-xl backdrop:bg-black/50">
       <div className="flex items-center justify-between gap-3">
         <h2 id="sms-title" className="text-lg font-semibold">
           {step === "write" ? "문자 작성" : step === "result" ? "발송 결과" : "발송 내용 확인"}
@@ -71,7 +71,7 @@ export function ApplicantMessage({ applicationType, applicationId, name, phone }
         </p>
         {draft && message.error && <p role="alert" className="mt-2 text-sm text-destructive">{message.error}</p>}
         <button type="button" disabled={Boolean(message.error)} onClick={() => setStep("confirm")}
-          className="mt-4 min-h-11 w-full rounded-lg bg-primary px-4 font-semibold text-primary-foreground disabled:opacity-50">
+          className="mt-4 min-h-control w-full rounded-lg bg-primary md:min-h-11 px-4 font-semibold text-primary-foreground disabled:opacity-50">
           발송 내용 확인
         </button>
       </> : step === "result" ? <>
@@ -82,7 +82,7 @@ export function ApplicantMessage({ applicationType, applicationId, name, phone }
         <p className="mt-3 whitespace-pre-wrap break-words rounded-lg bg-muted/60 p-3 text-sm leading-relaxed">{message.text}</p>
         <div className="mt-4 flex gap-3">
           <button type="button" disabled={sending} onClick={() => setStep("write")} className="min-h-11 rounded-lg border border-border px-5">수정</button>
-          <button type="button" disabled={sending} onClick={send} className="min-h-11 flex-1 rounded-lg bg-primary px-4 font-semibold text-primary-foreground disabled:opacity-50">
+          <button type="button" disabled={sending} onClick={send} className="min-h-control flex-1 rounded-lg bg-primary md:min-h-11 px-4 font-semibold text-primary-foreground disabled:opacity-50">
             {sending ? "발송 중…" : "문자 발송"}
           </button>
         </div>

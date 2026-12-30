@@ -31,7 +31,7 @@ export function FilterGroup({ label, options, className }: Props) {
           key={o.value}
           href={o.href}
           className={cn(
-            "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+            "inline-flex min-h-touch min-w-touch items-center justify-center rounded-full border px-3 py-1 text-sm font-medium transition-colors md:min-h-0 md:min-w-0 md:text-xs",
             o.active
               ? "border-primary bg-primary text-primary-foreground"
               : "border-border bg-card text-foreground/80 hover:bg-secondary"

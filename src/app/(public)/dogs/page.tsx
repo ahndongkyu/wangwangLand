@@ -34,21 +34,21 @@ export default async function DogsPage({ searchParams }: { searchParams: Promise
     return `/dogs?${query}`
   }
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8 md:px-6 md:py-12">
-      <header className="mb-7">
+    <div className="mx-auto w-full max-w-6xl px-gutter py-section md:px-6 md:py-12">
+      <header className="mb-section md:mb-7">
         <p className="mb-3 text-xs font-semibold tracking-wider text-primary">아이들 만나기</p>
         <h1 className="text-2xl font-bold tracking-tight text-foreground md:text-4xl">가족을 기다리는 아이들</h1>
         <p className="mt-3 text-sm leading-6 text-muted-foreground">서로를 알아가는 첫 만남. 사진을 눌러 아이의 이야기를 만나보세요.</p>
       </header>
       <nav aria-label="아이들 상태" className="mb-5 grid grid-cols-4 border-b border-border sm:flex sm:gap-1">
-        {statuses.map(item => <Link key={item.value} href={statusHref(item.value)} aria-current={status === item.value ? "page" : undefined} className={cn("flex min-h-12 items-center justify-center border-b-2 px-1 text-xs transition-colors sm:px-4 sm:text-sm", status === item.value ? "border-primary font-semibold text-primary" : "border-transparent text-muted-foreground hover:text-foreground")}>{item.label}</Link>)}
+        {statuses.map(item => <Link key={item.value} href={statusHref(item.value)} aria-current={status === item.value ? "page" : undefined} className={cn("flex min-h-control items-center justify-center border-b-2 px-1 text-sm transition-colors max-[360px]:text-xs sm:px-4", status === item.value ? "border-primary font-semibold text-primary" : "border-transparent text-muted-foreground hover:text-foreground")}>{item.label}</Link>)}
       </nav>
-      <form action="/dogs" className="mb-7 grid grid-cols-2 items-end gap-3 rounded-xl border border-border bg-card p-4 lg:grid-cols-[minmax(0,1fr)_7rem_9rem_auto]">
+      <form action="/dogs" className="mb-section grid grid-cols-2 items-end gap-3 rounded-panel border border-border bg-card p-gutter md:mb-7 lg:grid-cols-[minmax(0,1fr)_7rem_9rem_auto]">
         <input type="hidden" name="status" value={status} />
         <label className="col-span-2 grid gap-2 text-xs font-medium text-muted-foreground lg:col-span-1">이름·품종 검색<input name="q" defaultValue={q} placeholder="어떤 아이를 찾으세요?" className={field} /></label>
         <label className="grid gap-2 text-xs font-medium text-muted-foreground">크기<select name="size" defaultValue={size ?? ""} className={field}><option value="">모든 크기</option>{sizes.map(s => <option key={s} value={s}>{s}형</option>)}</select></label>
         <label className="grid gap-2 text-xs font-medium text-muted-foreground">정렬<select name="sort" defaultValue={sort} className={field}><option value="latest">최근 소식순</option><option value="name">이름순</option></select></label>
-        <button className="col-span-2 min-h-11 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 lg:col-span-1">찾아보기</button>
+        <button className="col-span-2 min-h-control rounded-lg bg-primary md:min-h-11 px-5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 lg:col-span-1">찾아보기</button>
       </form>
       <DogGrid dogs={dogs} emptyMessage="조건에 맞는 아이가 없어요. 검색어나 크기를 바꿔보세요." />
       {dogs.length === 0 && <Link href="/dogs" className="mt-4 inline-flex min-h-11 items-center text-sm text-primary hover:underline">검색 조건 초기화</Link>}

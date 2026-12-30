@@ -23,7 +23,7 @@ export default async function SmsHistoryPage({ searchParams }: { searchParams: P
   const result = error ? { reports: {}, error: "발송 기록을 불러오지 못했습니다. DB 설정을 확인한 뒤 다시 시도해주세요." }
     : await getSmsDeliveryReports(logs.flatMap(row => row.provider_message_id ? [row.provider_message_id] : []))
   const reports = result.reports as Record<string, { statusCode?: string }>
-  return <div className="mx-auto w-full max-w-6xl px-4 py-8 md:px-6">
+  return <div className="mx-auto w-full max-w-6xl px-gutter py-section md:py-8 md:px-6">
     <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
       <div><h1 className="text-2xl font-bold md:text-3xl">SMS 발송 내역</h1>
         <p className="mt-2 hidden text-sm text-muted-foreground md:block">홈페이지에서 보낸 문자와 전달 결과를 확인하세요. 이 기능 적용 이후 요청부터 기록됩니다.</p>

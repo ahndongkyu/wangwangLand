@@ -47,7 +47,7 @@ export function WriteButton({ href, label = "작성하기" }: Props) {
   return (
     <Link
       href={href}
-      className="flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+      className="flex min-h-touch items-center gap-2 rounded-lg bg-primary md:min-h-0 md:gap-1.5 px-3 py-1.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
     >
       <PenSquare className="size-3.5" />
       {label}

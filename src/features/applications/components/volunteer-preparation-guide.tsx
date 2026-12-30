@@ -1,6 +1,6 @@
 export function VolunteerPreparationGuide({ showApprovalNotice = true }: { showApprovalNotice?: boolean }) {
   return (
-    <div className="rounded-xl bg-muted/60 p-4 text-sm leading-relaxed sm:p-5">
+    <div className="rounded-panel bg-muted/60 p-gutter text-base leading-relaxed md:p-5 md:text-sm">
       <h3 className="mb-2 font-semibold">방문 전, 이렇게 준비해 주세요</h3>
       <ul className="list-disc space-y-1.5 pl-4">
         <li>오염되어도 괜찮은 옷과 신발, 목장갑을 준비해 주세요. 장화도 좋아요.</li>

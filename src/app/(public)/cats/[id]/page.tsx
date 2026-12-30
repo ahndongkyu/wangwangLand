@@ -240,7 +240,7 @@ export default async function CatDetailPage({
 
       {/* 모바일 sticky CTA */}
       {isAdoptable && (
-        <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-2 border-t border-border bg-background/95 px-4 py-3 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] backdrop-blur md:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-2 border-t border-border bg-background/95 px-gutter pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0_-4px_12px_rgba(0,0,0,0.06)] backdrop-blur md:hidden">
           <LikeButton kind="cat" id={cat.id} initialCount={cat.like_count ?? 0} />
           <ShareButton
             title={`${cat.name} · 왕왕랜드`}
@@ -251,7 +251,7 @@ export default async function CatDetailPage({
             href={`/adopt?catId=${cat.id}`}
             className={cn(
               buttonVariants({ size: "lg" }),
-              "ml-auto flex-1 gap-1.5"
+              "ml-auto min-h-control flex-1 gap-2"
             )}
           >
             <HeartHandshake className="size-4" aria-hidden />

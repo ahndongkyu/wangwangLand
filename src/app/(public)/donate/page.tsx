@@ -27,8 +27,8 @@ export default async function DonatePage() {
   const cmsQr = await createCmsQrSvg(cmsUrl)
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6 md:py-12">
-      <header className="mb-10">
+    <div className="mx-auto w-full max-w-4xl px-gutter py-section sm:px-6 md:py-12">
+      <header className="mb-section md:mb-10">
         <h1 className="text-2xl font-bold text-foreground md:text-3xl">
           후원 안내
         </h1>
@@ -39,7 +39,7 @@ export default async function DonatePage() {
         </p>
       </header>
 
-      {d ? <section className="mb-6 rounded-xl border border-primary/25 bg-card p-5 sm:p-7">
+      {d ? <section className="mb-6 rounded-panel border border-primary/25 bg-card p-gutter md:p-7">
         <div className="mb-5 flex items-baseline justify-between gap-2">
           <h2 className="text-xl font-semibold text-foreground">계좌 후원</h2>
           <span className="text-xs text-muted-foreground">{cmsUrl ? "일시 후원" : "일시·정기 후원 공용"}</span>
@@ -89,7 +89,7 @@ export default async function DonatePage() {
       <div className="mb-6"><DeliveryCard data={operating.delivery.data} /></div>
 
       {/* 후원 등록 안내 */}
-      <section className="mb-6 rounded-xl border border-primary/40 bg-card p-6 text-center">
+      <section className="mb-6 rounded-panel border border-primary/40 bg-card p-gutter text-center md:p-6">
         <p className="text-sm font-semibold text-foreground">
           입금·물품 발송 후 후원 내역을 등록해주세요.
         </p>
@@ -112,7 +112,7 @@ export default async function DonatePage() {
         </div>
       </section>
 
-      <section className="mb-10">
+      <section className="mb-section md:mb-10">
         <h2 className="mb-4 text-xl font-semibold text-foreground">
           후원금은 이렇게 쓰여요
         </h2>

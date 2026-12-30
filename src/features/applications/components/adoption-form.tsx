@@ -112,11 +112,11 @@ export function AdoptionForm({ initialAnimal = null, profilePhone = "", termsAlr
     <Link href="/my/applications" className="mt-6 inline-flex min-h-11 items-center rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground">신청 내역 확인하기</Link>
   </div>
 
-  return <form onSubmit={handleSubmit} noValidate className="rounded-2xl border border-border bg-card p-5 sm:p-8">
+  return <form onSubmit={handleSubmit} noValidate className="rounded-panel border border-border bg-card p-gutter md:rounded-2xl md:p-8">
     {error && <div ref={feedbackRef} tabIndex={-1} role="alert" className="mb-6 rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive focus-visible:outline-ring">
       {error.field ? <a href={`#${error.field}`} className="underline">{error.message}</a> : error.message}
     </div>}
-    <fieldset disabled={pending} className="min-w-0 space-y-8 disabled:opacity-70">
+    <fieldset disabled={pending} className="min-w-0 space-y-section disabled:opacity-70 md:space-y-8">
       <Section title="함께하고 싶은 아이">
         {unavailableAnimal && !animal && <p className="mb-3 text-sm text-muted-foreground">기존에 선택한 아이는 현재 신청할 수 없습니다. 다른 아이를 선택하거나 상담 후 결정을 선택해 주세요.</p>}
         <div id="animal_mode" tabIndex={-1} className="scroll-mt-24">
@@ -143,12 +143,12 @@ export function AdoptionForm({ initialAnimal = null, profilePhone = "", termsAlr
           </>}
         </div>
       </Section>
-      <Section title="신청자 정보"><div className="grid gap-5 sm:grid-cols-2">
+      <Section title="신청자 정보"><div className="grid gap-gutter sm:grid-cols-2 md:gap-5">
         <Field id="applicant_name" label="이름" required><Input id="applicant_name" name="applicant_name" required minLength={2} maxLength={20} pattern={NAME_PATTERN_RAW} title={NAME_HINT} autoComplete="name" placeholder="이름을 입력해 주세요" className={control} /></Field>
         <Field id="phone" label="연락처" required><PhoneInput id="phone" name="phone" required defaultValue={profilePhone} autoComplete="tel" className="min-h-11 text-base md:text-base" /></Field>
         <div className="sm:col-span-2 [&_input]:min-h-11 [&_input]:text-base [&_button]:min-h-11"><Field id="address" label="거주지 주소" required><AddressSearchInput id="address" name="address" required /></Field></div>
       </div></Section>
-      <Section title="함께할 환경"><div className="grid gap-5 sm:grid-cols-2">
+      <Section title="함께할 환경"><div className="grid gap-gutter sm:grid-cols-2 md:gap-5">
         <Field id="family_size" label="가족 수 · 본인 포함" required><Input id="family_size" name="family_size" type="number" min={1} step={1} defaultValue={1} required className={control} /></Field>
         <Field id="has_children" label="어린이 동거 여부" required><select id="has_children" name="has_children" required defaultValue="" className={control}><option value="">선택해 주세요</option><option value="false">없음</option><option value="true">있음</option></select></Field>
         <Field id="housing_type" label="주거 형태" required><select id="housing_type" name="housing_type" required defaultValue="" className={control}><option value="">선택해 주세요</option>{["아파트", "주택", "빌라", "오피스텔", "기타"].map(value => <option key={value}>{value}</option>)}</select></Field>
@@ -179,9 +179,9 @@ export function AdoptionForm({ initialAnimal = null, profilePhone = "", termsAlr
 }
 
 function Required() { return <span className="ml-1.5 text-xs font-medium text-primary">필수</span> }
-function Section({ title, children }: { title: string; children: ReactNode }) { return <section className="min-w-0 border-t border-border pt-7 first:border-0 first:pt-0"><h2 className="mb-5 text-lg font-semibold">{title}</h2>{children}</section> }
+function Section({ title, children }: { title: string; children: ReactNode }) { return <section className="min-w-0 border-t border-border pt-section first:border-0 first:pt-0 md:pt-7"><h2 className="mb-4 text-lg font-semibold md:mb-5">{title}</h2>{children}</section> }
 function Field({ id, label, required, children }: { id: string; label: string; required?: boolean; children: ReactNode }) { return <div className="min-w-0 space-y-2"><Label htmlFor={id}>{label}{required && <Required />}</Label>{children}</div> }
-function Check({ name, children }: { name: string; children: ReactNode }) { return <label className="flex min-h-11 cursor-pointer items-start gap-2.5 py-3 text-sm leading-6"><input id={name} name={name} type="checkbox" required className="mt-1 size-[18px] shrink-0 accent-primary" /><span>{children}<Required /></span></label> }
+function Check({ name, children }: { name: string; children: ReactNode }) { return <label className="flex min-h-11 cursor-pointer items-start gap-2 py-3 text-base leading-6 md:gap-2.5 md:text-sm"><input id={name} name={name} type="checkbox" required className="mt-1 size-[18px] shrink-0 accent-primary" /><span>{children}<Required /></span></label> }
 function AnimalPhoto({ animal, small = false }: { animal: AdoptionAnimal; small?: boolean }) { return <div className={`relative shrink-0 overflow-hidden rounded-lg bg-secondary ${small ? "size-12" : "size-20"}`}>{animal.image ? <Image src={animal.image} alt={animal.name} fill sizes={small ? "48px" : "80px"} className="object-cover" /> : <span className="flex h-full items-center justify-center text-xs text-muted-foreground">사진 준비 중</span>}</div> }
 function Experience({ name, label, hint }: { name: string; label: string; hint: string }) {
   const [value, setValue] = useState("")

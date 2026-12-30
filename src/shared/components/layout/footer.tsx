@@ -20,7 +20,7 @@ export function Footer({ mobile = false }: { mobile?: boolean }) {
   return (
     <footer className={cn(
       "mt-auto bg-muted/50 px-5 text-center text-foreground",
-      mobile ? "pt-7 pb-[calc(7rem+env(safe-area-inset-bottom))]" : "py-9"
+      mobile ? "pt-section pb-[calc(var(--mobile-bottom-inset)+var(--spacing-section))]" : "py-9"
     )}>
       <div className="mx-auto flex max-w-2xl flex-col items-center">
         <Link href="/" aria-label="왕왕랜드 홈" className="mb-5 inline-flex min-h-11 items-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">

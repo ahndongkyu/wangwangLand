@@ -55,13 +55,13 @@ export function Pagination({
   const canNext = currentPage < totalPages
 
   const itemBase =
-    "inline-flex h-9 min-w-9 items-center justify-center rounded-md border px-2 text-sm font-medium transition-colors"
+    "inline-flex h-touch min-w-touch items-center justify-center md:h-9 md:min-w-9 rounded-md border px-2 text-sm font-medium transition-colors"
 
   return (
     <nav
       aria-label="페이지"
       className={cn(
-        "mt-6 flex flex-wrap items-center justify-center gap-1.5",
+        "mt-section flex flex-wrap items-center justify-center gap-2 md:gap-1.5",
         className
       )}
     >

@@ -65,7 +65,7 @@ export function CopyButton({
       title={label ? `${label} 복사` : "복사"}
       aria-live="polite"
       className={cn(
-        "inline-flex items-center justify-center rounded-md border border-border bg-background p-1.5 text-foreground shadow-sm transition-colors",
+        "inline-flex min-h-touch min-w-touch items-center justify-center rounded-md border md:min-h-0 md:min-w-0 border-border bg-background p-1.5 text-foreground shadow-sm transition-colors",
         "hover:bg-secondary",
         copied && "border-primary/60 bg-primary/10 text-primary",
         className

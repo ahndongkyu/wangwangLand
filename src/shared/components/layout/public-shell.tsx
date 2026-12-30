@@ -40,13 +40,16 @@ export function PublicShell({
       {focused ? (
         <div className="min-h-full">{children}</div>
       ) : (
-        <div className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8 2xl:px-12">
+        <div className={cn(
+          "mx-auto w-full max-w-[1440px] md:px-6 md:py-6 lg:px-8 lg:py-8 2xl:px-12",
+          pathname === "/" && "px-gutter py-section"
+        )}>
           <div className="grid min-w-0 gap-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-9">
             {sidebar}
             <section
               className={cn(
                 "min-w-0",
-                pathname !== "/" && "rounded-2xl border border-border bg-card dark:bg-sidebar"
+                pathname !== "/" && "md:rounded-2xl md:border md:border-border md:bg-card md:dark:bg-sidebar"
               )}
             >
               {children}

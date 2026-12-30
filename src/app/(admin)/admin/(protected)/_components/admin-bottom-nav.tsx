@@ -36,7 +36,7 @@ export function AdminBottomNav({ counts }: Props) {
       <Link
         href={tab.href}
         className={cn(
-          "flex flex-col items-center justify-center gap-1 rounded-md px-1 py-2.5 text-[11px] font-semibold transition-colors",
+          "flex min-h-control flex-col items-center justify-center gap-1 rounded-lg px-1 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-ring",
           isActive
             ? "bg-white/10 text-[#efa085]"
             : "text-white/60 hover:bg-white/[0.07] hover:text-white"
@@ -56,8 +56,8 @@ export function AdminBottomNav({ counts }: Props) {
   }
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-[#3c5145] bg-[#26382f]/95 px-2 pb-[max(env(safe-area-inset-bottom),16px)] pt-2.5 shadow-[0_-4px_16px_rgba(10,24,16,0.22)] backdrop-blur md:hidden dark:border-[#32463a] dark:bg-[#17241d]/95">
-      <ul className="grid grid-cols-4 gap-1">
+    <nav aria-label="관리자 하단 메뉴" className="fixed inset-x-0 bottom-0 h-[var(--mobile-bottom-inset)] z-40 border-t border-[#3c5145] bg-[#26382f]/95 px-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(10,24,16,0.22)] backdrop-blur md:hidden dark:border-[#32463a] dark:bg-[#17241d]/95">
+      <ul className="grid h-full grid-cols-4 items-center gap-1">
         {/* 대시보드 (항상 첫 칸) */}
         <li>{renderTabLink(HOME_TAB, pathname === HOME_TAB.href)}</li>
 

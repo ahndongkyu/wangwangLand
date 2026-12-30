@@ -45,10 +45,10 @@ export default async function AdoptionApplicationDetailPage({
       : null
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8 md:px-6">
+    <div className="mx-auto w-full max-w-6xl px-gutter py-section md:py-8 md:px-6">
       <div className="mb-6">
         <nav className="mb-4 text-sm text-muted-foreground">
-          <Link href={returnHref} className="hover:text-foreground">
+          <Link href={returnHref} className="inline-flex min-h-touch items-center hover:text-foreground md:min-h-0">
             ← 신청 목록
           </Link>
         </nav>
@@ -100,7 +100,7 @@ export default async function AdoptionApplicationDetailPage({
       <div className="contents xl:flex xl:min-w-0 xl:flex-[1.3] xl:flex-col xl:gap-4 [overflow-wrap:anywhere]">
       {/* 대상 아이 — 헤드라인 카드 */}
       {targetAnimal && (
-      <section className="order-1 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-5">
+      <section className="order-1 flex flex-wrap items-center justify-between gap-3 rounded-panel border border-border bg-card p-gutter md:p-5">
           <div>
             <p className="text-xs text-muted-foreground">처음 희망한 아이 (원래 신청 내용)</p>
             <p className="mt-1 text-lg font-bold text-foreground">
@@ -112,14 +112,14 @@ export default async function AdoptionApplicationDetailPage({
           </div>
           <Link
             href={`/admin/${app.dog ? "dogs" : "cats"}/${targetAnimal.id}/edit`}
-            className="text-sm font-medium text-primary hover:underline"
+            className="inline-flex min-h-touch items-center text-sm font-medium text-primary hover:underline md:min-h-0"
           >
             아이 정보 →
           </Link>
         </section>
       )}
 
-      {!targetAnimal && <section className="order-1 rounded-xl border border-border bg-card p-5">
+      {!targetAnimal && <section className="order-1 rounded-panel border border-border bg-card p-gutter md:p-5">
         <h2 className="text-sm font-semibold">희망하는 아이</h2>
         <p className="mt-2 whitespace-pre-wrap break-words text-sm">{app.preferred_animal || "상담 후 결정"}</p>
         {app.preferred_animal && <p className="mt-2 text-xs text-muted-foreground">신청자가 직접 입력한 내용입니다. 상담 시 대상 아이를 확인해 주세요.</p>}
@@ -135,7 +135,7 @@ export default async function AdoptionApplicationDetailPage({
             value={
               <a
                 href={`tel:${app.phone}`}
-                className="text-primary hover:underline"
+                className="inline-flex min-h-touch items-center text-primary hover:underline md:min-h-0"
               >
                 {formatKoreanPhone(app.phone)}
               </a>
@@ -174,7 +174,7 @@ export default async function AdoptionApplicationDetailPage({
       </section>
 
       {/* 입양 결심 이유 */}
-      <section className="order-3 rounded-xl border border-border bg-card p-5">
+      <section className="order-3 rounded-panel border border-border bg-card p-gutter md:p-5">
         <h2 className="mb-2 text-sm font-semibold text-foreground">
           입양을 결심한 이유
         </h2>
@@ -184,7 +184,7 @@ export default async function AdoptionApplicationDetailPage({
       </section>
 
       {/* 자격 확인 / 동의 (신청 시 폼에서 강제) */}
-      <details className="order-3 rounded-xl border border-border bg-card p-5">
+      <details className="order-3 rounded-panel border border-border bg-card p-gutter md:p-5">
         <summary className="min-h-11 cursor-pointer text-sm font-semibold text-foreground">
           신청 시 동의·확인 사항
         </summary>

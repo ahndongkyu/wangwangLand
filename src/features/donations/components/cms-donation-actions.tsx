@@ -29,7 +29,7 @@ export function CmsDonationActions({ url, qrSvg, compact = false, className }: P
         href={url}
         target="_blank"
         rel="noopener noreferrer"
-        className={cn(buttonVariants(), "min-h-11 w-full px-4 text-sm font-semibold sm:w-auto")}
+        className={cn(buttonVariants(), "min-h-control w-full px-4 text-sm font-semibold sm:w-auto md:min-h-11")}
       >
         정기후원 신청하기
         <ExternalLink aria-hidden />

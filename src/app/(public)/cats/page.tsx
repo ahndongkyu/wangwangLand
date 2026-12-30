@@ -72,8 +72,8 @@ export default async function CatsPage({
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-12 md:px-6 md:py-16 2xl:max-w-7xl">
-      <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div className="mx-auto w-full max-w-6xl px-gutter py-section md:px-6 md:py-16 2xl:max-w-7xl">
+      <header className="mb-section flex flex-wrap items-end justify-between gap-gutter md:mb-8">
         <div>
           <h1 className="text-3xl font-bold text-foreground md:text-4xl">
             입양 대기 고양이

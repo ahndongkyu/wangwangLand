@@ -86,7 +86,7 @@ export default async function DogDetailPage({
           <PhotoGallery images={dog.images} thumbnailIndex={dog.thumbnail_index} alt={dog.name} fallback={<span className="text-sm text-muted-foreground">사진을 준비하고 있어요</span>} />
           <p className="mt-3 text-xs text-muted-foreground">사진을 누르면 크게 볼 수 있어요.</p>
         </div>
-        <section className="rounded-2xl border border-border bg-card p-5 sm:p-7" aria-label="아이 소개">
+        <section className="rounded-panel border border-border bg-card p-gutter md:rounded-2xl md:p-5 sm:p-7" aria-label="아이 소개">
           <div className="mb-5 flex items-center justify-between gap-3">
             <span className="rounded-full bg-secondary px-3 py-1.5 text-xs font-medium text-foreground">{dog.status}</span>
             <span className="text-xs tabular-nums text-muted-foreground">조회 {(dog.view_count ?? 0).toLocaleString()}</span>
@@ -121,7 +121,7 @@ export default async function DogDetailPage({
         <div className="mb-5 flex items-center justify-between gap-4"><h2 className="text-xl font-bold tracking-tight">함께 만나보세요</h2><Link href="/dogs" className="inline-flex min-h-11 items-center text-sm text-primary hover:underline">전체 보기 →</Link></div>
         <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">{similar.map(d => <DogCard key={d.id} dog={d} />)}</div>
       </section>}
-      {isAdoptable && <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 px-4 pb-[max(env(safe-area-inset-bottom),12px)] pt-3 backdrop-blur md:hidden">
+      {isAdoptable && <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 px-gutter pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] backdrop-blur md:hidden">
         <Link href={`/adopt?dogId=${dog.id}`} className={cn(buttonVariants({ size: "lg" }), "min-h-12 w-full")}>{dog.name} 입양 문의하기</Link>
       </div>}
     </div>
@@ -129,7 +129,7 @@ export default async function DogDetailPage({
 }
 
 function StoryCard({ title, children }: { title: string; children: React.ReactNode }) {
-  return <div className="rounded-2xl border border-border bg-card p-5 md:p-7"><h2 className="mb-4 text-lg font-bold tracking-tight">{title}</h2><p className="whitespace-pre-wrap break-words text-sm leading-7 text-foreground/85">{children}</p></div>
+  return <div className="rounded-panel border border-border bg-card p-gutter md:rounded-2xl md:p-5 md:p-7"><h2 className="mb-4 text-lg font-bold tracking-tight">{title}</h2><p className="whitespace-pre-wrap break-words text-sm leading-7 text-foreground/85">{children}</p></div>
 }
 
 function Step({ n, title, desc }: { n: string; title: string; desc: string }) {

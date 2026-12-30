@@ -67,7 +67,7 @@ export default async function HomePage({
         <h1 className="text-3xl font-bold tracking-tight">왕왕랜드의 오늘</h1>
       </div>
       <section className="grid gap-4 md:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
-        <div className="relative isolate min-h-[260px] overflow-hidden rounded-2xl bg-muted sm:min-h-[320px]">
+        <div className="relative isolate min-h-[260px] overflow-hidden rounded-panel bg-muted sm:min-h-[320px] md:rounded-2xl">
               <Image
                 src={homepage.photos.banner.src}
                 alt={homepage.photos.banner.alt}
@@ -78,18 +78,18 @@ export default async function HomePage({
                 priority
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 px-6 py-7 text-white">
+              <div className="absolute inset-x-0 bottom-0 px-gutter py-gutter text-white md:px-6 md:py-7">
                 <p className="mb-1 text-sm">우리의 일상</p>
                 <h2 className="text-2xl font-bold">함께 돌보고, 일상을 나눠요</h2>
               </div>
         </div>
-        <div className="flex flex-col justify-center rounded-2xl bg-secondary p-6 sm:p-7">
+        <div className="flex flex-col justify-center rounded-panel bg-secondary p-gutter md:rounded-2xl md:p-7">
           <p className="text-xs text-muted-foreground">함께하는 방법</p>
           <h2 className="mt-3 text-2xl font-bold leading-snug">아이들과 함께할<br className="hidden md:block" /> 시간을 내어주세요</h2>
-          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">처음 방문하시는 분도 함께할 수 있어요.<br />가능한 날짜와 시간을 확인해 주세요.</p>
+          <p className="mt-3 text-base leading-relaxed text-muted-foreground md:text-sm">처음 방문하시는 분도 함께할 수 있어요.<br />가능한 날짜와 시간을 확인해 주세요.</p>
           <div className="mt-6 grid grid-cols-2 gap-2">
-            <Link href="/volunteer" className="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-brand-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">봉사 신청하기</Link>
-            <Link href="#volunteer-calendar" className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border bg-card px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">봉사 일정 확인</Link>
+            <Link href="/volunteer" className="inline-flex min-h-control items-center justify-center rounded-lg bg-primary px-3 text-sm md:min-h-11 font-semibold text-primary-foreground transition-colors hover:bg-brand-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">봉사 신청하기</Link>
+            <Link href="#volunteer-calendar" className="inline-flex min-h-control items-center justify-center rounded-lg border border-border bg-card px-3 text-sm md:min-h-11 font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">봉사 일정 확인</Link>
           </div>
           <Link href="/about" className="mt-2 inline-flex min-h-11 w-fit items-center text-xs text-muted-foreground hover:text-primary">첫 방문 안내</Link>
         </div>
@@ -97,7 +97,7 @@ export default async function HomePage({
 
             <HomeSupport />
 
-            <section className="order-2 mt-10" aria-labelledby="recent-community-heading">
+            <section className="order-2 mt-section md:mt-10" aria-labelledby="recent-community-heading">
               <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
                 <div>
                   <h2
@@ -112,7 +112,7 @@ export default async function HomePage({
                 </div>
                 <Link
                   href="/daily/new"
-                  className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-primary/10 px-3.5 text-sm font-semibold text-primary transition-colors hover:bg-primary/15"
+                  className="inline-flex min-h-touch items-center gap-2 rounded-xl md:min-h-10 bg-primary/10 px-3.5 text-sm font-semibold text-primary transition-colors hover:bg-primary/15"
                 >
                   <PenLine className="size-4" aria-hidden />
                   글쓰기
@@ -161,7 +161,7 @@ export default async function HomePage({
               </div>
       </section>
 
-            <section className="order-3 mt-10" aria-labelledby="waiting-dogs-heading">
+            <section className="order-3 mt-section md:mt-10" aria-labelledby="waiting-dogs-heading">
               <SectionHeading
                 id="waiting-dogs-heading"
                 title="가족을 기다리는 아이들"
@@ -184,7 +184,7 @@ export default async function HomePage({
 
       <section
         id="volunteer-calendar"
-        className="order-4 mt-10 scroll-mt-24"
+        className="order-4 mt-section md:mt-10 scroll-mt-24"
         aria-labelledby="volunteer-calendar-heading"
       >
         <SectionHeading
@@ -241,7 +241,7 @@ function SectionHeading({
       </div>
       <Link
         href={href}
-        className="inline-flex min-h-10 shrink-0 items-center gap-1 text-sm font-semibold text-primary hover:underline"
+        className="inline-flex min-h-touch shrink-0 items-center gap-2 text-sm md:min-h-10 md:gap-1 font-semibold text-primary hover:underline"
       >
         {linkLabel}
         <ChevronRight className="size-4" aria-hidden />

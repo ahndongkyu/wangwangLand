@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default async function ContactPage() {
   const contact = (await getOperatingInfo()).contact.data
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6 md:py-12">
+    <div className="mx-auto w-full max-w-4xl px-gutter py-section sm:px-6 md:py-12">
       <header className="mb-10">
         <h1 className="text-2xl font-bold text-foreground md:text-3xl">
           연락처 · 오시는 길

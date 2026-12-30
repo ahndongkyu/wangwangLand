@@ -49,15 +49,15 @@ export function MobileCtaBar() {
   return (
     <nav
       aria-label="하단 내비게이션"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 px-2 pb-[max(env(safe-area-inset-bottom),16px)] pt-2.5 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] backdrop-blur md:hidden"
+      className="fixed inset-x-0 bottom-0 h-[var(--mobile-bottom-inset)] z-30 border-t border-border bg-card/95 px-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_12px_rgba(0,0,0,0.06)] backdrop-blur md:hidden"
     >
-      <ul className="grid grid-cols-4 gap-1">
+      <ul className="grid h-full grid-cols-4 items-center gap-1">
         {/* 홈 */}
         <li>
           <Link
             href={HOME.href}
             className={cn(
-              "flex min-h-11 items-center justify-center rounded-md px-1 py-2.5 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+              "flex min-h-control items-center justify-center rounded-lg px-1 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-ring",
               pathname === HOME.href
                 ? "bg-primary/10 text-primary"
                 : "text-muted-foreground hover:bg-secondary hover:text-foreground"
@@ -75,7 +75,7 @@ export function MobileCtaBar() {
               <Link
                 href={item.href}
                 className={cn(
-                  "flex min-h-11 items-center justify-center rounded-md px-1 py-2.5 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+                  "flex min-h-control items-center justify-center rounded-lg px-1 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-ring",
                   isActive
                     ? "bg-primary/10 text-primary"
                     : "text-muted-foreground hover:bg-secondary hover:text-foreground"

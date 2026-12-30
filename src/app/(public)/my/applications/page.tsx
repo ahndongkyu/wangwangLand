@@ -137,8 +137,8 @@ export default async function MyApplicationsPage({ searchParams }: { searchParam
   }
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6 md:py-12">
-      <header className="mb-8">
+    <div className="mx-auto w-full max-w-4xl px-gutter py-section sm:px-6 md:py-12">
+      <header className="mb-section md:mb-8">
         <Link href="/my" className="mb-3 inline-flex min-h-11 items-center text-sm text-muted-foreground hover:text-primary">← 마이페이지</Link>
         <h1 className="text-2xl font-bold text-foreground md:text-3xl">나의 신청 내역</h1>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -151,16 +151,16 @@ export default async function MyApplicationsPage({ searchParams }: { searchParam
         <div className="rounded-lg border border-dashed border-border p-12 text-center text-muted-foreground">
           아직 신청 내역이 없습니다.
           <div className="mt-4 flex justify-center gap-3">
-            <Link href="/adopt" className="text-sm font-medium text-primary hover:underline">
+            <Link href="/adopt" className="inline-flex min-h-touch items-center text-sm font-medium text-primary hover:underline md:min-h-0">
               입양 신청 →
             </Link>
-            <Link href="/volunteer" className="text-sm font-medium text-primary hover:underline">
+            <Link href="/volunteer" className="inline-flex min-h-touch items-center text-sm font-medium text-primary hover:underline md:min-h-0">
               봉사 신청 →
             </Link>
           </div>
         </div>
       ) : (
-        <div className="space-y-8">
+        <div className="space-y-section md:space-y-8">
           {/* ── 봉사 신청 ───────────────────────────────────── */}
           {activeVolunteers.length > 0 && (
             <section>
@@ -176,7 +176,7 @@ export default async function MyApplicationsPage({ searchParams }: { searchParam
                   return (
                     <details key={v.id} id={`volunteer-${v.id}`} open={selectedApplication === v.id} className="group scroll-mt-24 overflow-hidden rounded-xl border border-border bg-card">
                       {/* ── 요약 행: 날짜 + 상태 ── */}
-                      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 hover:bg-secondary/30 [&::-webkit-details-marker]:hidden">
+                      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-gutter py-gutter hover:bg-secondary/30 md:px-5 [&::-webkit-details-marker]:hidden">
                         <div className="min-w-0">
                           <p className="text-sm font-medium text-foreground">
                             {confirmed.length ? `${applicationDate(confirmed[0], true)}${confirmed.length > 1 ? ` 외 ${confirmed.length - 1}건` : ""}` : ["접수", "검토중"].includes(v.status) ? `${volunteerDateLabel(v.available_dates, v.available_days)} · ${v.available_time || "시간 미입력"}` : "확정 일정 없음"}
@@ -194,7 +194,7 @@ export default async function MyApplicationsPage({ searchParams }: { searchParam
                       </summary>
 
                       {/* ── 펼쳐지는 상세 ── */}
-                      <div className="border-t border-border/60 px-5 pb-4 pt-3 space-y-3">
+                      <div className="border-t border-border/60 px-gutter pb-4 pt-3 space-y-3 md:px-5">
                         <section className="rounded-lg bg-muted/40 p-4">
                           <h3 className="text-sm font-semibold">{confirmed.length ? "확정 봉사 일정" : "일정 안내"}</h3>
                           {confirmed.length ? <ul className="mt-3 space-y-2 text-sm">{confirmed.map(iso => <li key={iso}>{applicationDate(iso, true)}</li>)}</ul> : <p className="mt-2 text-sm text-muted-foreground">{eventRes.error ? "확정 일정을 불러오지 못했습니다." : v.status === "승인" ? "방문 전 운영진에게 확정 일정을 확인해주세요." : ["접수", "검토중"].includes(v.status) ? "운영진 확인 후 일정이 확정됩니다." : "등록된 확정 일정이 없습니다."}</p>}
@@ -284,7 +284,7 @@ export default async function MyApplicationsPage({ searchParams }: { searchParam
                   return (
                     <details key={a.id} className="group overflow-hidden rounded-xl border border-border bg-card">
                       {/* ── 요약 행: 신청 항목 + 상태 ── */}
-                      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 hover:bg-secondary/30 [&::-webkit-details-marker]:hidden">
+                      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-gutter py-gutter hover:bg-secondary/30 md:px-5 [&::-webkit-details-marker]:hidden">
                         <div className="min-w-0">
                           <p className="break-words text-sm font-medium text-foreground">
                             {animalName ? `${animalName} 입양 신청` : "입양 신청"}
@@ -302,7 +302,7 @@ export default async function MyApplicationsPage({ searchParams }: { searchParam
                       </summary>
 
                       {/* ── 펼쳐지는 상세 ── */}
-                      <div className="border-t border-border/60 px-5 pb-4 pt-3 space-y-3">
+                      <div className="border-t border-border/60 px-gutter pb-4 pt-3 space-y-3 md:px-5">
                         {a.admin_note && (
                           <div className="rounded-md bg-secondary/50 px-3 py-2 text-xs text-foreground">
                             <span className="font-semibold text-muted-foreground">운영진 메모 · </span>
@@ -351,7 +351,7 @@ export default async function MyApplicationsPage({ searchParams }: { searchParam
 
                 return (
                   <details key={item.id} className="group overflow-hidden rounded-xl border border-border bg-card">
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 hover:bg-secondary/30 [&::-webkit-details-marker]:hidden">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-gutter py-gutter hover:bg-secondary/30 md:px-5 [&::-webkit-details-marker]:hidden">
                       <div className="min-w-0">
                         <p className="text-sm font-medium text-muted-foreground">{title}</p>
                         <p className="mt-0.5 text-xs text-muted-foreground/60">

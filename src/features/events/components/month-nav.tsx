@@ -60,7 +60,7 @@ export function MonthNav({ yearMonth, basePath, searchParams = {} }: Props) {
           <Link
             href={buildHref(todayYm)}
             className={cn(
-              "rounded-full border px-3 py-1 text-xs font-semibold transition-colors",
+              "inline-flex min-h-touch min-w-touch items-center justify-center rounded-full border px-3 py-1 text-sm font-semibold transition-colors",
               onToday
                 ? "border-primary/40 bg-primary/10 text-primary"
                 : "border-border bg-card text-muted-foreground active:bg-secondary"
@@ -75,14 +75,14 @@ export function MonthNav({ yearMonth, basePath, searchParams = {} }: Props) {
       <div className="flex items-center gap-1">
         <Link
           href={buildHref(prev)}
-          className="flex size-8 items-center justify-center rounded-md border border-border bg-card text-muted-foreground transition-colors hover:bg-secondary"
+          className="flex size-touch items-center justify-center rounded-md md:size-8 border border-border bg-card text-muted-foreground transition-colors hover:bg-secondary"
           aria-label="이전 달"
         >
           <ChevronLeft className="size-4" />
         </Link>
         <Link
           href={buildHref(next)}
-          className="flex size-8 items-center justify-center rounded-md border border-border bg-card text-muted-foreground transition-colors hover:bg-secondary"
+          className="flex size-touch items-center justify-center rounded-md md:size-8 border border-border bg-card text-muted-foreground transition-colors hover:bg-secondary"
           aria-label="다음 달"
         >
           <ChevronRight className="size-4" />
@@ -90,7 +90,7 @@ export function MonthNav({ yearMonth, basePath, searchParams = {} }: Props) {
         <Link
           href={buildHref(todayYm)}
           className={cn(
-            "ml-1 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors",
+            "ml-1 inline-flex min-h-touch items-center rounded-md border px-2.5 py-1 text-xs font-medium transition-colors md:min-h-0",
             onToday
               ? "border-primary/40 bg-primary/10 text-primary"
               : "border-border bg-card text-muted-foreground hover:bg-secondary"

@@ -127,7 +127,7 @@ export function ApplicationStatusForm({
     : reschedule ? (decision === "accept" ? "승인 및 일정 교체" : "변경 거절 · 기존 일정 유지")
     : showSmsChoice ? smsMode === "none" ? "문자 없이 승인" : `승인 및 ${smsMode === "short" ? "간단" : "상세"} 문자 발송`
     : addsSchedule ? "승인 및 일정 등록" : "저장"
-  return <section className="w-full min-w-0 rounded-xl border border-border bg-card p-4 sm:p-5">
+  return <section className="w-full min-w-0 rounded-panel border border-border bg-card p-gutter md:p-5">
     {(revision.stale || revision.unavailable) && <div role="alert" className="mb-4 rounded-lg border border-border bg-secondary p-4 text-sm leading-6">
       <p className="font-semibold">{revision.stale ? "신청 내용이 변경되었습니다." : "최신 상태를 확인하지 못했습니다."}</p>
       <p>{revision.stale ? "다른 담당자의 처리 또는 신청자의 변경이 있어 처리를 잠갔습니다. 아래 정보는 이전 내용입니다." : "연결과 로그인 상태를 확인해 주세요. 확인될 때까지 처리를 잠시 잠갔습니다."}</p>
@@ -229,7 +229,7 @@ export function ApplicationStatusForm({
           <p className="text-xs text-muted-foreground">문자 선택과 관계없이 승인·캘린더 등록·홈페이지 알림은 처리됩니다.</p>
         </fieldset>}
         {compactVolunteer && quickApproval && !validSchedule && <p role="alert" className="text-sm text-destructive">등록할 날짜와 시간을 확인해 주세요.</p>}
-        <Button type="submit" disabled={busy || (compactVolunteer && quickApproval && !validSchedule) || Boolean(decisionKind && !reason.trim())} className="min-h-12 w-full whitespace-normal">{pending ? "저장 중…" : actionLabel}</Button>
+        <Button type="submit" disabled={busy || (compactVolunteer && quickApproval && !validSchedule) || Boolean(decisionKind && !reason.trim())} className="min-h-control w-full whitespace-normal">{pending ? "저장 중…" : actionLabel}</Button>
         {compactVolunteer && quickApproval && <p className="text-xs leading-5 text-muted-foreground">확인한 일정 {dates.length}건을 캘린더에 등록하고 기본 안내를 함께 저장합니다.</p>}
         {!compactVolunteer && quickApproval && <Button type="button" variant="outline" disabled={busy || !validSchedule} className="min-h-11 w-full whitespace-normal" onClick={() => void handleSave(true)}>승인 후 다음 접수 보기</Button>}
         {freshVolunteer && <Button type="button" variant="ghost" disabled={busy} className="min-h-11 w-full whitespace-normal" onClick={() => { setAdvanced(!advanced); setConfirmed(false); setError(null); if (advanced) { changeStatus("승인"); setApprovalMode(linkedEventCount ? "approval_only" : "with_schedule") } }}> {advanced ? "빠른 승인으로 돌아가기" : "다른 처리 · 검토중·거절·취소"}</Button>}

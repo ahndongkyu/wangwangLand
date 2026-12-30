@@ -98,8 +98,8 @@ export function AdminSidebar(props: AdminHeaderProps) {
 export function AdminHeader(props: AdminHeaderProps) {
   const account = <HeaderProfile name={props.adminName} avatarUrl={props.adminAvatarUrl} />
   const homeLink = <Link href="/" className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">메인 페이지</Link>
-  return <header className="sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur">
-    <div className="mx-auto flex h-16 w-full max-w-[1440px] items-center justify-between gap-2 px-4 md:h-20 md:px-6 lg:px-8">
+  return <header className="sticky top-0 z-40 max-md:h-topbar border-b border-border bg-card/95 backdrop-blur">
+    <div className="mx-auto flex h-full w-full max-w-[1440px] items-center justify-between gap-2 px-gutter md:h-20 md:px-6 lg:px-8">
       <div className="min-w-0 flex-1 md:hidden">
         <MobileHeaderTitle><Link href="/admin" className="flex min-h-11 items-center rounded-lg text-base font-semibold tracking-tight focus-visible:ring-2 focus-visible:ring-ring">왕왕랜드 관리자</Link></MobileHeaderTitle>
       </div>

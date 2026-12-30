@@ -10,8 +10,8 @@
   min-inline-size: 0;
   inline-size: 100%;
   max-inline-size: 100%;
-  block-size: 2.75rem;
-  min-block-size: 2.75rem;
+  block-size: var(--spacing-touch);
+  min-block-size: var(--spacing-touch);
   box-sizing: border-box;
 }
 .application-date-input::-webkit-date-and-time-value {
@@ -24,6 +24,20 @@
 }
 
 @custom-variant dark (&:is(.dark *));
+
+@theme {
+  --spacing-touch: 2.75rem;
+  --spacing-control: 3rem;
+  --spacing-gutter: 1rem;
+  --spacing-section: 1.5rem;
+  --spacing-topbar: 3.5rem;
+  --spacing-bottom-bar: 4rem;
+  --radius-panel: 0.75rem;
+  --text-page-title: 1.5rem;
+  --text-page-title--line-height: 2rem;
+  --text-section-title: 1.125rem;
+  --text-section-title--line-height: 1.625rem;
+}
 
 @theme inline {
   --color-background: var(--background);
@@ -199,6 +213,61 @@
   }
   h1, h2, h3, h4 {
     @apply font-semibold tracking-tight;
+  }
+}
+
+@media (width < 48rem) {
+  :root {
+    --mobile-bottom-inset: calc(var(--spacing-bottom-bar) + env(safe-area-inset-bottom, 0px));
+  }
+
+  html {
+    scroll-padding-block: var(--spacing-topbar) var(--mobile-bottom-inset);
+  }
+
+  .application-date-input {
+    block-size: var(--spacing-control);
+    min-block-size: var(--spacing-control);
+  }
+
+  :where([data-public-scope], [data-admin-scope]) main h1:not(.rich-content *, .tiptap *) {
+    font-size: var(--text-page-title);
+    line-height: var(--text-page-title--line-height);
+    overflow-wrap: anywhere;
+  }
+
+  :where([data-public-scope], [data-admin-scope]) main h2:not(.rich-content *, .tiptap *) {
+    font-size: var(--text-section-title);
+    line-height: var(--text-section-title--line-height);
+    overflow-wrap: anywhere;
+  }
+
+  :where(
+    input:not([type]),
+    input:is([type="text"], [type="search"], [type="tel"], [type="email"], [type="password"]),
+    input:is([type="url"], [type="number"], [type="date"], [type="time"]),
+    select,
+    [data-slot="select-trigger"]
+  ) {
+    min-height: var(--spacing-control);
+    font-size: 1rem;
+  }
+
+  :where(textarea) {
+    min-height: 6rem;
+    font-size: 1rem;
+  }
+
+  :where([data-slot="button"], [data-slot="select-item"], main button, main summary) {
+    min-height: var(--spacing-touch);
+  }
+
+  :where(button[type="submit"]) {
+    min-height: var(--spacing-control);
+  }
+
+  :where([data-slot="button"][aria-label], main button[aria-label]:not([aria-pressed])) {
+    min-width: var(--spacing-touch);
   }
 }
 

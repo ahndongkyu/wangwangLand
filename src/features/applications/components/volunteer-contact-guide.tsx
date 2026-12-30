@@ -5,7 +5,7 @@ import { useOperatingContact } from "@/features/settings/components/operating-pr
 export function VolunteerContactGuide() {
   const contact = useOperatingContact()
   return (
-    <section className="rounded-xl border border-border bg-card p-4 text-left text-sm leading-relaxed sm:p-5">
+    <section className="rounded-panel border border-border bg-card p-gutter text-left text-base leading-relaxed md:p-5 md:text-sm">
       <h3 className="mb-3 font-semibold">변경·문의 안내</h3>
       <p className="font-medium">일정 변경 및 취소</p>
       <p className="mt-1 text-muted-foreground">홈페이지 마이페이지 → 신청 내역에서 요청해 주세요.</p>

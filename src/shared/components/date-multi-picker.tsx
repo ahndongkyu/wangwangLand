@@ -204,7 +204,7 @@ export function DateMultiPicker({
               aria-label={`${key}${isBlocked ? `, ${disabledTitle}${isSelected ? " 선택을 해제해 주세요." : ""}` : ""}`}
               aria-pressed={isSelected}
               className={cn(
-                "relative flex aspect-square items-center justify-center rounded-md text-xs font-medium transition-colors",
+                "relative flex min-h-touch items-center justify-center rounded-md text-sm font-medium transition-colors md:aspect-square md:min-h-0 md:text-xs",
                 isOtherMonth && "text-muted-foreground/30",
                 isBlocked && "bg-rose-50 text-rose-400 line-through dark:bg-rose-950/20",
                 !isBlocked && !isOtherMonth && disabled && "text-muted-foreground/40 line-through",

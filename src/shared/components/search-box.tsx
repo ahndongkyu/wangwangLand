@@ -85,14 +85,14 @@ function SearchBoxInput({
         onChange={handleChange}
         onKeyDown={handleKeyDown}
         placeholder={placeholder}
-        className="pl-9 pr-9"
+        className="pl-9 pr-12 md:pr-9"
       />
       {value && (
         <button
           type="button"
           onClick={handleClear}
           aria-label="검색어 지우기"
-          className="absolute right-2 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground"
+          className="absolute right-0.5 top-1/2 flex size-touch md:right-2 md:size-6 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground"
         >
           <X className="size-3.5" />
         </button>

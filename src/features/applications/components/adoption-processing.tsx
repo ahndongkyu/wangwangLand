@@ -65,7 +65,7 @@ export function AdoptionProcessing({ app, documents }: { app:AdoptionRow;documen
           {app.status!=="승인"&&<label className="block text-sm">처리<select name="action" value={mode} onChange={e=>setMode(e.target.value)} className={input}><option value="approve">방문 승인</option><option value="reject">거절</option></select></label>}
           {app.status==="승인"&&<input type="hidden" name="action" value="approve"/>}
           {mode==="approve"?<><label className="block text-sm">확정 방문 날짜<input required name="visit_date" type="date" defaultValue={app.visit_available_dates[0]} className={input+" application-date-input"}/></label><label className="block text-sm">확정 방문 시간<input required name="visit_time" type="time" defaultValue={app.visit_available_time??""} className={input+" application-date-input"}/></label></>:<label className="block text-sm">거절 사유<textarea name="reason" required maxLength={2000} className={input+" min-h-24"}/></label>}
-          <button className="min-h-11 w-full rounded-lg bg-primary px-4 py-3 font-semibold text-primary-foreground disabled:opacity-50">{pending?"저장 중…":mode==="reject"?"거절 처리":"방문 일정 확정"}</button>
+          <button className="min-h-control w-full rounded-lg bg-primary md:min-h-11 px-4 py-3 font-semibold text-primary-foreground disabled:opacity-50">{pending?"저장 중…":mode==="reject"?"거절 처리":"방문 일정 확정"}</button>
         </fieldset>
       </form>}
       {app.status==="승인"&&app.confirmed_visit_at&&<div className="mt-4"><AdoptionDownload id={app.id}/></div>}
@@ -82,7 +82,7 @@ export function AdoptionProcessing({ app, documents }: { app:AdoptionRow;documen
         <label className="block text-sm">실제 입양자 이름<input required name="adopter_name" defaultValue={app.applicant_name} maxLength={100} className={input}/></label>
         <label className="block text-sm">실제 입양자 연락처<input required type="tel" name="adopter_phone" defaultValue={app.phone} className={input}/></label>
         <p className="text-xs text-muted-foreground">신청자와 실제 입양자가 다르면 위 정보를 수정해주세요. 서류는 나중에 첨부해도 됩니다.</p>
-        <button disabled={!animal||pending} className="min-h-11 w-full rounded-lg bg-primary px-4 py-3 font-semibold text-primary-foreground disabled:opacity-50">{pending?"저장 중…":"입양 완료 및 아이 상태 반영"}</button>
+        <button disabled={!animal||pending} className="min-h-control w-full rounded-lg bg-primary md:min-h-11 px-4 py-3 font-semibold text-primary-foreground disabled:opacity-50">{pending?"저장 중…":"입양 완료 및 아이 상태 반영"}</button>
       </fieldset></form>
     </section>}
     <section className="rounded-xl border border-border bg-card p-4 sm:p-5"><h2 className="font-semibold">현장 서류 · {kinds.size===0?"미첨부":kinds.has("survey")&&kinds.has("application")?"첨부 완료":"일부 첨부"}</h2><p className="mt-2 text-xs text-muted-foreground">운영진만 열람할 수 있습니다. 입양 완료 후에도 첨부 가능합니다.</p>
