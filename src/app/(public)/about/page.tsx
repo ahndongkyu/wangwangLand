@@ -1,7 +1,6 @@
 import Image from "next/image"
 import Link from "next/link"
 import type { Metadata } from "next"
-import { ChevronDown } from "lucide-react"
 import { CopyButton } from "@/shared/components/copy-button"
 import { buttonVariants } from "@/shared/components/ui/button"
 import { SITE } from "@/shared/constants/site"
@@ -120,10 +119,12 @@ export default async function AboutPage() {
       <section className="mt-12 md:mt-16" aria-labelledby="about-faq">
         <Heading id="about-faq" title="자주 묻는 질문" />
         <div className="divide-y divide-border/60">
-          {FAQ_ITEMS.map(item => <details key={item.question} className="group">
-            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-lg px-5 py-4 text-sm font-semibold transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><span>{item.question}</span><ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden /></summary>
-            <p className="px-5 pb-5 text-sm leading-7 text-muted-foreground">{item.answer}</p>
-          </details>)}
+          {FAQ_ITEMS.map(item => (
+            <section key={item.question} className="py-gutter">
+              <h3 className="text-base font-semibold">{item.question}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.answer}</p>
+            </section>
+          ))}
         </div>
       </section>
 
