@@ -40,8 +40,7 @@ export function AdoptionForm({ initialAnimal = null, profilePhone = "", termsAlr
   const [reason, setReason] = useState("")
   const [reasonTouched, setReasonTouched] = useState(false)
   const [dates, setDates] = useState<string[]>([])
-  const [hour, setHour] = useState("")
-  const [minute, setMinute] = useState("00")
+  const [selectedTime, setSelectedTime] = useState("")
   const [privacy, setPrivacy] = useState(false)
   const [terms, setTerms] = useState(termsAlreadyAgreed)
   const [error, setError] = useState<{ message: string; field?: string } | null>(null)
@@ -51,9 +50,7 @@ export function AdoptionForm({ initialAnimal = null, profilePhone = "", termsAlr
   const feedbackRef = useRef<HTMLDivElement>(null)
   const invalidReason = reasonTouched && reason.trim().length < 10
   const timeOptions = getAdoptionTimeOptions(dates)
-  const hourOptions = [...new Set(timeOptions.map(time => time.slice(0, 2)))]
-  const minuteOptions = timeOptions.filter(time => time.startsWith(`${hour}:`)).map(time => time.slice(3))
-  const visitTime = timeOptions.includes(`${hour}:${minute}`) ? `${hour}:${minute}` : ""
+  const visitTime = timeOptions.includes(selectedTime) ? selectedTime : ""
 
   useEffect(() => {
     if (mode !== "select" || animal || !query.trim()) return
@@ -163,10 +160,41 @@ export function AdoptionForm({ initialAnimal = null, profilePhone = "", termsAlr
         <div id="reason-hint" className="flex justify-between gap-3 text-xs text-muted-foreground"><span>10자 이상 작성해 주세요.</span><span>{reason.trim().length}자</span></div>
         <p id="reason-error" className="text-xs text-destructive" role={invalidReason ? "alert" : undefined}>{invalidReason ? "입양 이유를 10자 이상 작성해 주세요." : ""}</p>
       </Field></Section>
-      <Section title="희망 방문 일정"><p className="mb-5 text-sm leading-6 text-muted-foreground">가능한 날짜를 선택해 주세요. 방문 일정은 상담 후 확정됩니다.</p><div className="grid items-start gap-5 sm:grid-cols-[minmax(0,1fr)_180px]">
-        <div id="visit-dates" tabIndex={-1} className="min-w-0 scroll-mt-24"><p className="mb-2 text-sm font-medium">희망 방문일<Required /></p><DateMultiPicker applicationKind="adoption" name="visit_available_dates" onChange={setDates} /><p className="mt-2 text-xs text-muted-foreground">여러 날짜를 선택할 수 있습니다.</p></div>
-        <Field id="visit_hour" label="희망 시간" required><div className="flex gap-2"><select id="visit_hour" required aria-label="희망 방문 시" disabled={!dates.length} value={hourOptions.includes(hour) ? hour : ""} onChange={e => { const next = e.target.value; setHour(next); const minutes = timeOptions.filter(time => time.startsWith(`${next}:`)).map(time => time.slice(3)); if (!minutes.includes(minute)) setMinute(minutes[0] ?? "") }} className={control}><option value="">{dates.length ? "시 선택" : "날짜 먼저 선택"}</option>{hourOptions.map(value => <option key={value} value={value}>{value}시</option>)}</select><select required aria-label="희망 방문 분" value={minuteOptions.includes(minute) ? minute : ""} onChange={e => setMinute(e.target.value)} disabled={!hourOptions.includes(hour)} className={control}><option value="">분 선택</option>{minuteOptions.map(value => <option key={value} value={value}>{value}분</option>)}</select></div><input type="hidden" name="visit_available_time" value={visitTime} /><p className="mt-2 text-xs leading-relaxed text-muted-foreground">방문 시작 가능시간: {ADOPTION_APPLICATION_TIME_LABEL}<br />보호소 운영 09:00~18:00 · 점심시간 12:00~13:00</p></Field>
-      </div></Section>
+      <Section title="희망 방문 일정">
+        <p className="mb-4 text-sm leading-6 text-muted-foreground">가능한 날짜를 여러 개 선택할 수 있어요. 방문 일정은 상담 후 확정됩니다.</p>
+        <div className="grid items-start gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,0.7fr)]">
+          <div id="visit-dates" tabIndex={-1} className="min-w-0 scroll-mt-24">
+            <p className="mb-2 text-sm font-medium">희망 방문일<Required /></p>
+            <DateMultiPicker applicationKind="adoption" name="visit_available_dates" onChange={setDates} />
+          </div>
+          <Field id="visit_hour" label="희망 시간" required>
+            <p id="visit-time-help" role="status" className="text-sm leading-relaxed text-muted-foreground">
+              {!dates.length
+                ? "날짜를 먼저 선택해 주세요."
+                : !timeOptions.length
+                  ? "선택한 날짜에 가능한 시간이 없어요. 다른 날짜를 선택해 주세요."
+                  : "선택한 날짜에 방문할 수 있는 시간을 골라 주세요."}
+            </p>
+            <select
+              id="visit_hour"
+              name="visit_available_time"
+              required
+              aria-describedby="visit-time-help"
+              disabled={!timeOptions.length}
+              value={visitTime}
+              onChange={e => setSelectedTime(e.target.value)}
+              className={control + " min-h-control disabled:bg-muted disabled:text-muted-foreground"}
+            >
+              <option value="">시간 선택</option>
+              {timeOptions.map(time => <option key={time} value={time}>{time}</option>)}
+            </select>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              방문 가능 시간 {ADOPTION_APPLICATION_TIME_LABEL}<br />
+              보호소 운영 09:00~18:00 · 점심시간 12:00~13:00
+            </p>
+          </Field>
+        </div>
+      </Section>
       <Section title="신청 전 확인"><p className="mb-3 rounded-lg bg-secondary/40 p-4 text-sm leading-6 text-muted-foreground">입양 신청은 확정이 아닙니다. 상담과 만남을 통해 아이와 가족에게 맞는 결정을 함께합니다.</p>
         <Check name="adult">만 19세 이상의 성인이며, 직접 입양을 신청합니다.</Check>
         <Check name="family_consent">동거 가족 전원이 입양에 동의했습니다.</Check>
