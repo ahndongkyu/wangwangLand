@@ -42,14 +42,23 @@ export function InstallAppButton() {
     } catch { setMessage("설치창을 열지 못했습니다. 아래 브라우저 메뉴 안내를 확인해 주세요.") }
     finally { clear(); busy.current = false; setPending(false) }
   }
-  return <details className="rounded-xl border border-border bg-card text-foreground">
-    <summary className="min-h-11 cursor-pointer rounded-xl px-4 py-3 text-sm font-medium hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring">홈 화면에 추가</summary>
-    <div className="space-y-3 px-4 pb-4 text-sm leading-relaxed">
-      <p className="text-muted-foreground">홈 화면에서 왕왕랜드를 바로 열 수 있습니다.</p>
-      {prompt && <button type="button" onClick={install} disabled={pending} className="min-h-11 rounded-lg bg-primary px-4 text-primary-foreground disabled:opacity-50">{pending ? "설치 확인 중…" : "앱 설치"}</button>}
-      <p>{ios ? "Safari에서 공유 → 홈 화면에 추가를 선택해 주세요." : "브라우저 메뉴의 앱 설치 또는 홈 화면에 추가를 선택해 주세요. PC에서는 주소창의 설치 아이콘도 이용할 수 있습니다."}</p>
-      <p className="text-muted-foreground">메뉴가 없다면 Safari 또는 Chrome으로 열어 주세요. 브라우저·기기에 따라 설치를 지원하지 않을 수 있습니다.</p>
-      {message && <p role="status">{message}</p>}
-    </div>
-  </details>
+  return (
+    <section aria-labelledby="install-app-title" className="rounded-panel border border-border bg-card p-gutter sm:p-6">
+      <h2 id="install-app-title" className="text-section-title font-semibold">홈 화면에 추가</h2>
+      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+        {ios
+          ? "Safari에서 공유 버튼을 누르고 ‘홈 화면에 추가’를 선택해 주세요."
+          : prompt
+            ? "앱을 설치하면 홈 화면에서 왕왕랜드를 바로 열 수 있어요."
+            : "브라우저 메뉴에서 ‘앱 설치’ 또는 ‘홈 화면에 추가’를 선택해 주세요."}
+      </p>
+      {prompt && (
+        <button type="button" onClick={install} disabled={pending}
+          className="mt-4 h-control w-full rounded-panel bg-primary px-4 font-semibold text-primary-foreground disabled:opacity-50 sm:w-auto">
+          {pending ? "설치 확인 중…" : "앱 설치"}
+        </button>
+      )}
+      {message && <p className="mt-3 text-sm" role="status">{message}</p>}
+    </section>
+  )
 }
