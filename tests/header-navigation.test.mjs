@@ -47,6 +47,9 @@ test("administrator header owns profile, main site link and notifications", () =
   assert.match(html, /운영 알림 2/)
   assert.match(html, /href="\/my"/)
   assert.match(html, /메인 페이지/)
+  assert.equal(html.match(/href="\/admin\/sms"/g)?.length, 1)
+  assert.doesNotMatch(html, /<details/)
+  assert.doesNotMatch(renderToStaticMarkup(el(AdminHeader, { ...props, isTopAdmin: false })), /href="\/admin\/(logs|admins|settings\/maintenance)"/)
 })
 test("administrator sidebar scrolls with the page and opens the active group", () => {
   const html = renderToStaticMarkup(el(AdminSidebar, props))

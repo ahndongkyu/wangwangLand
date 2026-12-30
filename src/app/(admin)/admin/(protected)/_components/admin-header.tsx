@@ -47,7 +47,7 @@ export function buildNavGroups(isTopAdmin: boolean): NavGroup[] {
 const menuLinkClass = "relative flex min-h-11 items-center rounded-lg border border-transparent px-3 text-sm text-foreground transition-[color,background-color,border-color] duration-200 hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none"
 const selectedClass = "bg-accent font-semibold text-[var(--brand-action-hover)] hover:text-[var(--brand-action-hover)] before:absolute before:inset-y-3 before:left-0 before:w-0.5 before:rounded-full before:bg-current"
 
-function AdminMenuContent({ isTopAdmin, logoutAction, onNavigate }: AdminHeaderProps & { onNavigate?: () => void }) {
+function AdminMenuContent({ isTopAdmin, logoutAction, mobile = false }: AdminHeaderProps & { mobile?: boolean }) {
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const isActive = (href: string) => {
@@ -63,24 +63,48 @@ function AdminMenuContent({ isTopAdmin, logoutAction, onNavigate }: AdminHeaderP
     return !query || Array.from(new URLSearchParams(query).entries()).every(([key, value]) => searchParams.get(key) === value)
   }
 
+  const groups = buildNavGroups(isTopAdmin)
+  function menuLink({ href, label }: NavGroup["items"][number]) {
+    return (
+      <Link key={href} href={href} aria-current={isActive(href) ? "page" : undefined} className={cn(
+        menuLinkClass,
+        mobile && "min-h-control justify-center rounded-panel border-border bg-card py-2 text-center break-keep",
+        isActive(href) && selectedClass
+      )}>
+        {label}
+      </Link>
+    )
+  }
+
   return <>
-    <div className="p-4">
-      <nav className="space-y-2" aria-label="관리자 메뉴" onClick={event => {
-        if ((event.target as HTMLElement).closest("a")) onNavigate?.()
-      }}>
-        <Link href="/admin" aria-current={isActive("/admin") ? "page" : undefined} className={cn(menuLinkClass, isActive("/admin") && selectedClass)}>대시보드</Link>
-        {buildNavGroups(isTopAdmin).map(group => (
-          <details key={`${group.label}-${pathname}-${searchParams.toString()}`} open={group.items.some(item => isActive(item.href))} className="group/menu rounded-xl transition-colors open:bg-muted open:pb-2 motion-reduce:transition-none">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between rounded-lg px-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground group-open/menu:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none [&::-webkit-details-marker]:hidden">{group.label}<span aria-hidden className="hidden text-lg group-open/menu:inline">−</span></summary>
-            <ul className="mx-3 mt-1 grid gap-1 border-l border-border pl-2">
-              {group.items.map(item => <li key={item.href}>
-                <Link href={item.href} aria-current={isActive(item.href) ? "page" : undefined} className={cn(menuLinkClass, isActive(item.href) && selectedClass)}>
-                  {item.label}
-                </Link>
-              </li>)}
-            </ul>
-          </details>
-        ))}
+    <div className={mobile ? "py-2" : "p-4"}>
+      <nav className={mobile ? "space-y-section" : "space-y-2"} aria-label="관리자 메뉴">
+        <div className={mobile ? "grid grid-cols-2 gap-2" : undefined}>
+          {menuLink({ href: "/admin", label: "대시보드" })}
+          {mobile && menuLink({ href: "/admin/sms", label: "SMS 발송 내역" })}
+        </div>
+        {groups.map(group => {
+          if (mobile) {
+            const items = group.items.filter(item => item.href !== "/admin/sms")
+            if (!items.length) return null
+            return (
+              <section key={group.label}>
+                <h2 className="mb-2 text-section-title font-semibold">{group.label}</h2>
+                <div className="grid grid-cols-2 gap-2 [&_a:last-child:nth-child(odd)]:col-span-full">
+                  {items.map(menuLink)}
+                </div>
+              </section>
+            )
+          }
+          return (
+            <details key={`${group.label}-${pathname}-${searchParams.toString()}`} open={group.items.some(item => isActive(item.href))} className="group/menu rounded-xl transition-colors open:bg-muted open:pb-2 motion-reduce:transition-none">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between rounded-lg px-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground group-open/menu:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none [&::-webkit-details-marker]:hidden">{group.label}<span aria-hidden className="hidden text-lg group-open/menu:inline">−</span></summary>
+              <ul className="mx-3 mt-1 grid gap-1 border-l border-border pl-2">
+                {group.items.map(item => <li key={item.href}>{menuLink(item)}</li>)}
+              </ul>
+            </details>
+          )
+        })}
       </nav>
     </div>
     <LogoutForm action={logoutAction} className="shrink-0 px-4 pb-4 pt-2">
@@ -111,9 +135,9 @@ export function AdminHeader(props: AdminHeaderProps) {
         <div className="hidden min-w-0 md:block">{account}</div>
         <div className="md:hidden">
           <MobileHeaderMenu title="왕왕랜드 관리자 메뉴">
-            <div className="flex items-center justify-between gap-2 rounded-2xl border border-border bg-card p-3">{account}<ThemeToggle /></div>
+            <div className="flex items-center justify-between gap-2 rounded-panel border border-border bg-card p-3">{account}<ThemeToggle /></div>
             <div className="mt-2">{homeLink}</div>
-            <div className="mt-3 text-foreground"><AdminMenuContent {...props} /></div>
+            <AdminMenuContent {...props} mobile />
           </MobileHeaderMenu>
         </div>
       </div>
