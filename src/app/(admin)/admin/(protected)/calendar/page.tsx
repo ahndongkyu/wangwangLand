@@ -67,7 +67,7 @@ export default async function AdminCalendarPage({
   const { data: conflicts, error: conflictError } = await client.rpc("application_calendar_conflicts", { p_from: from, p_to: to })
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8 md:px-6">
+    <div className="mx-auto w-full max-w-6xl px-gutter py-section md:px-6 md:py-8">
       <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-bold text-foreground md:text-3xl">
@@ -78,7 +78,7 @@ export default async function AdminCalendarPage({
             봉사·행사·휴무 일정을 등록·수정합니다.
           </p>
         </div>
-        <Link href="/admin/calendar/new" className={cn(buttonVariants())}>
+        <Link href="/admin/calendar/new" className={cn(buttonVariants(), "min-h-control rounded-panel px-4")}>
           + 새 일정
         </Link>
       </header>

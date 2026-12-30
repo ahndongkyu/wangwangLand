@@ -276,7 +276,7 @@ export function EventForm({ event, applicationBlock = "none", defaultDate, fromA
             name="category"
             value={category}
             onChange={(e) => setCategory(e.target.value as EventCategory)}
-            className="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
+            className="min-h-control w-full rounded-panel border border-input bg-transparent px-3 text-base outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
           >
             {CATEGORIES.map((c) => (
               <option key={c} value={c}>
@@ -381,7 +381,7 @@ export function EventForm({ event, applicationBlock = "none", defaultDate, fromA
                       type="checkbox"
                       checked={checked}
                       onChange={() => toggleDate(d)}
-                      className="size-3.5 accent-primary"
+                      className="size-5 accent-primary"
                     />
                     {d}
                   </label>
@@ -407,7 +407,7 @@ export function EventForm({ event, applicationBlock = "none", defaultDate, fromA
               className="sm:max-w-[200px]"
             />
           </div>
-          <p className="text-[11px] text-muted-foreground/80">
+          <p className="text-sm text-muted-foreground">
             선택한 모든 날짜에 동일 시간으로 등록됩니다.
           </p>
         </>
@@ -418,7 +418,7 @@ export function EventForm({ event, applicationBlock = "none", defaultDate, fromA
             <Label htmlFor="starts_at">
               일시 <span className="text-destructive">*</span>
             </Label>
-            <label className="flex cursor-pointer items-center gap-1.5 text-xs text-muted-foreground">
+            <label className="flex min-h-touch cursor-pointer items-center gap-2 px-1 text-sm text-muted-foreground">
               <input
                 id="all_day"
                 name="all_day"
@@ -432,7 +432,7 @@ export function EventForm({ event, applicationBlock = "none", defaultDate, fromA
                     return on ? date : `${date}T10:00`
                   })
                 }}
-                className="size-3.5 accent-primary"
+                className="size-5 accent-primary"
               />
               종일
             </label>
@@ -444,10 +444,10 @@ export function EventForm({ event, applicationBlock = "none", defaultDate, fromA
             required
             value={startAt}
             onChange={(e) => setStartAt(e.target.value)}
-            className="sm:max-w-[280px]"
+            className="min-h-control sm:max-w-[280px]"
           />
           {!allDay && (
-            <p className="text-[11px] text-muted-foreground/80">
+            <p className="text-sm text-muted-foreground">
               종료 시간 없이 시작 시간만 등록됩니다.
             </p>
           )}
@@ -514,7 +514,7 @@ export function EventForm({ event, applicationBlock = "none", defaultDate, fromA
 
               {recurMode === "monthly" && (
                 <div className="mt-3 space-y-1">
-                  <label className="flex cursor-pointer items-center gap-2 py-1 text-sm">
+                  <label className="flex min-h-touch cursor-pointer items-center gap-2 py-1 text-sm">
                     <input
                       type="radio"
                       name="monthly_mode"
@@ -526,7 +526,7 @@ export function EventForm({ event, applicationBlock = "none", defaultDate, fromA
                     <select
                       value={monthDay}
                       onChange={(e) => setMonthDay(Number(e.target.value))}
-                      className="h-8 rounded-md border border-input bg-transparent px-2 text-sm"
+                      className="min-h-touch rounded-md border border-input bg-transparent px-2 text-base"
                     >
                       {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
                         <option key={d} value={d}>
@@ -536,7 +536,7 @@ export function EventForm({ event, applicationBlock = "none", defaultDate, fromA
                     </select>
                     일
                   </label>
-                  <label className="flex cursor-pointer items-center gap-2 py-1 text-sm">
+                  <label className="flex min-h-touch cursor-pointer items-center gap-2 py-1 text-sm">
                     <input
                       type="radio"
                       name="monthly_mode"
@@ -548,7 +548,7 @@ export function EventForm({ event, applicationBlock = "none", defaultDate, fromA
                     <select
                       value={nth}
                       onChange={(e) => setNth(Number(e.target.value))}
-                      className="h-8 rounded-md border border-input bg-transparent px-2 text-sm"
+                      className="min-h-touch rounded-md border border-input bg-transparent px-2 text-base"
                     >
                       <option value={1}>첫째 주</option>
                       <option value={2}>둘째 주</option>
@@ -559,7 +559,7 @@ export function EventForm({ event, applicationBlock = "none", defaultDate, fromA
                     <select
                       value={nthDow}
                       onChange={(e) => setNthDow(Number(e.target.value))}
-                      className="h-8 rounded-md border border-input bg-transparent px-2 text-sm"
+                      className="min-h-touch rounded-md border border-input bg-transparent px-2 text-base"
                     >
                       {DOW_LABELS.map((lbl, i) => (
                         <option key={i} value={i}>
@@ -669,7 +669,7 @@ export function EventForm({ event, applicationBlock = "none", defaultDate, fromA
       {/* 신청 토글 (행사일 때만) */}
       {showSignupToggle && (
         <div className="rounded-md border border-border bg-secondary/40 p-3">
-          <label className="flex cursor-pointer items-center gap-2 text-sm">
+          <label className="flex min-h-touch cursor-pointer items-center gap-2 text-sm">
             <input
               type="checkbox"
               name="signup_enabled"

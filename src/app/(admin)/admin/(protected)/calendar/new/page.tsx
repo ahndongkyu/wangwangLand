@@ -52,7 +52,7 @@ export default async function NewEventPage({
   const fromApplication = from ? await loadApplication(from) : null
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 py-8 md:px-6">
+    <div className="mx-auto w-full max-w-2xl px-gutter py-section md:px-6 md:py-8">
       <h1 className="mb-6 text-2xl font-bold text-foreground md:text-3xl">
         {fromApplication ? "봉사 신청에서 일정 등록" : "새 일정 등록"}
       </h1>

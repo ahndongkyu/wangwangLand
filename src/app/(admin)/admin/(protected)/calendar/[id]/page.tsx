@@ -50,8 +50,8 @@ export default async function AdminEventDetailPage({
   const color = CATEGORY_COLOR[event.category]
   const customStyle = isCustom ? customColorStyle(event.custom_color) : null
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-8 md:px-6">
-      <nav className="mb-4 text-sm text-muted-foreground">
+    <div className="mx-auto w-full max-w-3xl px-gutter py-section md:px-6 md:py-8">
+      <nav className="mb-4 hidden text-sm text-muted-foreground md:block">
         <Link href="/admin/calendar" className="hover:text-foreground">
           ← 일정 관리
         </Link>
@@ -74,14 +74,14 @@ export default async function AdminEventDetailPage({
               🔁 반복 일정 ({groupDates.length}회)
             </span>
           )}
-          <h1 className="mt-2 text-2xl font-bold text-foreground md:text-3xl">
+          <h1 className="mt-2 text-page-title font-bold text-foreground [overflow-wrap:anywhere] md:text-3xl">
             {getEventTitle(event)}
           </h1>
         </div>
         <div className="flex items-center gap-2">
           <Link
             href={`/admin/calendar/${id}/edit`}
-            className="rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground hover:bg-secondary"
+            className="inline-flex min-h-touch items-center rounded-panel border border-border bg-card px-4 text-sm font-medium text-foreground hover:bg-secondary"
           >
             수정
           </Link>
@@ -94,7 +94,7 @@ export default async function AdminEventDetailPage({
         </div>
       </header>
 
-      <section className="mb-6 space-y-2 rounded-lg border border-border bg-card p-5 text-sm">
+      <section className="mb-6 space-y-2 rounded-panel border border-border bg-card p-gutter md:p-5 text-sm">
         <Row icon={Calendar} label="일시">
           <span>{formatKoreanDayLabel(event.starts_at, event.all_day)}</span>
         </Row>
@@ -121,7 +121,7 @@ export default async function AdminEventDetailPage({
       </section>
 
       {description && (
-        <section className="mb-6 rounded-lg border border-border bg-card p-5">
+        <section className="mb-6 rounded-panel border border-border bg-card p-gutter md:p-5">
           <h2 className="mb-2 text-sm font-semibold text-foreground">상세 안내</h2>
           <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground/90">
             {description}
