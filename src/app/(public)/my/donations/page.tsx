@@ -41,10 +41,10 @@ export default async function MyDonationsPage() {
   ).length
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-12 md:px-6 md:py-16">
+    <div className="mx-auto w-full max-w-3xl px-gutter py-section md:px-6 md:py-16">
       <header className="mb-8">
         <p className="text-sm text-muted-foreground">
-          <Link href="/my" className="hover:text-foreground">
+          <Link href="/my" className="inline-flex min-h-touch items-center hover:text-foreground">
             ← 마이페이지
           </Link>
         </p>
@@ -99,16 +99,16 @@ export default async function MyDonationsPage() {
                     {formatDate(d.donated_at)}
                   </span>
                 </div>
-                <p className="text-sm font-semibold text-foreground">
+                <p className="text-base font-semibold text-foreground [overflow-wrap:anywhere]">
                   {formatAmount(d)}
                 </p>
                 {d.message && (
-                  <p className="truncate text-xs text-muted-foreground">
+                  <p className="whitespace-pre-line text-sm leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">
                     “{d.message}”
                   </p>
                 )}
                 {d.status === "rejected" && d.rejection_reason && (
-                  <p className="text-xs text-destructive">
+                  <p className="whitespace-pre-line text-sm leading-relaxed text-destructive [overflow-wrap:anywhere]">
                     반려 사유: {d.rejection_reason}
                   </p>
                 )}

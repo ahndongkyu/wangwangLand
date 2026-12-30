@@ -108,16 +108,16 @@ export function MyPageTabs({ volunteers, adoptions, donations, likedAnimals, myP
       {/* 신청 내역 */}
       {active === "apps" && (
         <div>
-          <p className="px-5 pt-4 text-xs text-muted-foreground">최근 신청 내역입니다. 희망 날짜와 확정 일정은 다를 수 있습니다.</p>
+          <p className="px-gutter pt-4 text-sm text-muted-foreground">최근 신청 내역입니다. 희망 날짜와 확정 일정은 다를 수 있습니다.</p>
           {totalApps === 0 ? (
             <EmptyState message="신청 내역이 없습니다." href="/calendar" cta="봉사 일정 보기" />
           ) : (
             <div className="divide-y divide-border">
               {volunteers.map((v) => (
-                <Link key={v.id} href="/my/applications" className="flex items-center gap-3 px-5 py-4 transition-colors duration-200 hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:bg-primary/15 motion-reduce:transition-none">
+                <Link key={v.id} href={`/my/applications?application=${encodeURIComponent(v.id)}#volunteer-${v.id}`} className="flex items-center gap-3 px-gutter py-4 transition-colors duration-200 hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:bg-primary/15 motion-reduce:transition-none">
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold text-foreground">봉사 신청</p>
-                    <p className="mt-0.5 text-xs text-muted-foreground">
+                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">
                       {v.status === "승인" && v.scheduleStarts?.length
                         ? v.scheduleStarts.map(date => new Date(date).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", month: "long", day: "numeric", hour: "numeric", minute: "2-digit" })).join(" / ")
                         : `${v.available_dates[0] ?? formatDate(v.submitted_at)} ${v.available_time ?? ""} 희망`}
@@ -125,17 +125,17 @@ export function MyPageTabs({ volunteers, adoptions, donations, likedAnimals, myP
                     </p>
                   </div>
                   <span className={cn("shrink-0 rounded-md px-2.5 py-1 text-[11px] font-bold", STATUS_STYLE[v.status])}>
-                    {v.status === "승인" ? v.scheduleStarts === null ? "승인 · 일정 조회 실패" : v.scheduleStarts.length ? "일정 확정" : "승인 · 일정 미확정" : v.status}
+                    {v.status === "승인" ? v.scheduleStarts === null ? "승인 · 일정 조회 실패" : v.scheduleStarts.length ? "일정 확정" : "승인 · 일정 미확정" : v.status === "일정변경요청" ? "일정 변경 검토 중" : v.status}
                   </span>
                 </Link>
               ))}
               {adoptions.map((a) => (
-                <Link key={a.id} href={`/my/applications/adoption/${a.id}`} className="flex items-center gap-3 px-5 py-4 transition-colors duration-200 hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:bg-primary/15 motion-reduce:transition-none">
+                <Link key={a.id} href={`/my/applications/adoption/${a.id}`} className="flex items-center gap-3 px-gutter py-4 transition-colors duration-200 hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:bg-primary/15 motion-reduce:transition-none">
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold text-foreground">
                       입양상담 — {(Array.isArray(a.dog) ? a.dog[0]?.name : a.dog?.name) ?? (Array.isArray(a.cat) ? a.cat[0]?.name : a.cat?.name) ?? a.preferred_animal ?? "상담 후 결정"}
                     </p>
-                    <p className="mt-0.5 text-xs text-muted-foreground">{formatDate(a.submitted_at)} 신청</p>
+                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">{formatDate(a.submitted_at)} 신청</p>
                   </div>
                   <span className={cn("shrink-0 rounded-md px-2.5 py-1 text-[11px] font-bold", STATUS_STYLE[a.status])}>
                     {adoptionStatusLabel(a.status,a.completed_at)}
@@ -147,7 +147,7 @@ export function MyPageTabs({ volunteers, adoptions, donations, likedAnimals, myP
         </div>
       )}
 
-      {active === "apps" && totalApps > 0 && <Link href="/my/applications" className="flex min-h-11 items-center justify-end border-t border-border px-5 text-sm text-primary hover:bg-secondary">신청 내역 전체 보기 →</Link>}
+      {active === "apps" && totalApps > 0 && <Link href="/my/applications" className="flex min-h-11 items-center justify-end border-t border-border px-5 text-sm text-primary hover:bg-secondary">신청 내역 전체 보기</Link>}
 
       {/* 내가 쓴 글 */}
       {active === "posts" && (
@@ -156,22 +156,22 @@ export function MyPageTabs({ volunteers, adoptions, donations, likedAnimals, myP
             <EmptyState message="아직 작성한 글이 없습니다." href="/daily/new" cta="첫 글 쓰기" />
           ) : (
             <div className="divide-y divide-border">
-              <p className="px-5 py-3 text-xs text-muted-foreground">최근 작성한 공개 글 최대 20건을 보여줍니다.</p>
+              <p className="px-gutter py-3 text-sm text-muted-foreground">최근 작성한 공개 글 최대 20건을 보여줍니다.</p>
               {myPosts.map((post) => (
                 <Link
                   key={`${post.kind}:${post.id}`}
                   href={post.href}
-                  className="flex items-center gap-3 px-5 py-4 transition-colors duration-200 hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:bg-primary/15 motion-reduce:transition-none"
+                  className="flex items-center gap-3 px-gutter py-4 transition-colors duration-200 hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:bg-primary/15 motion-reduce:transition-none"
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-foreground">
+                    <p className="text-sm font-semibold leading-6 text-foreground [overflow-wrap:anywhere]">
                       {post.title}
                     </p>
-                    <p className="mt-0.5 text-xs text-muted-foreground">
+                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">
                       {post.label} · {formatDate(post.date)}
                     </p>
                   </div>
-                  <span className="shrink-0 text-xs text-primary">보기</span>
+                  <span className="hidden shrink-0 text-xs text-primary md:inline">보기</span>
                 </Link>
               ))}
             </div>
@@ -187,14 +187,14 @@ export function MyPageTabs({ volunteers, adoptions, donations, likedAnimals, myP
           ) : (
             <div className="divide-y divide-border">
               {donations.map((d) => (
-                <Link key={d.id} href="/my/donations" className="flex items-center gap-3 px-5 py-4 transition-colors duration-200 hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:bg-primary/15 motion-reduce:transition-none">
+                <Link key={d.id} href="/my/donations" className="flex items-center gap-3 px-gutter py-4 transition-colors duration-200 hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:bg-primary/15 motion-reduce:transition-none">
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold text-foreground">
                       {d.type === "cash"
                         ? `${(d.amount ?? 0).toLocaleString()}원`
                         : [d.item_description, d.item_quantity].filter(Boolean).join(" · ")}
                     </p>
-                    <p className="mt-0.5 text-xs text-muted-foreground">{formatDate(d.donated_at)}</p>
+                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">{formatDate(d.donated_at)}</p>
                   </div>
                   <span
                     className={cn(

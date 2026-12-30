@@ -230,11 +230,11 @@ async function MyActivity(userId: string) {
       </section>
       {otherEvents.length > 0 && <section aria-label="다른 참여 일정" className="mb-8 rounded-xl border border-border bg-card p-5"><h2 className="font-semibold">다른 참여 일정</h2><ul className="mt-3 divide-y divide-border">{otherEvents.map(event => <li key={event.id}><Link href={`/calendar/${event.id}`} className="flex min-h-11 flex-wrap items-center justify-between gap-2 py-3 text-sm hover:text-primary"><span>{event.title}</span><span className="text-muted-foreground">{formatKoreanDayLabel(event.starts_at, event.all_day)}</span></Link></li>)}</ul></section>}
       <MyPageTabs volunteers={volunteerItems} adoptions={adoptions} donations={donations} likedAnimals={likedAnimals} myPosts={myPosts} />
-      <details className="mt-6 rounded-xl border border-border bg-card p-4 text-sm">
-        <summary className="min-h-11 cursor-pointer font-medium">지난 승인 신청 기록</summary>
+      <section className="mt-section rounded-panel border border-border bg-card p-gutter text-sm">
+        <h2 className="text-section-title font-semibold">지난 승인 신청 기록</h2>
         <p className="mt-2">누적 {volunteerCount}건 · 올해 {volunteerYearly}건 · 이번 달 {volunteerMonthly}건</p>
         <p className="mt-2 text-xs text-muted-foreground">첫 희망 날짜가 지난 승인 신청 기준입니다. 실제 참석 여부를 집계한 수치는 아닙니다.</p>
-      </details>
+      </section>
     </>
   )
 }
