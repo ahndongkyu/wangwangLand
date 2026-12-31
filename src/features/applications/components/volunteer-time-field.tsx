@@ -1,112 +1,61 @@
 import {
-  getVolunteerTimeOptions,
-  VOLUNTEER_APPLICATION_TIME_LABEL,
+  limitLabel,
+  REGULAR_TIME_OPTIONS,
+  type VolunteerTimeLimit,
 } from "../lib/volunteer-operating-hours"
-import { Label } from "@/shared/components/ui/label"
+
+export function VolunteerLimitNotice({ limit }: { limit: VolunteerTimeLimit }) {
+  const [, month, day] = limit.day.split("-")
+  return (
+    <div className="rounded-lg bg-primary/10 p-3 text-sm leading-6 text-foreground [overflow-wrap:anywhere]">
+      <p className="font-semibold text-primary">{Number(month)}월 {Number(day)}일 · {limitLabel(limit)} 신청 제한</p>
+      <p className="whitespace-pre-wrap">{limit.reason}</p>
+    </div>
+  )
+}
 
 interface TimeFieldProps {
   selectedDates: string[]
-  hour: string
-  minute: string
-  onHourChange: (hour: string) => void
-  onMinuteChange: (minute: string) => void
+  limits: VolunteerTimeLimit[]
+  options: string[]
+  value: string
+  onChange: (time: string) => void
   error?: string
-  required?: boolean
 }
 
-export function VolunteerTimeField({
-  selectedDates,
-  hour,
-  minute,
-  onHourChange,
-  onMinuteChange,
-  error,
-  required = false,
-}: TimeFieldProps) {
-  const options = getVolunteerTimeOptions(selectedDates)
-  const value = hour && minute ? `${hour}:${minute}` : ""
-  const hasInvalidValue = Boolean(value) && !options.includes(value)
-  const hourOptions = [...new Set(options.map((time) => time.slice(0, 2)))]
-  const minuteOptions = hour
-    ? options
-        .filter((time) => time.startsWith(`${hour}:`))
-        .map((time) => time.slice(3))
-    : []
-
-  function handleHourChange(nextHour: string) {
-    onHourChange(nextHour)
-    const nextMinuteOptions = options
-      .filter((time) => time.startsWith(`${nextHour}:`))
-      .map((time) => time.slice(3))
-    if (!nextHour || !nextMinuteOptions.includes(minute)) {
-      onMinuteChange(nextMinuteOptions[0] ?? "")
-    }
-  }
-
+export function VolunteerTimeField({ selectedDates, limits, options, value, onChange, error }: TimeFieldProps) {
   return (
-    <div className="space-y-1.5">
-      <Label htmlFor="available_hour">
-        방문 예정 시간
-        {required && <span className="ml-0.5 text-destructive">*</span>}
-      </Label>
-      <div className="flex items-center gap-2">
-        <select
-          id="available_hour"
-          value={hourOptions.includes(hour) ? hour : ""}
-          onChange={(event) => handleHourChange(event.target.value)}
-          disabled={selectedDates.length === 0}
-          required={required}
-          aria-label="방문 예정 시"
-          aria-invalid={Boolean(error)}
-          aria-describedby={error ? "available_time-error" : "available_time-hint"}
-          className="h-11 min-w-0 flex-1 rounded-lg border border-input bg-transparent px-3 text-base outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-input/30"
-        >
-          <option value="">
-            {selectedDates.length === 0 ? "날짜 먼저 선택" : "시 선택"}
-          </option>
-          {hourOptions.map((option) => (
-            <option key={option} value={option}>
-              {Number(option)}시
-            </option>
-          ))}
-        </select>
-        <span className="text-sm font-semibold text-muted-foreground">:</span>
-        <select
-          id="available_minute"
-          value={minuteOptions.includes(minute) ? minute : ""}
-          onChange={(event) => onMinuteChange(event.target.value)}
-          disabled={!hour || selectedDates.length === 0}
-          required={required}
-          aria-label="방문 예정 분"
-          aria-invalid={Boolean(error)}
-          aria-describedby={error ? "available_time-error" : "available_time-hint"}
-          className="h-11 min-w-0 flex-1 rounded-lg border border-input bg-transparent px-3 text-base outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-input/30"
-        >
-          <option value="">분 선택</option>
-          {minuteOptions.map((option) => (
-            <option key={option} value={option}>
-              {option}분
-            </option>
-          ))}
-        </select>
-      </div>
-      <input type="hidden" name="available_time" value={hasInvalidValue ? "" : value} />
-      {hasInvalidValue && <p className="text-xs text-muted-foreground">변경할 방문 시간을 현재 신청 가능한 시간 중에서 다시 선택해 주세요.</p>}
-      {selectedDates.length > 0 ? (
-        <p id="available_time-hint" className="text-sm leading-relaxed text-muted-foreground">
-          방문 시작 가능시간: {VOLUNTEER_APPLICATION_TIME_LABEL}
-          {selectedDates.length > 1 && (
-            <span className="mt-0.5 block font-medium text-foreground/80">
-              선택한 모든 날짜에 같은 방문 시간이 적용됩니다.
-            </span>
-          )}
-        </p>
-      ) : null}
-      {error && (
-        <p id="available_time-error" className="text-xs font-medium text-destructive" role="alert">
-          {error}
-        </p>
+    <div id="available_time" tabIndex={-1} className="space-y-3 outline-none">
+      <h3 className="text-section-title font-semibold">방문 시작 시간 <span className="text-destructive">*</span></h3>
+      {limits.filter(limit => selectedDates.includes(limit.day)).map(limit => (
+        <VolunteerLimitNotice key={limit.day} limit={limit} />
+      ))}
+      {selectedDates.length === 0 ? (
+        <p className="text-sm text-muted-foreground">먼저 날짜를 선택해 주세요.</p>
+      ) : (
+        <>
+          {selectedDates.length > 1 && <p className="text-sm text-muted-foreground">선택한 날짜에 모두 가능한 시간만 고를 수 있어요.</p>}
+          <div className="grid grid-cols-3 gap-1.5 min-[370px]:grid-cols-4 md:grid-cols-5" role="group" aria-label="방문 시작 시간">
+            {REGULAR_TIME_OPTIONS.map(time => (
+              <button
+                key={time}
+                type="button"
+                aria-pressed={value === time}
+                disabled={!options.includes(time)}
+                onClick={() => onChange(time)}
+                className="min-h-touch rounded-lg border border-border bg-card text-sm font-semibold tabular-nums aria-pressed:border-primary aria-pressed:bg-primary/10 aria-pressed:text-primary disabled:bg-muted disabled:text-muted-foreground disabled:line-through"
+              >
+                {time}
+              </button>
+            ))}
+          </div>
+          <p className="text-sm text-muted-foreground">
+            {options.length === 0 ? "신청 가능한 시간이 없어요. 날짜를 다시 선택해 주세요." : "30분 단위로 방문 시작 시간을 선택해 주세요."}
+          </p>
+        </>
       )}
+      <input type="hidden" name="available_time" value={options.includes(value) ? value : ""} />
+      {error && <p className="text-sm font-medium text-destructive" role="alert">{error}</p>}
     </div>
   )
 }

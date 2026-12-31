@@ -17,6 +17,10 @@ export function load(path, imports = {}) {
     if (name === "../../sms/message") return load("src/features/sms/message.ts")
     if (name === "../lib/volunteer-sms" || name === "@/features/applications/lib/volunteer-sms") return load("src/features/applications/lib/volunteer-sms.ts")
     if (name === "@/features/settings/components/delivery-card") return load("src/features/settings/components/delivery-card.tsx", base)
+    if (name === "@/features/applications/lib/use-volunteer-time-limits" && !(name in imports)) return { useVolunteerTimeLimits: () => ({ limits: [], pending: false, error: false }) }
+    if (name === "@/shared/lib/use-application-date-limits" && !(name in imports)) return { useApplicationDateLimits: () => ({ dates: [], pending: false, error: false }) }
+    if (name === "@/features/applications/lib/volunteer-operating-hours" && !(name in imports)) return load("src/features/applications/lib/volunteer-operating-hours.ts")
+    if (name === "@/features/applications/components/volunteer-time-field") return load("src/features/applications/components/volunteer-time-field.tsx", { "../lib/volunteer-operating-hours": load("src/features/applications/lib/volunteer-operating-hours.ts") })
     if (name === "react") return React
     if (name === "@/shared/components/admin-mobile-filter") return load("src/shared/components/admin-mobile-filter.tsx", { "next/navigation": { usePathname: () => "/admin", useSearchParams: () => new URLSearchParams() } })
     if (name === "@/shared/lib/admin-list") return load("src/shared/lib/admin-list.ts")

@@ -5,14 +5,12 @@ import { useSaveFeedback } from "@/shared/lib/use-save-feedback"
 import Link from "next/link"
 
 import { updateMyVolunteerApplication, requestReschedule } from "../api/mutations"
-import {
-  getVolunteerTimeOptions,
-  validateVolunteerSchedule,
-} from "../lib/volunteer-operating-hours"
+import { validateVolunteerSchedule } from "../lib/volunteer-operating-hours"
 import {
   getVolunteerApplicantParts,
   normalizeVolunteerGroupName,
 } from "../lib/volunteer-applicant"
+import { useVolunteerSchedule } from "../lib/use-volunteer-time-limits"
 import { VolunteerTimeField } from "./volunteer-time-field"
 import { LargeGroupInquiry } from "./volunteer-application-guide"
 import { DateMultiPicker } from "@/shared/components/date-multi-picker"
@@ -56,25 +54,14 @@ export function VolunteerEditForm({
   const initialDates = isReschedule
     ? (application.reschedule_dates ?? application.available_dates ?? [])
     : (application.available_dates ?? [])
-  const [selectedDates, setSelectedDates] = useState<string[]>(initialDates)
 
   const defaultTime = isReschedule
     ? (application.reschedule_time ?? application.available_time ?? "")
     : (application.available_time ?? "")
-  const [visitHour, setVisitHour] = useState(defaultTime ? defaultTime.split(":")[0] : "")
-  const [visitMinute, setVisitMinute] = useState(defaultTime ? (defaultTime.split(":")[1] ?? "") : "")
-  const visitTime = visitHour && visitMinute ? `${visitHour}:${visitMinute}` : ""
-
-  function handleDatesChange(dates: string[]) {
-    setSelectedDates(dates)
-    const nextOptions = getVolunteerTimeOptions(dates)
-    if (visitHour && !nextOptions.some((time) => time.startsWith(`${visitHour}:`))) {
-      setVisitHour("")
-      setVisitMinute("")
-    } else if (visitTime && !nextOptions.includes(visitTime)) {
-      setVisitMinute("")
-    }
-  }
+  const {
+    selectedDates, changeDates, visitTime, setSelectedTime, limits, options,
+    pending: checkingLimits, error: limitError,
+  } = useVolunteerSchedule(initialDates, defaultTime)
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -82,6 +69,7 @@ export function VolunteerEditForm({
     const fd = new FormData(e.currentTarget)
     fd.set("expected_updated_at", application.updated_at)
 
+    if (checkingLimits || limitError) return setError("신청 가능 시간을 확인해 주세요.")
     const scheduleError = validateVolunteerSchedule(selectedDates, visitTime)
     if (scheduleError) return setError(scheduleError)
 
@@ -90,7 +78,6 @@ export function VolunteerEditForm({
       if (!partyCheck.valid) return setError(partyCheck.error!)
       // 일정변경 요청 모드: dates를 JSON으로 직렬화
       fd.set("available_dates", JSON.stringify(selectedDates))
-      fd.set("available_time", visitTime)
       await save(() => requestReschedule(application.id, fd), "일정 변경 요청이 접수되었습니다.", "/my/applications")
       return
     }
@@ -195,20 +182,15 @@ export function VolunteerEditForm({
         <Label>봉사 가능 날짜 *</Label>
         <DateMultiPicker
           name="available_dates"
+          timeLimits={limits} checkingLimits={checkingLimits} limitError={limitError}
           applicationKind="volunteer" partySize={Number(requestedPartySize)}
           defaultValue={initialDates}
-          onChange={handleDatesChange}
+          onChange={changeDates}
         />
       </div>
 
-      <VolunteerTimeField
-        selectedDates={selectedDates}
-        hour={visitHour}
-        minute={visitMinute}
-        onHourChange={setVisitHour}
-        onMinuteChange={setVisitMinute}
-        required
-      />
+      <VolunteerTimeField selectedDates={selectedDates} limits={limits} options={options} value={visitTime}
+        onChange={setSelectedTime} />
 
       {!isReschedule && (
         <>

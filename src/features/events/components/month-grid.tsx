@@ -26,6 +26,10 @@ import { cn } from "@/shared/lib/utils"
 import { calendarEventHref, calendarReturnHref } from "../lib/navigation"
 import type { VisitSummary } from "../lib/visit-summary"
 import { VisitSummaryPanel } from "./visit-summary"
+import { useVolunteerTimeLimits } from "@/features/applications/lib/use-volunteer-time-limits"
+import { getVolunteerTimeOptions, isFullDayLimit, limitLabel, volunteerFormLastDate, volunteerToday } from "@/features/applications/lib/volunteer-operating-hours"
+import { VolunteerLimitNotice } from "@/features/applications/components/volunteer-time-field"
+import { useApplicationDateLimits } from "@/shared/lib/use-application-date-limits"
 
 interface Props {
   yearMonth: string
@@ -57,6 +61,9 @@ export function MonthGrid({
   const router = useRouter()
   const days = monthGridDays(yearMonth)
   const publicView = returnPath === "/calendar" || returnPath === "/"
+  const { limits, pending, error } = useVolunteerTimeLimits(dateKey(days[0]), dateKey(days[days.length - 1]))
+  const byDay = new Map(limits.map(limit => [limit.day, limit]))
+  const dayLimits = useApplicationDateLimits(publicView ? "volunteer" : undefined, yearMonth, 1)
   const [selectedKey, setSelectedKey] = useState<string | null>(initialSelectedDate ?? null)
   const selectedPanel = useRef<HTMLDivElement>(null)
   const selectedCell = useRef<HTMLDivElement>(null)
@@ -79,6 +86,8 @@ export function MonthGrid({
   }
 
   const selectedEvents = selectedKey ? (byDate.get(selectedKey) ?? []) : []
+  const limit = selectedKey ? byDay.get(selectedKey) : undefined
+  const available = selectedKey ? getVolunteerTimeOptions([selectedKey], new Date(), limits) : []
   const eventHref = (event: CalendarEvent, day: string) => calendarEventHref(event, hrefBase, calendarReturnHref(returnPath, yearMonth, day, categoryFilter))
 
   // "5월 9일(금)" 형식
@@ -131,6 +140,7 @@ export function MonthGrid({
             const today = isToday(d)
             const cellKey = dateKey(d)
             const dayEvents = byDate.get(cellKey) ?? []
+            const restriction = byDay.get(cellKey)
             const dayNum = new Date(d.getTime() + 9 * 60 * 60 * 1000).getUTCDate()
             const dow = i % 7
             const isSelected = selectedKey === cellKey
@@ -141,14 +151,14 @@ export function MonthGrid({
               <div
                 key={d.toISOString()}
                 role="button"
-                aria-label={`${fullDayLabel(cellKey)}, 일정 ${dayEvents.length}건`}
+                aria-label={`${fullDayLabel(cellKey)}, 일정 ${dayEvents.length}건${restriction ? ", " + limitLabel(restriction) + " 봉사 신청 제한" : ""}`}
                 aria-pressed={isSelected}
                 tabIndex={0}
-                onClick={e => handleCellClick(cellKey, dayEvents.length > 0, e.currentTarget)}
+                onClick={e => handleCellClick(cellKey, dayEvents.length > 0 || !!restriction, e.currentTarget)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault()
-                    handleCellClick(cellKey, dayEvents.length > 0, e.currentTarget)
+                    handleCellClick(cellKey, dayEvents.length > 0 || !!restriction, e.currentTarget)
                   }
                 }}
                 className={cn(
@@ -170,6 +180,7 @@ export function MonthGrid({
                     <span
                       className={cn(
                         "inline-flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold sm:size-5 sm:text-[11px] sm:font-medium",
+                        restriction && isFullDayLimit(restriction) && "bg-muted line-through",
                         today && "bg-foreground text-background",
                         !today && inMonth && (dow === 0 || isHolidayCell) && "text-destructive/80",
                         !today && inMonth && dow === 6 && !isHolidayCell && "text-sky-600/80",
@@ -201,6 +212,7 @@ export function MonthGrid({
 
                 {/* 모바일: 컬러 도트 */}
                 <div className="mt-1 flex min-h-2 items-center justify-center gap-1 sm:hidden">
+                  {restriction && <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-primary" />}
                   {dayEvents.slice(0, 2).map((ev) => {
                     const isCustom = ev.category === "custom"
                     const color = CATEGORY_COLOR[ev.category]
@@ -226,6 +238,7 @@ export function MonthGrid({
 
                 {/* 데스크톱: 텍스트 칩 — readOnly면 셀로 위임, 아니면 상세 페이지 */}
                 <div className="mt-1 hidden space-y-0.5 sm:block">
+                  {restriction && <p className="truncate rounded bg-primary/10 px-1 text-xs font-semibold text-primary" title={restriction.reason}>{isFullDayLimit(restriction) ? "봉사 제한" : limitLabel(restriction)}</p>}
                   {dayEvents.slice(0, 3).map((ev) => (
                     <EventChip
                       key={ev.id}
@@ -253,13 +266,15 @@ export function MonthGrid({
           })}
         </div>
 
+        {limits.length > 0 && <p className="border-t border-border px-gutter py-2 text-sm text-muted-foreground"><span className="text-primary">●</span> 봉사 신청 제한 · <span className="line-through">날짜</span> 하루 전체 제한</p>}
+        {error && <p role="alert" className="p-gutter text-sm text-destructive">봉사 신청 제한을 확인하지 못했습니다. 새로고침해 주세요.</p>}
       </div>
       {publicView && !selectedKey && (
         <p className="rounded-panel border border-border bg-card p-gutter text-sm text-muted-foreground">
           날짜를 선택하면 그날의 일정이 표시됩니다.
         </p>
       )}
-      {selectedKey && (publicView || selectedEvents.length > 0) && (
+      {selectedKey && (publicView || selectedEvents.length > 0 || limit) && (
         <div ref={selectedPanel} className={publicView ? "min-w-0 overflow-hidden rounded-panel border border-border bg-card" : "border-t border-border"} aria-live="polite">
           <div className="flex items-center justify-between bg-secondary/40 px-gutter py-2">
             <h3 className="text-base font-semibold text-foreground">
@@ -282,6 +297,20 @@ export function MonthGrid({
               </button>
             )}
           </div>
+          {limit && <div className="space-y-3 p-gutter">
+            <VolunteerLimitNotice limit={limit} />
+            {publicView && (dayLimits.error ? <p role="alert" className="text-sm text-destructive">신청 가능 날짜를 확인하지 못했습니다.</p>
+              : dayLimits.pending || pending ? <p className="text-sm text-muted-foreground">신청 가능 시간 확인 중…</p>
+              : !selectedKey.startsWith(yearMonth) ? <Link className="inline-flex min-h-touch items-center text-primary" href={`${returnPath}?ym=${selectedKey.slice(0, 7)}&date=${selectedKey}`}>해당 월 일정 확인</Link>
+              : dayLimits.dates.includes(selectedKey) || !available.length ? <p className="text-sm text-muted-foreground">이날은 봉사를 신청할 수 없어요.</p>
+              : <>
+                <p className="text-sm leading-6">신청 가능 · {available.join(" · ")}</p>
+                {selectedKey <= volunteerFormLastDate(volunteerToday()) && (
+                  <Link href={`/volunteer?date=${selectedKey}`} className="flex min-h-control items-center justify-center rounded-panel bg-primary font-semibold text-primary-foreground">봉사 신청하기</Link>
+                )}
+              </>)}
+            {!publicView && <Link className="inline-flex min-h-touch items-center font-semibold text-primary" href={`/admin/calendar/limits?date=${selectedKey}`}>봉사 신청 제한 수정</Link>}
+          </div>}
           {volunteerVisits !== undefined && <VisitSummaryPanel
             summary={volunteerVisits === null ? null : volunteerVisits[selectedKey] ?? { visits: 0, people: 0, unknown: 0 }}
             past={selectedKey < dateKey(new Date())}

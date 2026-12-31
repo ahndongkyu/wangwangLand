@@ -246,6 +246,7 @@ test("initial form shows required notices before the hidden applicant informatio
     "@/shared/components/toast": { useToast: () => ({ success() {}, error() {} }) },
     react: React, "react/jsx-runtime": jsx, "../api/mutations": {},
     "../lib/volunteer-operating-hours": hours, "../lib/volunteer-applicant": applicant,
+    "../lib/use-volunteer-time-limits": { useVolunteerSchedule: () => ({selectedDates: [], visitTime: "", limits: [], options: [], pending: false, error: false}) },
     "./volunteer-time-field": { VolunteerTimeField: () => React.createElement("span", null, "時間") },
     "./volunteer-preparation-guide": load("src/features/applications/components/volunteer-preparation-guide.tsx", { "react/jsx-runtime": jsx }),
     "./volunteer-contact-guide": { VolunteerContactGuide: () => React.createElement("section", null, "변경·문의 안내") },
@@ -277,6 +278,8 @@ test("a date selected before raising group size can still be deselected when blo
   const state = []
   let cursor = 0, selection
   const { DateMultiPicker } = load("src/shared/components/date-multi-picker.tsx", {
+    "@/features/applications/lib/volunteer-operating-hours": hours,
+    "@/features/applications/components/volunteer-time-field": load("src/features/applications/components/volunteer-time-field.tsx", {"react/jsx-runtime": jsx, "../lib/volunteer-operating-hours": hours}),
     "@/shared/lib/use-application-date-limits": { useApplicationDateLimits: () => ({dates:[],pending:false,error:false}) },
     "react/jsx-runtime": jsx,
     react: {

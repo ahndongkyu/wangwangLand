@@ -6,11 +6,9 @@ import { useToast } from "@/shared/components/toast"
 import React, { useEffect, useRef, useState, useTransition } from "react"
 
 import { submitVolunteerApplication } from "../api/mutations"
-import {
-  getVolunteerTimeOptions,
-  validateVolunteerSchedule,
-} from "../lib/volunteer-operating-hours"
+import { validateVolunteerSchedule } from "../lib/volunteer-operating-hours"
 import { normalizeVolunteerGroupName } from "../lib/volunteer-applicant"
+import { useVolunteerSchedule } from "../lib/use-volunteer-time-limits"
 import { VolunteerTimeField } from "./volunteer-time-field"
 import { VolunteerPreparationGuide } from "./volunteer-preparation-guide"
 import { VolunteerContactGuide } from "./volunteer-contact-guide"
@@ -54,6 +52,7 @@ interface StaffEntry {
 }
 
 interface Props {
+  initialDate?: string
   termsAlreadyAgreed?: boolean
   /** 날짜별 출근 예정 운영진 데이터 (서버에서 사전 fetch) */
   staffByDate?: Record<string, StaffEntry[]>
@@ -71,6 +70,7 @@ function formatTime(t: string | null): string | null {
 }
 
 export function VolunteerForm({
+  initialDate,
   termsAlreadyAgreed = false,
   staffByDate = {},
   profilePhone = "",
@@ -89,9 +89,10 @@ export function VolunteerForm({
   const [contactAcknowledged, setContactAcknowledged] = useState(false)
   const [preparationAcknowledged, setPreparationAcknowledged] = useState(false)
 
-  const [visitHour, setVisitHour] = useState("")
-  const [visitMinute, setVisitMinute] = useState("")
-  const visitTime = visitHour && visitMinute ? `${visitHour}:${visitMinute}` : ""
+  const {
+    selectedDates, changeDates, visitTime, setSelectedTime, limits, options,
+    pending: checkingLimits, error: limitError,
+  } = useVolunteerSchedule(initialDate ? [initialDate] : [])
 
   const [partyType, setPartyType] = useState<"individual" | "group">("individual")
   const [partySize, setPartySize] = useState("2")
@@ -100,7 +101,6 @@ export function VolunteerForm({
   const [safetyAcknowledged, setSafetyAcknowledged] = useState(false)
   const [privacyAgreed, setPrivacyAgreed] = useState(false)
   const [termsAgreed, setTermsAgreed] = useState(termsAlreadyAgreed)
-  const [selectedDates, setSelectedDates] = useState<string[]>([])
   const confirmations = [contactAcknowledged, preparationAcknowledged, safetyAcknowledged, privacyAgreed]
   if (!termsAlreadyAgreed) confirmations.push(termsAgreed)
   const confirmedCount = confirmations.filter(Boolean).length
@@ -147,7 +147,7 @@ export function VolunteerForm({
     setFieldErrors((current) => ({ ...current, [field]: message }))
     requestAnimationFrame(() => {
       const target = document.getElementById(
-        focusId ?? (field === "available_time" ? "available_hour" : field)
+        focusId ?? field
       )
       target?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" })
       target?.focus({ preventScroll: true })
@@ -165,16 +165,9 @@ export function VolunteerForm({
   }
 
   function handleDatesChange(dates: string[]) {
-    setSelectedDates(dates)
+    changeDates(dates)
     clearFieldError("available_dates")
     clearFieldError("available_time")
-    const nextOptions = getVolunteerTimeOptions(dates)
-    if (visitHour && !nextOptions.some((time) => time.startsWith(`${visitHour}:`))) {
-      setVisitHour("")
-      setVisitMinute("")
-    } else if (visitTime && !nextOptions.includes(visitTime)) {
-      setVisitMinute("")
-    }
   }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -206,6 +199,7 @@ export function VolunteerForm({
     }
     formData.set("party_type", partyType)
 
+    if (checkingLimits || limitError) return showFieldError("available_dates", "신청 가능 시간을 확인해 주세요.")
     const scheduleError = validateVolunteerSchedule(selectedDates, visitTime)
     if (scheduleError) {
       const field = selectedDates.length === 0 ? "available_dates" : "available_time"
@@ -542,6 +536,8 @@ export function VolunteerForm({
               <div className="min-w-0 space-y-2">
                 <p className="text-sm font-medium">가능한 날짜 <span className="text-destructive">*</span></p>
                 <DateMultiPicker id="available_dates" name="available_dates" onChange={handleDatesChange}
+                  defaultValue={initialDate ? [initialDate] : []}
+                  timeLimits={limits} checkingLimits={checkingLimits} limitError={limitError}
                   applicationKind="volunteer" partySize={partyType === "group" ? Number(partySize) : 1}
                   invalid={Boolean(fieldErrors.available_dates)} disabledDates={blockedDates}
                   disabledTitle={`정기봉사일 — ${groupBlockThreshold}명 이상 단체는 신청할 수 없어요.`} />
@@ -554,10 +550,9 @@ export function VolunteerForm({
                 )}
               </div>
               <div className="min-w-0 space-y-3">
-                <VolunteerTimeField selectedDates={selectedDates} hour={visitHour} minute={visitMinute}
-                  onHourChange={(value) => { setVisitHour(value); clearFieldError("available_time") }}
-                  onMinuteChange={(value) => { setVisitMinute(value); clearFieldError("available_time") }}
-                  error={fieldErrors.available_time} required />
+                <VolunteerTimeField selectedDates={selectedDates} limits={limits} options={options} value={visitTime}
+                  onChange={(value) => { setSelectedTime(value); clearFieldError("available_time") }}
+                  error={fieldErrors.available_time} />
                 <p className="text-sm leading-relaxed text-muted-foreground">보호소 운영 <span className="whitespace-nowrap">09:00~18:00</span> · 점심시간 <span className="whitespace-nowrap">12:00~13:00</span>. 충분한 활동 시간을 위해 방문 시작은 16:00까지 신청받습니다.</p>
               </div>
             </div>

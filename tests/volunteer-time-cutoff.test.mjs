@@ -14,25 +14,24 @@ test("both schedules expose only approved half-hour slots", () => {
   for (const time of ["10:10", "11:30", "12:00", "12:30", "16:10", "16:30", "17:00"]) assert.ok(validateVolunteerSchedule(["2099-10-10"], time, now))
 })
 
-test("time dropdowns omit unavailable options and reset 30 minutes when selecting 11 or 16", () => {
+test("시간 버튼은 선택한 날짜 전체의 제한을 합쳐 차단하고 공개 사유를 보여준다", () => {
   const hours = load("src/features/applications/lib/volunteer-operating-hours.ts")
-  const changed = []
   const { VolunteerTimeField } = load("src/features/applications/components/volunteer-time-field.tsx", {
     "../lib/volunteer-operating-hours": hours,
-    "@/shared/components/ui/label": { Label: ({ children, ...props }) => React.createElement("label", props, children) },
   })
-  const props = { selectedDates: ["2099-10-10"], hour: "13", minute: "30", onHourChange: value => changed.push(value), onMinuteChange: value => changed.push(value) }
-  function nodes(node) { if (!node || typeof node !== "object") return []; if (Array.isArray(node)) return node.flatMap(nodes); return [node, ...nodes(node.props?.children)] }
-  const hour = nodes(VolunteerTimeField(props)).find(n => n.props?.id === "available_hour")
-  for (const target of ["11", "16"]) { hour.props.onChange({ target: { value: target } }); assert.equal(changed.at(-1), "00") }
-  for (const hour of ["11", "16", "17"]) {
-    const html = renderToStaticMarkup(React.createElement(VolunteerTimeField, { ...props, hour }))
-    assert.doesNotMatch(html, /<option[^>]+value="(?:12|17|30|10|20|40|50)"[^>]*disabled/)
-    const tree = nodes(VolunteerTimeField({ ...props, hour }))
-    const minutes = nodes(tree.find(n => n.props?.id === "available_minute")).filter(n => n.type === "option").map(n => n.props.value)
-    assert.deepEqual(minutes, hour === "17" ? [""] : ["", "00"])
-    assert.equal(tree.find(n => n.props?.name === "available_time").props.value, "")
-  }
+  const selectedDates = ["2099-10-10", "2099-10-11"]
+  const limits = [
+    {day: selectedDates[0], start_time: "10:00", end_time: "11:00", reason: "단체봉사"},
+    {day: selectedDates[1], start_time: "14:00", end_time: "16:00", reason: "보호소 정비"},
+  ]
+  const options = getVolunteerTimeOptions(selectedDates, new Date(), limits)
+  const html = renderToStaticMarkup(React.createElement(VolunteerTimeField, { selectedDates, limits, options, value: "11:00" }))
+  assert.match(html, /단체봉사/)
+  assert.match(html, /보호소 정비/)
+  assert.equal(html.match(/disabled=""/g).length, 8)
+  assert.match(html, /name="available_time" value=""/)
+  assert.deepEqual(Array.from(options), ["13:00", "13:30"])
+  assert.equal(getVolunteerTimeOptions([selectedDates[0]], new Date(), limits).length, 7)
 })
 
 test("today's volunteer slots exclude the current and past minute in KST", () => {

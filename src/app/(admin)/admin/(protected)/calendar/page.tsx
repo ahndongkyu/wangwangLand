@@ -78,9 +78,14 @@ export default async function AdminCalendarPage({
             봉사·행사·휴무 일정을 등록·수정합니다.
           </p>
         </div>
-        <Link href="/admin/calendar/new" className={cn(buttonVariants(), "min-h-control rounded-panel px-4")}>
-          + 새 일정
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href={`/admin/calendar/limits?ym=${yearMonth}`} className={cn(buttonVariants({ variant: "outline" }), "min-h-control rounded-panel px-3")}>
+            봉사 신청 제한
+          </Link>
+          <Link href="/admin/calendar/new" className={cn(buttonVariants(), "min-h-control rounded-panel px-4")}>
+            + 새 일정
+          </Link>
+        </div>
       </header>
 
       <nav aria-label="봉사 신청 처리 바로가기" className="mb-5 hidden flex-wrap gap-2 md:flex">
@@ -108,8 +113,8 @@ export default async function AdminCalendarPage({
       </div>
 
       <div id="admin-month-grid-capture" className="bg-background">
-        {conflictError ? <p role="alert" className="mb-3 text-sm text-destructive">휴무·행사와 겹치는 확정 일정을 확인하지 못했습니다. 새로고침해 주세요.</p> : conflicts?.length > 0 && <section className="mb-4 rounded-lg border border-primary/30 bg-primary/5 p-4">
-          <h2 className="font-semibold">신청 제한일과 겹치는 확정 일정 {conflicts.length}건</h2>
+        {conflictError ? <p role="alert" className="mb-3 text-sm text-destructive">신청 제한과 겹치는 확정 일정을 확인하지 못했습니다. 새로고침해 주세요.</p> : conflicts?.length > 0 && <section className="mb-4 rounded-lg border border-primary/30 bg-primary/5 p-4">
+          <h2 className="font-semibold">신청 제한과 겹치는 확정 일정 {conflicts.length}건</h2>
           <p className="mt-1 text-xs text-muted-foreground">자동 취소되지 않았습니다. 신청자와 확인 후 일정을 조정해 주세요.</p>
           <ul className="mt-2">{conflicts.map((item: { event_id: string; reason: string }) => <li key={item.event_id}><Link href={`/admin/calendar/${item.event_id}`} className="inline-flex min-h-11 items-center text-sm text-primary underline">{events.find(event => event.id === item.event_id)?.title ?? "확정 일정 확인"} · {item.reason}</Link></li>)}</ul>
         </section>}

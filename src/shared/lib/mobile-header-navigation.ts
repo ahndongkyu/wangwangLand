@@ -6,6 +6,7 @@ export function mobileHeaderRoute(pathname: string): MobileHeaderRoute | null {
   const application = path.match(/^\/admin\/applications\/(volunteer|adoption)\/[^/]+$/)
   if (application) return { title: application[1] === "volunteer" ? "봉사 신청 상세" : "입양 상담 상세", href: `/admin/applications?type=${application[1]}` }
   if (/^\/my\/applications\/(volunteer|adoption)\//.test(path)) return { title: path.includes("/volunteer/") ? "봉사 신청 내역" : "입양 상담 내역", href: "/my/applications" }
+  if (path === "/admin/calendar/limits") return { title: "봉사 신청 제한", href: "/admin/calendar" }
   const admin = path.match(/^\/admin\/(members|admins|sms|logs|donations|calendar|dogs|cats|notices|daily|stories|thanks|expenses)\/(.+)$/)
   if (admin) {
     const names: Record<string, string> = { members: "회원", admins: "운영진", sms: "SMS 발송", logs: "오류 로그", donations: "후원", calendar: "일정", dogs: "강아지", cats: "고양이", notices: "공지사항", daily: "왕왕랜드 이야기", stories: "후기", thanks: "후원 이야기", expenses: "지출 내역" }

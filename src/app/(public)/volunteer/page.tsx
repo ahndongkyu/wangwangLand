@@ -8,7 +8,7 @@ import { listEventsInRange } from "@/features/events"
 import { dateKey } from "@/features/events/lib/date"
 import { GROUP_BLOCKING_CATEGORIES, GROUP_BLOCK_THRESHOLD } from "@/features/events/types"
 import { listStaffAvailability } from "@/features/staff-schedule"
-import { VOLUNTEER_APPLICATION_TIME_LABEL } from "@/features/applications/lib/volunteer-operating-hours"
+import { isValidVolunteerDate, volunteerFormLastDate, volunteerToday, VOLUNTEER_APPLICATION_TIME_LABEL } from "@/features/applications/lib/volunteer-operating-hours"
 import { SITE } from "@/shared/constants/site"
 
 export const metadata: Metadata = {
@@ -18,7 +18,10 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic"
 
-export default async function VolunteerPage() {
+export default async function VolunteerPage({ searchParams }: { searchParams: Promise<{ date?: string }> }) {
+  const { date } = await searchParams
+  const todayKey = volunteerToday()
+  const initialDate = date && isValidVolunteerDate(date) && date >= todayKey && date <= volunteerFormLastDate(todayKey) ? date : undefined
   const profile = await getCurrentProfile()
 
   // 비로그인이면 가입 안내
@@ -124,6 +127,8 @@ export default async function VolunteerPage() {
       </header>
 
       <VolunteerForm
+        key={initialDate}
+        initialDate={initialDate}
         termsAlreadyAgreed={termsAlreadyAgreed}
         staffByDate={staffByDate}
         profilePhone={profile.phone ?? ""}

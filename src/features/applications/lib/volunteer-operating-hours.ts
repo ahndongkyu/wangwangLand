@@ -39,7 +39,27 @@ function buildTimeOptions(windows: TimeWindow[]): string[] {
   })
 }
 
-const REGULAR_TIME_OPTIONS = buildTimeOptions(REGULAR_TIME_WINDOWS)
+export const REGULAR_TIME_OPTIONS = buildTimeOptions(REGULAR_TIME_WINDOWS)
+
+export interface VolunteerTimeLimit {
+  day: string
+  start_time: string
+  end_time: string
+  reason: string
+  revision: string
+}
+
+export function isFullDayLimit(limit: VolunteerTimeLimit) {
+  return limit.start_time === REGULAR_TIME_OPTIONS[0] && limit.end_time === REGULAR_TIME_OPTIONS.at(-1)
+}
+
+export function limitLabel(limit: VolunteerTimeLimit) {
+  return isFullDayLimit(limit) ? "하루 전체" : `${limit.start_time}~${limit.end_time}`
+}
+
+export function isTimeLimited(time: string, limit: VolunteerTimeLimit) {
+  return time >= limit.start_time && time <= limit.end_time
+}
 
 export function isValidVolunteerDate(date: string): boolean {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date)
@@ -55,8 +75,10 @@ export function isValidVolunteerDate(date: string): boolean {
 }
 
 /** 유효한 날짜를 선택했을 때 가능한 방문 시간을 반환합니다. */
-export function getVolunteerTimeOptions(dates: string[], now = new Date()): string[] {
+export function getVolunteerTimeOptions(dates: string[], now = new Date(), limits: VolunteerTimeLimit[] = []): string[] {
+  const selected = limits.filter(limit => dates.includes(limit.day))
   return availableTimeOptions(REGULAR_TIME_OPTIONS, dates, now)
+    .filter(time => !selected.some(limit => isTimeLimited(time, limit)))
 }
 
 export function getAdoptionTimeOptions(dates: string[], now = new Date()): string[] {
@@ -75,6 +97,11 @@ function availableTimeOptions(options: string[], dates: string[], now: Date): st
 
 export function volunteerToday(now = new Date()): string {
   return new Date(now.getTime() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10)
+}
+
+export function volunteerFormLastDate(today: string) {
+  const [year, month] = today.split("-").map(Number)
+  return new Date(Date.UTC(year, month + 1, 0)).toISOString().slice(0, 10)
 }
 
 export function validateVolunteerSchedule(dates: string[], time: string, now = new Date()): string | null {

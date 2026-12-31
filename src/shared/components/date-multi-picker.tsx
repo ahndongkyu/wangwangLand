@@ -5,10 +5,15 @@ import { ChevronLeft, ChevronRight } from "lucide-react"
 
 import { cn } from "@/shared/lib/utils"
 import { useApplicationDateLimits } from "@/shared/lib/use-application-date-limits"
+import { isFullDayLimit, limitLabel, type VolunteerTimeLimit } from "@/features/applications/lib/volunteer-operating-hours"
+import { VolunteerLimitNotice } from "@/features/applications/components/volunteer-time-field"
 
 interface Props {
   applicationKind?: "volunteer" | "adoption"
   partySize?: number
+  timeLimits?: VolunteerTimeLimit[]
+  checkingLimits?: boolean
+  limitError?: boolean
   /** 오류 발생 시 포커스·접근성 연결에 사용할 id. */
   id?: string
   /** form data 의 name. 다중 hidden input 으로 직렬화. */
@@ -88,6 +93,7 @@ export function DateMultiPicker({
   disabledTitle = "선택할 수 없는 날짜예요.",
   invalid = false,
   applicationKind, partySize = 1,
+  timeLimits = [], checkingLimits = false, limitError = false,
 }: Props) {
   const today = todayKey()
   const initialYm = today.slice(0, 7)
@@ -96,9 +102,17 @@ export function DateMultiPicker({
     [initialYm, monthsAhead]
   )
 
-  const [ym, setYm] = useState<string>(initialYm)
+  const [ym, setYm] = useState(() => {
+    const month = defaultValue[0]?.slice(0, 7)
+    return month && month >= initialYm && month <= maxYm ? month : initialYm
+  })
   const limits = useApplicationDateLimits(applicationKind, ym, partySize)
-  const blockedSet = new Set([...disabledDates, ...limits.dates])
+  const byDay = new Map(timeLimits.map(limit => [limit.day, limit]))
+  const blockedSet = new Set([...disabledDates, ...limits.dates, ...timeLimits.filter(isFullDayLimit).map(limit => limit.day)])
+  const [infoDay, setInfoDay] = useState("")
+  const info = byDay.get(infoDay)
+  const pending = checkingLimits || limits.pending
+  const failed = limitError || limits.error
   const [selected, setSelected] = useState<Set<string>>(
     () => new Set(defaultValue)
   )
@@ -115,8 +129,10 @@ export function DateMultiPicker({
 
   function toggle(key: string, isPast: boolean, isOtherMonth: boolean) {
     if (isOtherMonth) return
-    if (applicationKind && (limits.pending || limits.error) && !selected.has(key)) return
+    if (applicationKind && (pending || failed) && !selected.has(key)) return
     if (!allowPast && isPast) return
+    const limit = byDay.get(key)
+    setInfoDay(limit && blockedSet.has(key) ? key : "")
     if (blockedSet.has(key) && !selected.has(key)) return
     const next = new Set(selected)
     if (next.has(key)) {
@@ -165,9 +181,9 @@ export function DateMultiPicker({
       </div>
 
       {/* 요일 라인 */}
-      {limits.pending && <p role="status" className="px-3 text-xs text-muted-foreground">신청 가능 날짜 확인 중…</p>}
-      {limits.error && <p role="alert" className="px-3 text-sm text-destructive">신청 가능 날짜를 확인하지 못했습니다. 새로고침해 주세요.</p>}
-      {applicationKind && !limits.pending && !limits.error && <p className="px-3 text-xs text-muted-foreground">휴무·행사 제한일은 선택할 수 없습니다. 제출 시 다시 확인합니다.</p>}
+      {pending && <p role="status" className="px-3 text-sm text-muted-foreground">신청 가능 날짜 확인 중…</p>}
+      {failed && <p role="alert" className="px-3 text-sm text-destructive">신청 가능 날짜를 확인하지 못했습니다. 새로고침해 주세요.</p>}
+      {applicationKind && !pending && !failed && <p className="px-3 text-sm text-muted-foreground">휴무·행사 제한일은 선택할 수 없습니다. 제출 시 다시 확인합니다.</p>}
       <div className="grid grid-cols-7 px-2 pt-2 text-center text-[11px] font-medium text-muted-foreground">
         {WEEKDAYS.map((w, i) => (
           <span
@@ -192,7 +208,10 @@ export function DateMultiPicker({
           const dow = i % 7
           const isToday = key === today
           const isBlocked = !isOtherMonth && blockedSet.has(key)
-          const disabled = isOtherMonth || (!allowPast && isPast) || ((isBlocked || limits.pending || limits.error) && !isSelected)
+          const limit = !isOtherMonth ? byDay.get(key) : undefined
+          const showReason = Boolean(limit && isBlocked && !isSelected)
+          const disabled = isOtherMonth || (!allowPast && isPast) || ((pending || failed || (isBlocked && !showReason)) && !isSelected)
+          const title = limit ? `${limitLabel(limit)} 신청 제한 · ${limit.reason}` : isBlocked ? disabledTitle : undefined
 
           return (
             <button
@@ -200,30 +219,46 @@ export function DateMultiPicker({
               type="button"
               onClick={() => toggle(key, isPast, isOtherMonth)}
               disabled={disabled}
-              title={isBlocked ? disabledTitle : undefined}
-              aria-label={`${key}${isBlocked ? `, ${disabledTitle}${isSelected ? " 선택을 해제해 주세요." : ""}` : ""}`}
+              title={title}
+              aria-label={`${key}${title ? `, ${title}` : ""}${showReason ? " · 사유 보기" : ""}${isBlocked && isSelected ? " 선택을 해제해 주세요." : ""}`}
               aria-pressed={isSelected}
               className={cn(
-                "relative flex min-h-touch items-center justify-center rounded-md text-sm font-medium transition-colors md:aspect-square md:min-h-0 md:text-xs",
+                "relative flex min-h-touch items-center justify-center rounded-md text-sm font-medium transition-colors",
                 isOtherMonth && "text-muted-foreground/30",
-                isBlocked && "bg-rose-50 text-rose-400 line-through dark:bg-rose-950/20",
+                isBlocked && "bg-muted text-muted-foreground line-through",
                 !isBlocked && !isOtherMonth && disabled && "text-muted-foreground/40 line-through",
-                !disabled && !isSelected && "text-foreground hover:bg-secondary",
-                !disabled && !isSelected && dow === 0 && "text-destructive/80",
-                !disabled && !isSelected && dow === 6 && "text-sky-600/80",
+                !disabled && !isSelected && !isBlocked && "text-foreground hover:bg-secondary",
+                !disabled && !isSelected && !isBlocked && dow === 0 && "text-destructive/80",
+                !disabled && !isSelected && !isBlocked && dow === 6 && "text-sky-600/80",
+                limit && !isBlocked && !isSelected && "bg-primary/10 text-primary",
                 isSelected && "bg-primary text-primary-foreground hover:bg-primary/90",
                 isToday && !isSelected && "ring-1 ring-primary/40"
               )}
             >
               {d.getUTCDate()}
+              {limit && !isBlocked && <span aria-hidden className={cn("absolute bottom-1 size-1.5 rounded-full", isSelected ? "bg-primary-foreground" : "bg-primary")} />}
             </button>
           )
         })}
       </div>
 
+      {timeLimits.some(limit => limit.day.startsWith(ym)) && (
+        <p className="px-3 pb-2 text-sm text-muted-foreground"><span className="text-primary">●</span> 시간 제한 · <span className="line-through">날짜</span> 신청 제한 (눌러서 사유 확인)</p>
+      )}
+      {info && info.day.startsWith(ym) && <div className="px-3 pb-3" aria-live="polite"><VolunteerLimitNotice limit={info} /></div>}
       {/* 선택 요약 + hidden inputs */}
       <div className="border-t border-border px-3 py-2 text-sm leading-relaxed text-muted-foreground md:text-xs">
-        {sortedSelected.length === 0 ? (
+        {applicationKind === "volunteer" && sortedSelected.length > 0 ? (
+          <div className="flex flex-wrap gap-2">
+            {sortedSelected.map(date => (
+              <button key={date} type="button" onClick={() => toggle(date, false, false)}
+                className="min-h-touch rounded-lg bg-primary/10 px-3 font-medium text-primary"
+                aria-label={`${date} 선택 해제`}>
+                {Number(date.slice(5, 7))}월 {Number(date.slice(8))}일 ×
+              </button>
+            ))}
+          </div>
+        ) : sortedSelected.length === 0 ? (
           "가능한 날짜를 선택해 주세요."
         ) : (
           <span>

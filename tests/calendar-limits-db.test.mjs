@@ -20,9 +20,9 @@ test("PostgreSQL: 휴무·행사 제한과 변경 요청 인원",{skip:!url},asy
  create unique index event_source on events(source_application_type,source_application_id,starts_at) where source_application_id is not null;
  create function touch_application() returns trigger language plpgsql as $$begin new.updated_at=clock_timestamp();return new;end$$;
  create trigger touch_application before update on volunteer_applications for each row execute function touch_application();`)
- for(const file of ["20260909000001_volunteer_optional_group_name.sql","20261008000003_volunteer_processing_conflict_guard.sql","20261027000001_checked_event_mutations.sql","20261027000002_application_calendar_limits.sql"])sql(readFileSync(`supabase/migrations/${file}`,"utf8"))
+ for(const file of ["20260909000001_volunteer_optional_group_name.sql","20261008000003_volunteer_processing_conflict_guard.sql","20261027000001_checked_event_mutations.sql","20261027000002_application_calendar_limits.sql","20261230000001_volunteer_time_limits.sql"])sql(readFileSync(`supabase/migrations/${file}`,"utf8"))
  const id="00000000-0000-4000-8000-000000000001"
- const reset=()=>sql("truncate events,volunteer_applications,adoption_applications")
+ const reset=()=>sql("truncate events,volunteer_applications,adoption_applications,volunteer_time_limits")
  const event=(category,block="none",from="2099-11-10T00:00:00+09:00",to="2099-11-11T00:00:00+09:00")=>sql(`insert into events(category,title,starts_at,ends_at,application_block) values('${category}','일정','${from}','${to}','${block}')`)
  const apply=(kind,date="2099-11-10",people=1)=>sql(kind==="volunteer"?`insert into volunteer_applications(id,party_size,available_dates) values('${id}',${people},array['${date}']::date[])`:`insert into adoption_applications(id,visit_available_dates) values('${id}',array['${date}']::date[])`)
  const process=(action="replace")=>sql(`select process_volunteer_application_checked('${id}','승인',null,null,'${action}',${action==="replace"?"array['2099-11-12T13:00:00+09:00']::timestamptz[]":"'{}'::timestamptz[]"},true,null,'일정변경요청',(select updated_at from volunteer_applications where id='${id}'))`)
@@ -51,5 +51,51 @@ test("PostgreSQL: 휴무·행사 제한과 변경 요청 인원",{skip:!url},asy
  })
  await t.test("공개 제한 조회는 개인정보 없이 범위 제한, 잘못된 인원 거부",()=>{
   assert.equal(sql("set role anon;select count(*) from application_blocked_dates('2099-11-10','2099-11-10','volunteer',1)"),"1");assert.throws(()=>sql("select * from application_blocked_dates('2099-01-01','2100-01-01','adoption',1)"),/범위/);sql("delete from events");assert.throws(()=>sql(`update volunteer_applications set status='일정변경요청',reschedule_party_size=31 where id='${id}'`),/check constraint/)
+ })
+ const setLimit = (start, end, revision = "null") => sql(
+  `set test.admin='yes'; set role authenticated;
+   select set_volunteer_time_limit('2099-11-10','${start}','${end}','단체봉사',${revision})`
+ )
+ await t.test("공개 조회 허용, 관리자만 저장·수정·해제, 오래된 설정 덮어쓰기 방지", () => {
+  reset()
+  assert.throws(() => sql("set role authenticated; select set_volunteer_time_limit('2099-11-10','10:00','11:00','행사',null)"), /관리자/)
+  assert.throws(() => setLimit("11:00", "10:00"), /check constraint/)
+  assert.throws(() => setLimit("12:00", "13:00"), /check constraint/)
+  setLimit("10:00", "11:00")
+  assert.equal(sql("set role anon; select reason from volunteer_time_limits"), "단체봉사")
+  assert.throws(() => sql("set role authenticated; delete from volunteer_time_limits"), /permission denied/)
+  const revision = () => sql("select revision from volunteer_time_limits")
+  const first = revision()
+  setLimit("10:00", "16:00", "'"+first+"'")
+  assert.throws(() => setLimit("13:00", "16:00", "'"+first+"'"), /변경되었습니다/)
+  assert.equal(sql("set role anon; select reason from application_blocked_dates('2099-11-10','2099-11-10','volunteer',1)"), "단체봉사")
+  assert.throws(() => apply("volunteer"), /단체봉사/)
+  apply("adoption")
+  sql(`set test.admin='yes'; select set_volunteer_time_limit('2099-11-10',null,null,null,'${revision()}')`)
+  apply("volunteer")
+ })
+ await t.test("여러 날짜 중 하나라도 제한에 걸리면 접수·시간 수정·일정 변경 차단", () => {
+  reset()
+  setLimit("10:00", "11:00")
+  const insert = time => sql(`insert into volunteer_applications(id,available_dates,available_time)
+    values('${id}',array['2099-11-09','2099-11-10']::date[],'${time}')`)
+  for (const time of ["10:00", "10:30", "11:00"]) assert.throws(() => insert(time), /단체봉사/)
+  insert("13:00")
+  assert.throws(() => sql("update volunteer_applications set available_time='10:00'"), /단체봉사/)
+  sql("update volunteer_applications set status='승인'")
+  assert.throws(() => sql("update volunteer_applications set status='일정변경요청',reschedule_dates=array['2099-11-10']::date[],reschedule_time='11:00'"), /단체봉사/)
+  assert.equal(sql("select status from volunteer_applications"), "승인")
+ })
+ await t.test("확정 일정 유지 및 충돌 표시, 제한 이후 새로운 확정 차단", () => {
+  reset()
+  apply("volunteer")
+  const schedule = time => sql(`insert into events(category,title,starts_at,ends_at,source_application_type,source_application_id)
+    values('volunteer','방문','2099-11-10T${time}+09:00','2099-11-10T${time}+09:00','volunteer','${id}')`)
+  schedule("10:30")
+  setLimit("10:30", "14:00")
+  assert.throws(() => schedule("14:00"), /단체봉사/)
+  schedule("14:30")
+  assert.equal(sql("set test.admin='yes';select reason from application_calendar_conflicts('2099-11-01','2099-12-01')"), "단체봉사")
+  assert.equal(sql("select count(*) from events"), "2")
  })
 })
